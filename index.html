@@ -141,6 +141,20 @@ body.over .mini .mt{background:#6B2E22}
     </div>
   </section>
 
+
+  <section class="card pantry" id="pantryCard" aria-labelledby="panTitle">
+    <div class="colh"><h3 id="panTitle" style="font-size:20px">What I already have <span class="meta" id="panSum" style="font-family:Inter,sans-serif;font-weight:500"></span></h3></div>
+    <p class="hint" style="margin:0">Add food that's already in your kitchen. It comes off your grocery list, recipes that use it are suggested first, and "Plan my week" works it into meals.</p>
+    <div class="panadd">
+      <label class="fld"><span class="lbl">Ingredient</span><select class="sel" id="panItem"></select></label>
+      <label class="fld"><span class="lbl">Amount</span><input class="txt num" id="panAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="1"></label>
+      <label class="fld"><span class="lbl">Unit</span><select class="sel" id="panUnit" disabled><option value="">unit</option></select></label>
+      <button class="btn pri" id="panAdd">Add</button>
+    </div>
+    <p class="hint" id="panMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
+    <div id="panList"></div>
+    <div class="acts"><button class="btn" id="panFind" hidden>Find recipes that use what I have</button><button class="btn" id="panCooked" hidden></button></div>
+  </section>
   <section class="card" aria-label="Food preferences">
     <button class="prefhead" id="prefBtn" aria-expanded="true" aria-controls="prefPanel"><span class="t">Food preferences</span><span class="s" id="prefSum"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5" fill="none" stroke="var(--herb-ink)" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="prefpanel" id="prefPanel">
@@ -400,6 +414,17 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 .dsrc{margin:0;padding-left:18px;font-size:14px;color:var(--text-muted)}
 .dsrc li{margin:4px 0}
 </style>
+<style>
+.pantry{display:flex;flex-direction:column;gap:10px}
+.panadd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:end}
+@media(max-width:640px){.panadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panadd .fld:first-child{grid-column:1/-1}}
+.panrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--border)}
+.panmain{flex:1 1 260px;display:flex;flex-direction:column;gap:2px}
+.panq{display:inline-flex;align-items:center;gap:6px}
+.panq input{width:84px;min-height:40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tag.kit{background:var(--herb-tint);color:var(--herb-ink)}
+</style>
 <dialog id="discDlg" aria-labelledby="discTitle">
   <div class="dh2"><h2 id="discTitle">Discover recipes</h2><button class="x" id="closeDisc" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="dbody">
@@ -414,7 +439,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
       <label class="fld"><span class="lbl">Recipes</span><select class="sel" id="dfKind"></select></label>
       <label class="fld"><span class="lbl">Ingredient or keyword</span><input class="txt" id="dfIng" placeholder="chicken, rice…"></label>
     </div>
-    <div class="colh" style="margin:0"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><span class="meta" id="dfCount"></span></div>
+    <div class="colh" style="margin:0"><span class="acts"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><label class="ck"><input type="checkbox" id="dfHave">Only recipes that use what I already have</label></span><span class="meta" id="dfCount"></span></div>
     <p class="hint" id="dfMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
     <div class="dlist" id="dfList"></div>
     <div><p class="hint" style="margin:0 0 6px">Look for more on these sites (opens a web search):</p><div class="acts" id="dfMore"></div></div>
@@ -884,7 +909,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'bfd'},
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
-const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};return s};
+const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};Object.keys(s.pantry).forEach(k=>{const v=+s.pantry[k];if(!(v>0)||!isFinite(v))delete s.pantry[k];else s.pantry[k]=v});return s};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 S=(S&&Array.isArray(S.days)&&S.days.length===7)?fix(S):sample();
@@ -1088,8 +1113,10 @@ function calc(){
     add(d.d,ds);
   });
   return Object.keys(need).filter(k=>need[k]>1e-6).map(k=>{
-    const it=I(k),pk=Math.max(1,Math.ceil(need[k]/it.z-1e-6)),pr=est(k);
-    const x={k,it,need:need[k],pk,pr,cost:pk*pr,wk:keeps(it)?need[k]/it.z*pr:pk*pr,have:!!S.have[k],uses:[...uses[k]],guess:false};
+    const it=I(k),pr=est(k),all=!!S.have[k],pq=Math.max(0,+((S.pantry||{})[k])||0);
+    const pantryUse=all?0:Math.min(need[k],pq),buy=need[k]-pantryUse,covered=!all&&buy<=1e-6;
+    const q=covered?need[k]:buy,pk=Math.max(1,Math.ceil(q/it.z-1e-6));
+    const x={k,it,need:q,needTotal:need[k],pantryUse,covered,pk,pr,cost:pk*pr,wk:keeps(it)?q/it.z*pr:pk*pr,have:all||covered,uses:[...uses[k]],guess:false};
     x.wkEst=x.wk;
     if(S.ps){const l=lineAt(S.ps,x);x.at=l;if(l.priced){x.pk=l.pk;x.pr=l.si.p;x.cost=l.cost;x.wk=l.wk;x.pkLabel=l.pkLabel}else x.guess=true}
     return x;
@@ -1242,9 +1269,11 @@ function renderList(){
         const ks=knownSrc(x.k);
         detail=`<div class="q">${pill('estimated')} ${ks?`based on ${esc(ks.n)}'s ${ks.si.status==='ai'?'AI-researched':STATUS[ks.si.status][0].toLowerCase()} price from ${esc(fmtDay(ks.si.meta.checked))}`:S.prices[x.k]!=null?'your own estimate':'starting estimate'}</div>`;
       }
+      if(x.pantryUse>0)tags+=`<span class="tag kit">you have ${esc(fmtQ(x.k,(S.pantry||{})[x.k]))}</span>`;
+      const qline=x.covered?`Covered by what you already have (uses ${esc(fmtQ(x.k,x.pantryUse))}) · ${esc(x.uses.join(', '))}`:`${x.pk} × ${esc(x.pkLabel||x.it.l)}${x.pantryUse>0?` · after using ${esc(fmtQ(x.k,x.pantryUse))} you have`:''} · ${esc(x.uses.join(', '))}`;
       return `<div class="row${x.have?' have':''}">
-      <label class="hv"><input type="checkbox" id="hv-${esc(x.k)}" data-act="have" data-k="${esc(x.k)}"${x.have?' checked':''} aria-label="Have it: ${esc(x.it.n)}"></label>
-      <div class="rmain"><div class="rname"><span class="b strike">${esc(x.it.n)}</span>${tags}</div><div class="q">${x.pk} × ${esc(x.pkLabel||x.it.l)} · ${esc(x.uses.join(', '))}</div>${detail}</div>
+      <label class="hv"><input type="checkbox" id="hv-${esc(x.k)}" data-act="have" data-k="${esc(x.k)}"${x.have?' checked':''}${x.covered?' disabled title="Covered by What I already have"':''} aria-label="Have it: ${esc(x.it.n)}"></label>
+      <div class="rmain"><div class="rname"><span class="b strike">${esc(x.it.n)}</span>${tags}</div><div class="q">${qline}</div>${x.covered?'':detail}</div>
       <div class="rprice"><span class="num b strike">${money(x.have?0:x.cost)}</span><span class="ppin${x.guess?' miss':''}"><span>$</span><input class="num" id="pr-${esc(x.k)}" type="number" min="0" step="0.01" inputmode="decimal" value="${x.guess?'':x.pr.toFixed(2)}" placeholder="${est(x.k).toFixed(2)}" data-act="price" data-k="${esc(x.k)}" aria-label="Price per package: ${esc(x.it.n)}${S.ps?' at '+esc(sn):''}"></span></div>
     </div>`}).join('')}</div>`;
   }).join(''):`<div class="empty">${BAG}<p class="b" style="font-size:18px;margin:0">Nothing to buy yet</p><p class="hint" style="margin:0">Tick <b>Cooking</b> on at least one day, or let the planner fill your week.</p><button class="btn pri" data-act="planNow">Plan my week to fit my budget</button></div>`;
@@ -1343,7 +1372,7 @@ try{
 
 function renderAll(noSave){
   const f=document.activeElement&&document.activeElement.id;
-  renderCtl();renderPrefs();renderDays();renderMine();renderList();
+  renderCtl();renderPrefs();renderPantry();renderDays();renderMine();renderList();
   if(!noSave)save();
   if(f&&$(f)&&!$('dlg').contains($(f)))$(f).focus();
 }
@@ -1382,7 +1411,8 @@ function planBudget(){
 $('planBtn').addEventListener('click',()=>{
   const r=planBudget();renderAll();
   if(r.none){setStatus('warn','Turn on at least one cooking day and make sure some dinners match your preferences.');return}
-  if(r.fits)setStatus('ok',`Fits your ${money(S.target)} budget with ${money(S.target-r.cost)} to spare. Tap again for a different mix.`);
+  const usedK=calc().filter(x=>x.pantryUse>0).map(x=>x.it.n.toLowerCase()),usedT=usedK.length?` Uses what you already have: ${usedK.slice(0,4).join(', ')}${usedK.length>4?' and more':''}.`:'';
+  if(r.fits)setStatus('ok',`Fits your ${money(S.target)} budget with ${money(S.target-r.cost)} to spare.${usedT} Tap again for a different mix.`);
   else setStatus('warn',`The cheapest week I could find is ${money(r.cost)}, ${money(r.cost-S.target)} over your budget. Breakfasts, lunches and lunchboxes alone come to ${money(r.fixed)}. Try fewer cooking days, cheaper breakfasts, "Budget stores", or more cuisines.`,'<button class="btn sm" data-act="editBudget">Edit budget</button>');
 });
 
@@ -1549,7 +1579,7 @@ function saveRecipe(){
   gcItems();closeDlg();renderAll();
 }
 function gcItems(){
-  const used=new Set();Object.values(S.custom.recipes).forEach(r=>Object.keys(r.i).forEach(k=>used.add(k)));
+  const used=new Set();Object.values(S.custom.recipes).forEach(r=>Object.keys(r.i).forEach(k=>used.add(k)));Object.keys(S.pantry||{}).forEach(k=>used.add(k));
   Object.keys(S.custom.items).forEach(k=>{if(!used.has(k))delete S.custom.items[k]});
 }
 function edFrom(id){
@@ -2103,12 +2133,12 @@ function saveCatalog(cid){
 const dd=$('discDlg');
 function discoverItems(){
   const saved=new Set(Object.values(S.custom.recipes).map(r=>r.catalogId).filter(Boolean));
-  const L=calc(),onList=new Set(L.filter(x=>!x.have).map(x=>x.k)),have=new Set(Object.keys(S.have).filter(k=>S.have[k]));
+  const L=calc(),onList=new Set(L.filter(x=>!x.have).map(x=>x.k)),have=haveSet();
   const out=[];
   const push=(o)=>{
     const keys=o.keys||[];
-    if(keys.length){o.shared=keys.filter(k=>onList.has(k));o.pantry=keys.filter(k=>have.has(k));o.score=o.shared.length+o.pantry.length}
-    else{const tk=(o.tkey||[]).concat(PROT_KEYS[o.protein]||[]);o.shared=[];o.pantry=[];const hit=[...new Set(tk.filter(k=>onList.has(k)||have.has(k)))];o.protHit=hit.length?hit:null;o.score=hit.length?hit.length*0.5:0}
+    if(keys.length){o.shared=keys.filter(k=>onList.has(k)&&!have.has(k));o.pantry=keys.filter(k=>have.has(k));o.score=o.shared.length+2*o.pantry.length}
+    else{const tk=(o.tkey||[]).concat(PROT_KEYS[o.protein]||[]);o.shared=[];o.pantry=[];const hit=[...new Set(tk.filter(k=>onList.has(k)||have.has(k)))];o.protHit=hit.length?hit:null;o.pantry=[...new Set(tk.filter(k=>have.has(k)))];o.score=hit.length?hit.length*0.5+o.pantry.length:0}
     out.push(o)};
   Object.entries(BR).forEach(([id,r])=>{if(r.t==='*'||id==='leftl')return;
     push({id,kind:'original',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.mt||'',total:r.tt||null,approx:true,diet:dietOf(r),keys:Object.keys(r.i),src:null})});
@@ -2120,11 +2150,12 @@ function discoverItems(){
 }
 const DLIM=150;
 function renderDiscover(){
-  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked};
+  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked,have:$('dfHave').checked};
   const L=levels();
   let items=discoverItems().filter(o=>{
     if(f.meal&&o.meal!==f.meal)return false;
     if(f.c&&o.c!==f.c)return false;
+    if(f.have&&!o.pantry.length)return false;
     if(f.p&&o.protein!==f.p)return false;
     if(f.t&&!(o.total&&o.total<=f.t))return false;
     if(f.m&&o.method!==f.m)return false;
@@ -2140,7 +2171,7 @@ function renderDiscover(){
     const cn=(CUIS.find(c=>c[0]===o.c)||['', 'Other'])[1],pn=(PROTEINS.find(p=>p[0]===o.protein)||['',''])[1];
     const t=o.meal==='dinner'?'d':o.meal==='lunch'?'l':o.meal==='breakfast'?'b':'';
     const block=o.catalog?linkWhy(o.catalog,L):why(o.id,L);
-    const ov=o.shared.length||o.pantry.length?`<div class="q okline">Uses ${o.shared.length} item${o.shared.length===1?'':'s'} already on your list${o.shared.length?' ('+esc(o.shared.slice(0,4).map(k=>I(k).n).join(', '))+')':''}${o.pantry.length?` and ${o.pantry.length} you already have`:''}.</div>`:o.protHit?`<div class="q okline">Shares ${esc(o.protHit.map(k=>I(k).n.toLowerCase()).join(', '))} with your list. Check the original for the full ingredient list.</div>`:'';
+    const ov=(o.pantry.length?`<div class="q okline">Uses what you already have: ${esc(o.pantry.slice(0,4).map(k=>I(k).n.toLowerCase()).join(', '))}.</div>`:'')+(o.shared.length?`<div class="q okline">Uses ${o.shared.length} item${o.shared.length===1?'':'s'} already on your list (${esc(o.shared.slice(0,4).map(k=>I(k).n).join(', '))}).</div>`:'')||(o.protHit?`<div class="q okline">Shares ${esc(o.protHit.map(k=>I(k).n.toLowerCase()).join(', '))} with your list. Check the original for the full ingredient list.</div>`:'');
     const cost=o.keys.length?` · $${perServing(o.id).toFixed(2)}/serving`:'';
     return `<article class="dcard">
       <div class="dtop"><span class="pill k-${o.kind}">${KN[o.kind]}</span>${o.srcName?`<span class="srcname">${esc(o.srcName)}</span>`:o.kind==='original'?'<span class="srcname">Written for this app</span>':''}</div>
@@ -2174,7 +2205,7 @@ function openDiscover(){
   renderDiscover();
   try{dd.showModal()}catch(e){dd.setAttribute('open','')}
 }
-['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest'].forEach(id=>$(id).addEventListener('change',renderDiscover));
+['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest','dfHave'].forEach(id=>$(id).addEventListener('change',renderDiscover));
 $('dfIng').addEventListener('input',renderDiscover);
 $('closeDisc').addEventListener('click',()=>{try{dd.close()}catch(e){dd.removeAttribute('open')}});
 $('dfList').addEventListener('click',e=>{
@@ -2193,6 +2224,109 @@ $('dfList').addEventListener('click',e=>{
 });
 $('discBtn').addEventListener('click',openDiscover);
 $('discBtn2').addEventListener('click',openDiscover);
+
+/* ---------- what I already have (pantry) ----------
+   S.pantry[k] = amount on hand in the item's own unit. calc() takes it off the grocery list; the planner sees it as free. */
+const PAN=()=>S.pantry||(S.pantry={});
+const fmtN=n=>{const r=Math.round(n*100)/100;return String(r)};
+const fmtQ=(k,q)=>`${fmtN(q)} ${I(k)?I(k).u:''}`;
+function panUnits(k){
+  const it=I(k);if(!it)return [];
+  const out=[['pkg',`package (${it.l})`],[it.u,it.u]];
+  const d=UNITS[normU(it.u)];
+  if(d){({w:['oz','lb','g','kg'],v:['cup','fl oz','tbsp','tsp','ml','l'],c:[]}[d[0]]||[]).forEach(u=>{if(normU(u)!==normU(it.u))out.push([u,u])})}
+  return out;
+}
+function toItemUnits(k,q,unit){const it=I(k);if(!it||!(q>0))return null;if(unit==='pkg')return q*it.z;return convertAmt(q,unit,it.u)}
+const panKeys=()=>Object.keys(PAN()).filter(k=>I(k)&&PAN()[k]>1e-9);
+const haveSet=()=>new Set(panKeys().concat(Object.keys(S.have).filter(k=>S.have[k])));
+/* recipes that use an item, best first: fits your settings, not already planned this week, more of your kitchen used, then cheaper */
+function recipesUsing(k,L,limit){
+  const planned=new Set(S.days.flatMap(d=>[d.b,d.l,d.d]));
+  const hs=haveSet();
+  return allR().filter(id=>{const r=Rx(id);return r&&['d','b','l'].includes(r.t)&&r.i&&r.i[k]!=null&&!why(id,L)&&!planned.has(id)})
+    .map(id=>{const r=Rx(id);return {id,r,hits:Object.keys(r.i).filter(x=>hs.has(x)).length,main:(r.m||[]).includes(k)?1:0,ps:perServing(id)}})
+    .sort((a,b)=>b.main-a.main||b.hits-a.hits||a.ps-b.ps).slice(0,limit||3);
+}
+function bestDayFor(t){
+  /* first cooking day whose meal slot doesn't already use something from the kitchen; for lunch, a day at home */
+  const hs=haveSet();
+  const ok=S.days.map((d,i)=>({d,i})).filter(({d,i})=>d.c&&(t!=='l'||d.h||i===0||i===6));
+  const free=ok.find(({d})=>{const r=Rx(d[t]);return !r||!Object.keys(r.i||{}).some(x=>hs.has(x))});
+  return (free||ok[0]||{i:6}).i;
+}
+function renderPantry(){
+  const sel=$('panItem');
+  if(!sel.dataset.filled||sel.options.length-1!==allI().length){
+    const keep=sel.value;
+    sel.innerHTML='<option value="">Choose an ingredient</option>'+allI().sort((a,b)=>I(a).n.localeCompare(I(b).n)).map(k=>`<option value="${esc(k)}">${esc(I(k).n)}</option>`).join('');
+    sel.value=keep;sel.dataset.filled='1';
+  }
+  const k=sel.value,us=$('panUnit'),cur=us.value;
+  us.innerHTML=k?panUnits(k).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join(''):'<option value="">unit</option>';
+  if(k&&[...us.options].some(o=>o.value===cur))us.value=cur;
+  us.disabled=!k;
+  const L=calc(),lv=levels(),keys=panKeys().sort((a,b)=>I(a).n.localeCompare(I(b).n));
+  const byK=Object.fromEntries(L.map(x=>[x.k,x]));
+  let used=0;
+  $('panSum').textContent=keys.length?`${keys.length} item${keys.length===1?'':'s'}`:'';
+  $('panList').innerHTML=keys.length?keys.map(k=>{
+    const it=I(k),q=PAN()[k],x=byK[k],use=x?x.pantryUse||0:0,need=x?x.needTotal:0;
+    if(use>0)used++;
+    let status;
+    if(!x)status=`<span class="flagtxt">Not used by this week's meals yet.</span>`;
+    else if(x.covered)status=`<span class="okline">This week's meals use ${esc(fmtQ(k,use))}; nothing to buy.${q-use>1e-6?` ${esc(fmtQ(k,q-use))} left over.`:''}</span>`;
+    else status=`<span class="okline">Covers ${esc(fmtQ(k,use))} of the ${esc(fmtQ(k,need))} this week needs.</span> You still buy ${x.pk} × ${esc(x.pkLabel||it.l)}.`;
+    const sug=(!x||q-use>1e-6)?recipesUsing(k,lv,3):[];
+    return `<div class="panrow" data-k="${esc(k)}">
+      <div class="panmain"><div class="b">${esc(it.n)}</div><div class="q">${status}</div>
+      ${sug.length?`<div class="q">Use it in: ${sug.map(s=>`<span class="sug"><button class="linkbtn" data-pan="use" data-id="${esc(s.id)}" data-t="${s.r.t}">${esc(s.r.n)}</button></span>`).join(' · ')}</div>`:''}</div>
+      <label class="panq"><span class="sr">Amount of ${esc(it.n)} you have, in ${esc(it.u)}</span><input class="num" type="number" min="0" step="any" inputmode="decimal" value="${fmtN(q)}" data-pan="qty" data-k="${esc(k)}" aria-label="Amount of ${esc(it.n)} you have, in ${esc(it.u)}"><span class="meta">${esc(it.u)}</span></label>
+      <button class="btn sm" data-pan="del" data-k="${esc(k)}" aria-label="Remove ${esc(it.n)}">Remove</button></div>`}).join('')
+    :'<p class="hint" style="margin:0">Nothing added yet. Example: pick "Boneless pork chops", enter 1 package, and tap Add.</p>';
+  $('panCooked').hidden=!used;
+  $('panCooked').textContent=PANARM?'Tap again to subtract what this week\'s meals use':'Cooked this week? Subtract what was used';
+  $('panFind').hidden=!keys.length;
+}
+var PANARM=false;
+const panMsg=t=>{$('panMsg').textContent=t};
+$('panItem').addEventListener('change',()=>{renderPantry();$('panAmt').focus()});
+$('panAdd').addEventListener('click',()=>{
+  const k=$('panItem').value,q=parseFloat($('panAmt').value),u=$('panUnit').value;
+  if(!k){panMsg('Choose an ingredient first.');$('panItem').focus();return}
+  if(!(q>0)){panMsg('Enter how much you have, like 1 or 2.5.');$('panAmt').focus();return}
+  const v=toItemUnits(k,q,u);
+  if(v==null){panMsg(`Can't convert ${u} into ${I(k).u}. Pick another unit.`);return}
+  PAN()[k]=(PAN()[k]||0)+v;
+  $('panAmt').value='';
+  renderAll();
+  const x=calc().find(y=>y.k===k);
+  panMsg(`Added ${fmtQ(k,v)} of ${I(k).n}.${x&&x.covered?' It covers everything this week needs.':x?' It\'s taken off your grocery list.':' This week\'s meals don\'t use it yet, so see the recipe ideas below or tap "Plan my week" to fit it in.'}`);
+});
+$('panAmt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('panAdd').click()}});
+$('panList').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.pan!=='qty')return;
+  const v=parseFloat(t.value);
+  if(v>0)PAN()[t.dataset.k]=v;else delete PAN()[t.dataset.k];
+  setTimeout(()=>renderAll(),0);
+});
+$('panList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pan]');if(!b)return;
+  if(b.dataset.pan==='del'){const n=I(b.dataset.k).n;delete PAN()[b.dataset.k];renderAll();panMsg(`Removed ${n}.`);return}
+  if(b.dataset.pan==='use'){
+    const id=b.dataset.id,t=b.dataset.t,i=bestDayFor(t),d=S.days[i];
+    d.c=1;if(t==='l'&&i>=1&&i<=5)d.h=1;d[t]=id;renderAll();
+    panMsg(`Added "${Rx(id).n}" to ${DAYN[i]} ${t==='b'?'breakfast':t==='l'?'lunch':'dinner'}. You can move it with the day's menu.`);
+  }
+});
+$('panFind').addEventListener('click',()=>{openDiscover();$('dfHave').checked=true;$('dfBest').checked=true;renderDiscover()});
+$('panCooked').addEventListener('click',()=>{
+  if(!PANARM){PANARM=true;renderPantry();setTimeout(()=>{if(PANARM){PANARM=false;renderPantry()}},6000);return}
+  PANARM=false;
+  const L=calc();let n=0;
+  L.forEach(x=>{if(x.pantryUse>0&&PAN()[x.k]!=null){PAN()[x.k]=Math.max(0,PAN()[x.k]-x.pantryUse);if(PAN()[x.k]<1e-6)delete PAN()[x.k];n++}});
+  renderAll();panMsg(`Subtracted what this week's meals use from ${n} item${n===1?'':'s'}. Check the amounts and adjust if you cooked something different.`);
+});
 
 /* ---------- your data: local saving, backup and restore ---------- */
 const BACKUP_APP='weekly-grocery-planner',BACKUP_VERSION=1,APP_BUILD='2026-12-05';
@@ -2257,6 +2391,7 @@ function validateBackup(obj){
     if(rec!=null&&(typeof rec!=='object'||Array.isArray(rec)))errors.push('Your recipes are damaged.');
     else Object.entries(rec||{}).forEach(([id,r])=>{if(!r||typeof r.n!=='string'||!r.i||typeof r.i!=='object'||Object.values(r.i).some(v=>typeof v!=='number'||!isFinite(v)))errors.push(`Recipe "${r&&r.n||id}" is damaged.`)});
     if(d.stores!=null&&(!Array.isArray(d.stores)||d.stores.some(s=>!s||typeof s.id!=='string'||typeof s.name!=='string')))errors.push('The store list is damaged.');
+    if(d.pantry!=null&&(typeof d.pantry!=='object'||Array.isArray(d.pantry)||Object.values(d.pantry).some(v=>typeof v!=='number'||!isFinite(v)||v<0)))errors.push('The "What I already have" list is damaged.');
     if(d.sp!=null&&(typeof d.sp!=='object'||Object.values(d.sp).some(o=>!o||typeof o!=='object'||Object.values(o).some(v=>typeof v!=='number'||!isFinite(v)))))errors.push('Some store prices are damaged.');
   }
   return {errors:errors.slice(0,8),summary:d&&typeof d==='object'?summarize(d):null,exportedAt:obj&&obj.exportedAt};
