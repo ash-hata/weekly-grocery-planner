@@ -512,7 +512,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="dbody">
     <div class="tabs" role="tablist" id="tabs">
       <button class="tab" role="tab" data-tab="paste" id="tab-paste">Paste text</button>
-      <button class="tab" role="tab" data-tab="photo" id="tab-photo">Screenshots (<span id="imgMax">up to 10</span>)</button>
+      <button class="tab" role="tab" data-tab="photo" id="tab-photo">Upload a file</button>
       <button class="tab" role="tab" data-tab="link" id="tab-link">From a link or video</button>
       <button class="tab" role="tab" data-tab="manual" id="tab-manual">Type it in</button>
     </div>
@@ -522,8 +522,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <div class="acts"><button class="btn pri" id="readPaste">Read recipe</button><button class="btn" id="copyRecPrompt">Copy prompt for any AI</button></div>
     </div>
     <div class="pane" id="pane-photo" hidden>
-      <label class="fld"><span class="lbl">Screenshots of a recipe card, a web page, or a video's caption or on-screen ingredients</span><input class="txt" style="height:auto;padding:10px" type="file" id="photoIn" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
-      <div class="acts"><button class="btn pri" id="readPhoto">Read screenshots with Claude</button></div>
+      <label class="fld"><span class="lbl">A recipe file or photo: PDF, Word (.docx), text file, or photos and screenshots</span><input class="txt" style="height:auto;padding:10px" type="file" id="fileIn" accept=".pdf,application/pdf,.docx,.doc,.txt,.md,.rtf,text/plain,image/*" multiple></label>
+      <p class="hint" style="margin:0" id="fileHint">The app reads the file in your browser, and nothing is uploaded anywhere. PDFs and photos use free reading tools that download the first time (photos take longer and need a clear, straight-on picture). You'll check everything before it's saved. Older .doc files: save as .docx or PDF first.</p>
+      <div class="acts"><button class="btn pri" id="readFile">Read file</button></div>
+      <input type="file" id="photoIn" hidden multiple><button id="readPhoto" hidden></button>
     </div>
     <div class="pane" id="pane-link" hidden>
       <p>This app can't open other websites or listen to videos, so here's the quickest way in:</p>
@@ -1617,7 +1619,7 @@ function closeDlg(){ED=null;try{dlg.close()}catch(e){dlg.removeAttribute('open')
 function renderTabs(){
   ['paste','photo','link','manual'].forEach(t=>{
     const b=$('tab-'+t);b.setAttribute('aria-selected',String(TAB===t));b.classList.toggle('on',TAB===t);
-    b.hidden=t==='photo'&&!(SAMPLE&&SAMPLE_IMG);
+    b.hidden=false;
     const p=$('pane-'+t);if(p)p.hidden=TAB!==t;
   });
   $('pasteHint').textContent=SAMPLE?'Paste a recipe, a video caption, or a RECIPE block from any AI. Claude reads plain recipes; RECIPE blocks are read by the app itself.':'Copy the prompt, paste it into any AI (ChatGPT, Gemini, Claude…) with your recipe, then paste the RECIPE block it sends back here.';
@@ -1929,7 +1931,9 @@ $('readPaste').addEventListener('click',()=>{
     aiMsg(`Added ${ed.ings.filter(g=>g.key).length} ingredients. The link to ${keep.srcName||'the original'} is kept, and instructions stay there. Check the highlighted fields, then save.`);return}
   if(ed){loadED(ed,'Read the RECIPE block.');return}
   if(SAMPLE){if(t.length<20){aiMsg('Paste the whole recipe first.');return}readWithClaude(t.slice(0,20000),null);return}
-  aiMsg('That doesn\'t look like a RECIPE block. Tap "Copy prompt for any AI", run it in your AI with the recipe, and paste the block it sends back (it starts with RECIPE).');
+  const pr=parseRecipeText(t);
+  if(pr&&pr.ings.some(g=>g.key)){useReadRecipe(pr,'your pasted text');return}
+  aiMsg('Couldn\'t find an ingredient list in that text. Paste the full recipe with its ingredients (one per line), or tap "Copy prompt for any AI", run it in your AI with the recipe, and paste back the block it sends (it starts with RECIPE).');
 });
 
 let IMGMAX=10;
@@ -1947,9 +1951,199 @@ $('readPhoto').addEventListener('click',async()=>{
   await readWithClaude(all.length>IMGMAX?`(Only the first ${IMGMAX} screenshots were sent.)`:'',imgs);
 });
 (async()=>{
-  try{const cl=window.claude;if(cl&&cl.use){SAMPLE=await cl.use('sample');if(SAMPLE&&SAMPLE.limits){const lim=await SAMPLE.limits();SAMPLE_IMG=!!(lim&&lim.images);const mx=lim&&(typeof lim.images==='number'?lim.images:(lim.maxImages||lim.images_max));if(typeof mx==='number'&&mx>0){IMGMAX=Math.min(20,mx)};$('imgMax').textContent='up to '+IMGMAX}}}catch(e){SAMPLE=null}
+  try{const cl=window.claude;if(cl&&cl.use){SAMPLE=await cl.use('sample');if(SAMPLE&&SAMPLE.limits){const lim=await SAMPLE.limits();SAMPLE_IMG=!!(lim&&lim.images);const mx=lim&&(typeof lim.images==='number'?lim.images:(lim.maxImages||lim.images_max));if(typeof mx==='number'&&mx>0){IMGMAX=Math.min(20,mx)};if($('imgMax'))$('imgMax').textContent='up to '+IMGMAX}}}catch(e){SAMPLE=null}
   if(dlg.open){renderTabs()}
 })();
+
+/* ---------- reading recipe files without an AI: PDF, Word (.docx), text, photos ----------
+   Text PDFs use pdf.js; photos and scanned PDFs use Tesseract text recognition. Both load from jsDelivr the first time they're needed.
+   Word files are unzipped in the browser. The text then goes through a simple recipe reader, and you review the result. */
+const PDFJS_V='4.10.38';
+let PDFJS=null;
+async function loadPdfJs(){
+  if(PDFJS)return PDFJS;
+  const m=await import(`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/build/pdf.min.mjs`);
+  m.GlobalWorkerOptions.workerSrc=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/build/pdf.worker.min.mjs`;
+  return PDFJS=m;
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+async function ocr(images,say){
+  if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const out=[];
+  for(let i=0;i<images.length;i++){
+    const r=await window.Tesseract.recognize(images[i],'eng',{logger:m=>{if(m.status==='recognizing text')say(`Reading picture ${i+1} of ${images.length}… ${Math.round((m.progress||0)*100)}%`)
+      else if(/load|initializ/.test(m.status||''))say('Getting text recognition ready (first time takes a little longer)…')}});
+    out.push(r.data&&r.data.text||'');
+  }
+  return out.join('\n');
+}
+/* unzip a .docx with the browser's own decompressor and pull the paragraphs out of word/document.xml */
+async function docxText(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);
+  let eocd=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('notzip');
+  let p=dv.getUint32(eocd+16,true);const n=dv.getUint16(eocd+10,true);
+  for(let k=0;k<n;k++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),xlen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),loc=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.slice(p+46,p+46+nlen));p+=46+nlen+xlen+clen;
+    if(name!=='word/document.xml')continue;
+    const lnl=dv.getUint16(loc+26,true),lxl=dv.getUint16(loc+28,true),data=u.slice(loc+30+lnl+lxl,loc+30+lnl+lxl+csize);
+    let xml;
+    if(method===0)xml=new TextDecoder().decode(data);
+    else{const ds=new DecompressionStream('deflate-raw');xml=await new Response(new Blob([data]).stream().pipeThrough(ds)).text()}
+    return xml.replace(/<w:tab\/>/g,'\t').replace(/<w:br[^>]*\/>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'')
+      .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\n{3,}/g,'\n\n');
+  }
+  throw new Error('nodoc');
+}
+async function pdfText(buf,say){
+  const pdfjs=await loadPdfJs();
+  const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;
+  const pages=Math.min(doc.numPages,8);let text='';
+  for(let i=1;i<=pages;i++){
+    say(`Reading page ${i} of ${pages}…`);
+    const pg=await doc.getPage(i),tc=await pg.getTextContent();let last=null;
+    tc.items.forEach(it=>{const y=it.transform?Math.round(it.transform[5]):null;if(last!=null&&y!=null&&Math.abs(y-last)>2&&!text.endsWith('\n'))text+='\n';text+=it.str+(it.hasEOL?'\n':'');last=y});
+    text+='\n';
+  }
+  if(text.replace(/\s/g,'').length>=40)return text;
+  /* a scanned PDF: render the pages and recognize the text */
+  const imgs=[];
+  for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(c)}
+  return ocr(imgs,say);
+}
+const rtfText=s=>s.replace(/\\par[d]?/g,'\n').replace(/\{\\\*[^}]*\}/g,'').replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\[a-z]+-?\d* ?/gi,'').replace(/[{}]/g,'');
+async function fileText(files,say){
+  const parts=[];const imgs=[];
+  for(const f of files){
+    const nmL=f.name.toLowerCase();
+    if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/.test(nmL)){imgs.push(f);continue}
+    if(/\.pdf$/.test(nmL)||f.type==='application/pdf'){parts.push(await pdfText(await f.arrayBuffer(),say));continue}
+    if(/\.docx$/.test(nmL)){parts.push(await docxText(await f.arrayBuffer()));continue}
+    if(/\.doc$/.test(nmL))throw {msg:'Older Word files (.doc) can\'t be read here. Open it and save it as .docx or PDF, then upload that.'};
+    if(/\.(pages|odt)$/.test(nmL))throw {msg:'That file type can\'t be read here. Save it as PDF or .docx, then upload that.'};
+    if(/\.rtf$/.test(nmL)){parts.push(rtfText(await f.text()));continue}
+    if(/^text\//.test(f.type)||/\.(txt|md|text|csv)$/.test(nmL)){parts.push(await f.text());continue}
+    throw {msg:`"${f.name}" isn't a file type this can read. Use PDF, Word (.docx), a text file, or a photo or screenshot.`};
+  }
+  if(imgs.length)parts.push(await ocr(imgs.slice(0,10),say));
+  return parts.join('\n\n');
+}
+
+/* ---------- a simple recipe reader for plain text ---------- */
+const UFRAC={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125,'⅜':.375,'⅝':.625,'⅞':.875,'⅕':.2};
+const QTY=/^((\d+\s+\d+\s*\/\s*\d+)|(\d+\s*\/\s*\d+)|(\d*\s*[½¼¾⅓⅔⅛⅜⅝⅞⅕])|(\d+(?:\.\d+)?))(\s*(?:-|–|to)\s*(\d+(?:\.\d+)?|\d+\s*\/\s*\d+))?\s*/;
+const UNITW='cups?|c\\.|tablespoons?|tbsps?\\.?|tbs\\.?|T\\b|teaspoons?|tsps?\\.?|t\\b|ounces?|oz\\.?|fl\\.? ?oz\\.?|pounds?|lbs?\\.?|grams?|g\\b|kilograms?|kg|milliliters?|ml|liters?|litres?|l\\b|quarts?|qt|pints?|pt|gallons?|gal|cans?|packages?|pkgs?\\.?|packets?|jars?|bags?|boxes|box|bottles?|cartons?|containers?|tubs?|cloves?|slices?|pieces?|sticks?|bunch(?:es)?|heads?|pinch(?:es)?|dash(?:es)?|links?|fillets?|breasts?|thighs?|drumsticks?|leaves|sprigs?|stalks?|ribs?';
+const UNIT_RE=new RegExp('^('+UNITW+')(?=\\s|$|,|\\))\\s*','i');
+const STAPLE=/^(kosher |sea |table |fine )?(salt|black pepper|pepper|salt (and|&) pepper|water|ice|cooking spray|nonstick spray|(olive|vegetable|canola|avocado|cooking|neutral) oil|oil)\b/i;
+const numOf=s=>{s=String(s).trim();let t=0;s=s.replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅕]/g,m=>{t+=UFRAC[m];return ''}).trim();
+  if(/^\d+\s+\d+\s*\/\s*\d+$/.test(s)){const [w,f]=s.split(/\s+(?=\d+\s*\/)/);const [a,b]=f.split('/');return t+ +w+ a/b}
+  if(/^\d+\s*\/\s*\d+$/.test(s)){const [a,b]=s.split('/');return t+a/b}
+  return t+(s?+s:0)};
+const normUnit=u=>{u=u.toLowerCase().replace(/\.$/,'');
+  if(/^(c|cups?)$/.test(u))return 'cup';if(/^(tablespoons?|tbsps?|tbs)$/.test(u))return 'tbsp';if(/^(teaspoons?|tsps?)$/.test(u))return 'tsp';
+  if(/^fl\.? ?oz/.test(u))return 'fl oz';if(/^(ounces?|oz)$/.test(u))return 'oz';if(/^(pounds?|lbs?)$/.test(u))return 'lb';if(/^(grams?|g)$/.test(u))return 'g';if(/^(kilograms?|kg)$/.test(u))return 'kg';
+  if(/^(milliliters?|ml)$/.test(u))return 'ml';if(/^(liters?|litres?|l)$/.test(u))return 'l';if(/^(quarts?|qt)$/.test(u))return 'qt';if(/^(pints?|pt)$/.test(u))return 'pt';if(/^(gallons?|gal)$/.test(u))return 'gal';
+  if(/^(pkgs?|packages?|packets?)$/.test(u))return 'package';return u.replace(/(es|s)$/,'').replace(/^box$/,'box')};
+function parseIngLine(line){
+  let l=line.replace(/^\s*([-•*▪◦·o]|\d+[.)](?=\s+\D))\s*/,'').replace(/\s+/g,' ').trim();
+  const m=l.match(QTY);if(!m)return null;
+  let q=numOf(m[1]);const hi=m[7]?numOf(m[7]):null;if(hi&&hi>q)q=hi; /* buy for the larger amount */
+  l=l.slice(m[0].length);
+  let size=null;const pm=l.match(/^\(([^)]*)\)\s*/);if(pm){size=parseSize(pm[1]);l=l.slice(pm[0].length)}
+  let unit='';const um=l.match(UNIT_RE);
+  if(um&&!(um[1].length===1&&!/^[cTtgl]$/.test(um[1]))){unit=um[1]==='T'?'tbsp':um[1]==='t'?'tsp':normUnit(um[1]);l=l.slice(um[0].length)}
+  l=l.replace(/^of\s+/i,'');
+  const name=l.replace(/\([^)]*\)/g,'').split(/,|;| - | – /)[0].replace(/\b(divided|to taste|optional|for serving|for garnish|or more|plus more)\b/gi,'').replace(/\s+/g,' ').trim();
+  return {q,unit,size,name,line:line.trim()};
+}
+const HEAD_ING=/^\s*(ingredients?|you(?:'|’)ll need|what you need|shopping list)\s*:?\s*$/i,HEAD_STEP=/^\s*(instructions?|directions?|method|steps?|preparation|how to make( it)?)\s*:?\s*$/i;
+function parseRecipeText(text){
+  const lines=String(text).split(/\r?\n/).map(s=>s.replace(/ /g,' ').trim()).filter(Boolean);
+  if(!lines.length)return null;
+  const ed=blankED();ed.serves='';ed.ings=[];ed.skip=[];
+  const sv=text.match(/\b(serves|servings|yield|yields|makes)\s*:?\s*(about\s*)?(\d+)/i);if(sv)ed.serves=+sv[3];
+  const pt=text.match(/\bprep(?:aration)?(?: time)?\s*:?\s*([\d½¼¾]+\s*(?:min(?:ute)?s?|hours?|hrs?)(?:\s*\d+\s*min(?:ute)?s?)?)/i);if(pt)ed.prep=pt[1].slice(0,30);
+  const ct=text.match(/\bcook(?:ing)?(?: time)?\s*:?\s*([\d½¼¾]+\s*(?:min(?:ute)?s?|hours?|hrs?)(?:\s*\d+\s*min(?:ute)?s?)?)/i);if(ct)ed.cook=ct[1].slice(0,30);
+  let sec=null;const ingL=[],stepL=[],other=[];
+  const hasHeads=lines.some(l=>HEAD_ING.test(l));
+  lines.forEach(l=>{
+    if(HEAD_ING.test(l)){sec='ing';return}if(HEAD_STEP.test(l)){sec='step';return}
+    if(/^(serves|servings|yield|prep|cook|total|notes?)\b/i.test(l)&&l.length<60){return}
+    if(sec==='ing'||(!hasHeads&&sec!=='step'&&parseIngLine(l)&&l.length<120&&!/[.!?]\s+\S/.test(l)))ingL.push(l);
+    else if(sec==='step'||/^\s*(step\s*)?\d+[.):]\s+\S{3,}/i.test(l)||l.length>60)stepL.push(l);
+    else other.push(l);
+  });
+  ed.n=(other.find(l=>l.length>=3&&l.length<=90&&!/^(by |recipe|print|pin|jump|http)/i.test(l)&&!/\d+\s*(min|cal)/i.test(l))||lines[0]).replace(/^recipe\s*:\s*/i,'').slice(0,120);
+  const T=(ed.n+' '+text.slice(0,600)).toLowerCase();
+  ed.t=/pancake|waffle|oatmeal|overnight oats|breakfast|french toast|muffin|scrambled|omelet/.test(T)?'b':'d';
+  ed.c=/taco|enchilada|tortilla|salsa|fajita|burrito|quesadilla|tostada|carnitas/.test(T)?'mexican':/pasta|spaghetti|parmesan|marinara|lasagna|risotto|pesto|ziti|alfredo/.test(T)?'italian':/soy sauce|teriyaki|stir[- ]fry|sesame|ginger|lo mein|fried rice|gochujang/.test(T)?'asian':/curry|masala|garam|tikka|dal\b|naan|paneer/.test(T)?'indian':/feta|greek|hummus|tzatziki|pita|shawarma|falafel/.test(T)?'med':/bbq|barbecue|cajun|biscuit|meatloaf|casserole|chili|burger/.test(T)?'american':'other';
+  let mainSet=false;
+  ingL.forEach(l=>{
+    const p=parseIngLine(l);
+    if(!p){if(l.length<60&&!/:$/.test(l)&&!STAPLE.test(l)){const g=newIng();g.key='__new';g.orig=l.slice(0,80);g.nw.n=l.slice(0,80);ed.ings.push(g)}return}
+    if(!p.name)return;
+    if(STAPLE.test(p.name)){ed.skip.push(p.name);return}
+    const SOFT=new Set(['cheese','low','sodium','reduced','fat','free','unsalted','salted','plain','extra','virgin','lean','boneless','skinless','dried','canned','uncooked','dry','white','yellow','red','green','russet','long','grain','large','jumbo','mini','baby','light','dark','mild','sharp','fresh','frozen','raw','cooked','unsweetened','sweetened','pure','whole','reduced-fat','nonfat','skim','percent','organic','ripe','chopped','minced','sliced','shredded','grated','crushed','peeled','cubed','finely','thinly','roughly','freshly','halved','packed','rinsed','drained','softened','melted','beaten','trimmed','seeded','julienned','smashed','quartered','fat','in','bone']);
+    const m=matchItems(p.name),hit=m.find(x=>x.s>=10&&x.lefts.some(l=>l.every(w=>SOFT.has(w))));
+    if(!hit&&['tsp','pinch','dash'].includes(p.unit)){ed.skip.push(p.name);return}
+    const g=newIng();g.orig=p.line.slice(0,80);g.origName=p.name.slice(0,80);
+    if(hit){
+      g.key=hit.k;
+      let amtTxt=`${p.q} ${p.unit}`.trim();
+      if(p.size&&['can','package','jar','bag','box','carton','container','bottle'].includes(p.unit))amtTxt=`${p.q*p.size.q} ${p.size.u}`;
+      const it=I(hit.k),pkgU=['can','package','jar','bag','box','carton','container','bottle','tub','packet'].includes(p.unit);
+      let r;
+      if(p.size&&pkgU)r=readAmount(amtTxt,hit.k,p.name);
+      else if(p.unit&&!pkgU){const c=convertAmt(p.q,p.unit,it.u);
+        r=c!=null?{q:c,why:''}:(['breast','thigh','drumstick','fillet','link','slice','clove','piece','stick'].includes(p.unit)?readAmount(`${p.q} ${p.unit}`,hit.k,p.name+' '+p.unit):{q:null,why:`The recipe says ${fmtN(p.q)} ${p.unit}, which can't be converted to ${it.u} exactly. Enter the amount in ${it.u}.`})}
+      else r=readAmount(pkgU?`${p.q} ${p.q===1?'package':'packages'}`:String(p.q),hit.k,p.name);
+      if(r.q!=null&&r.q>0){g.amt=+r.q.toFixed(3);if(r.est)g.unitIssue=r.why}
+      else{g.amt='';g.unitIssue=r.why||`Enter the amount in ${it.u}.`}
+      const pr=PROT_OF(hit.k);
+      if(!mainSet&&pr&&!['cheese'].includes(pr)){g.role='main';mainSet=true}else g.role='side';
+    }else{
+      g.key='__new';g.amt=p.q>0?p.q:'';
+      g.nw={n:p.name.replace(/^./,c=>c.toUpperCase()).slice(0,80),u:p.unit||'each',l:p.size?`${p.size.q} ${p.size.u} ${p.unit||'package'}`:'',z:'',p:'',s:'Pantry',cat:''};
+      g.role='side';
+    }
+    ed.ings.push(g);
+  });
+  ed.steps=stepL.map(s=>s.replace(/^\s*(step\s*)?\d+[.):]\s*/i,'')).filter(s=>s.length>3).slice(0,25).map((s,i)=>(i+1)+'. '+s).join('\n');
+  if(!ed.ings.length)ed.ings=[newIng()];
+  ed.fromText=true;
+  return ed;
+}
+/* send what was read into the editor (or into a linked recipe being filled in) */
+function useReadRecipe(ed,how){
+  const found=ed.ings.filter(g=>g.key).length;
+  if(!found){aiMsg(`Couldn't find an ingredient list in ${how}. Check that the file has the recipe text, or type it in.`);return false}
+  if(ED&&ED.kind==='linked'){
+    const keep=ED;keep.ings=ed.ings;keep.estIng=false;['serves','prep','cook'].forEach(f=>{if(ed[f]!==''&&ed[f]!=null)keep[f]=ed[f]});keep.ack=false;
+    ED=keep;TAB='manual';ED.issues=validateED();renderTabs();renderEditor();
+    aiMsg(`Read ${found} ingredients from ${how}. The link to ${keep.srcName||'the original'} is kept. Check each highlighted line, then save.`);return true}
+  loadED(ed,`Read from ${how} by the app's built-in reader: ${found} ingredient${found===1?'':'s'}${ed.skip.length?`, skipped ${ed.skip.slice(0,4).join(', ')}${ed.skip.length>4?'…':''}`:''}. Check each line, especially amounts and anything highlighted, before saving.`);
+  return true;
+}
+$('readFile').addEventListener('click',async()=>{
+  const files=[...($('fileIn').files||[])];if(!files.length){aiMsg('Choose a PDF, Word file, text file, or photo first.');return}
+  const allImg=files.every(f=>/^image\//.test(f.type));
+  if(allImg&&SAMPLE&&SAMPLE_IMG){aiMsg('Getting your pictures ready…',true);const imgs=[];for(const x of files.slice(0,IMGMAX))imgs.push(await shrink(x));await readWithClaude(files.length>IMGMAX?`(Only the first ${IMGMAX} pictures were sent.)`:'',imgs);return}
+  $('readFile').disabled=true;
+  try{
+    aiMsg('Opening your file…',true);
+    const text=await fileText(files,t=>aiMsg(t,true));
+    if(!text||text.replace(/\s/g,'').length<15){aiMsg('No readable text was found. For a photo, try a sharper, well-lit picture taken straight on, or type the recipe in.');return}
+    $('pasteTxt').value=text.slice(0,20000);
+    if(SAMPLE){await readWithClaude(text.slice(0,20000),null);return}
+    const ed=parseRecipeText(text);
+    if(!ed){aiMsg('No recipe text was found in that file.');return}
+    useReadRecipe(ed,files.length>1?'your files':`"${files[0].name}"`);
+  }catch(e){
+    aiMsg(e&&e.msg?e.msg:/load|fetch|import|network/i.test(String(e&&e.message||e))?'The file reader needs an internet connection the first time (it loads a free PDF and text-recognition tool). Check your connection and try again, or copy the recipe text and use Paste text.':'Couldn\'t read that file. If it\'s a PDF or Word file, try saving it again or copy the text into Paste text.');
+  }finally{$('readFile').disabled=false}
+});
 
 /* ---------- stores ---------- */
 function addStore(name,area,mode,fee){
@@ -2456,12 +2650,12 @@ function matchItems(text){
   const qw=words(text).filter(w=>!DESCR.has(w));if(!qw.length)return [];
   const qs=new Set(qw),qj=qw.join(''),out=[];
   allI().forEach(k=>{
-    const phrases=(ALIAS[k]||[]).concat([I(k).n]);let best=0,auto=false;
+    const phrases=(ALIAS[k]||[]).concat([I(k).n]);let best=0,auto=false,left=qw;const lefts=[];
     phrases.forEach(p=>{const pw=words(p).filter(w=>!DESCR.has(w));if(!pw.length)return;
       const hit=pw.length>1&&qj.includes(pw.join(''))&&!pw.every(w=>qs.has(w))?pw.length:pw.filter(w=>qs.has(w)).length;
-      if(hit===pw.length){best=Math.max(best,10+pw.length*3+(pw.length===qw.length?5:0));if(pw.length>=2||qw.every(w=>pw.includes(w)||pw.join('').includes(w)))auto=true}
+      if(hit===pw.length){const sc=10+pw.length*3+(pw.length===qw.length?5:0);const lf=qw.filter(w=>!pw.includes(w)&&!pw.join('').includes(w));lefts.push(lf);if(sc>best){best=sc;left=lf}if(pw.length>=2||qw.every(w=>pw.includes(w)||pw.join('').includes(w)))auto=true}
       else if(hit)best=Math.max(best,hit*2-(pw.length-hit))});
-    if(best>0)out.push({k,s:best,auto});
+    if(best>0)out.push({k,s:best,auto,left,lefts});
   });
   const use=k=>allR().filter(id=>Rx(id).i&&Rx(id).i[k]!=null).length;
   return out.sort((a,b)=>b.s-a.s||use(b.k)-use(a.k)||I(a.k).n.localeCompare(I(b.k).n)).slice(0,6);
@@ -2500,7 +2694,7 @@ function readAmount(text,k,name){
   if(countish)return {q:n,why:''};
   const pc=PIECE[k];
   if(pc){const all=(t+' '+String(name||'')).toLowerCase(),each=/\bthick/.test(all)&&pc.thick?pc.thick:/\bthin/.test(all)&&pc.thin?pc.thin:pc.d;
-    return {q:n*each,est:true,why:`${n} ${pc.w}${n===1?'':'s'} at about ${each} ${it.u} each${/\bthick/.test(all)?' (thick-cut)':/\bthin/.test(all)?' (thin-cut)':''}. This is an estimate, so use the weight on the package if you have it.`}}
+    return {q:n*each,est:true,why:`${n} ${pc.w}${n===1?'':/o$/.test(pc.w)?'es':'s'} at about ${each} ${it.u} each${/\bthick/.test(all)?' (thick-cut)':/\bthin/.test(all)?' (thin-cut)':''}. This is an estimate, so use the weight on the package if you have it.`}}
   if(/\b(pack|pk|ct|count|pieces?)\b/.test(t))return {q:null,why:`How much does it weigh? Enter the weight from the package, like "1.5 lb".`};
   return {q:n,why:`Read as ${n} ${it.u}.`};
 }

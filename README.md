@@ -55,6 +55,28 @@ A backup is rejected, with nothing changed, if it isn't valid JSON, wasn't made 
 The app does all the math: quantities, package rounding, unit prices, budgets and validation. AI only finds and reads things.
 
 ### Recipes
+
+### Uploading a recipe file
+
+**Add a recipe → Upload a file** works anywhere, with no AI needed. It accepts:
+
+- **PDF:** read with pdf.js. Scanned PDFs are read with text recognition.
+- **Word .docx:** unzipped right in the browser.
+- **Text files:** .txt, .md and .rtf.
+- **Photos or screenshots:** read with Tesseract text recognition. Inside Claude, Claude reads photos instead.
+
+pdf.js and Tesseract are free and load from jsDelivr the first time they're needed, so that first use needs internet. The file itself is read in your browser and never uploaded anywhere. Older .doc files need to be saved as .docx or PDF first.
+
+The app's built-in reader then fills in the recipe form:
+
+- **Basics:** the name, servings, prep and cook times, and steps.
+- **Ingredient matching:** lines are matched to the app's ingredients ("1 (14.5 oz) can diced tomatoes" → 1 can of diced tomatoes, "2 chicken breasts" → about 1 lb, marked as an estimate).
+- **No guessing:** amounts that can't be converted exactly, like cups of shredded cheese into ounces, are left blank and highlighted.
+- **Skipped:** salt, pepper, oil and small amounts of spices.
+- **Kept as new ingredients:** things the app doesn't know, like cream cheese.
+
+You check everything before saving. Plain recipe text pasted on the Paste text tab now goes through the same reader, so an AI is optional.
+
 1. **Add a recipe → Paste text → Copy prompt for any AI.**
 2. Paste the prompt into Claude, ChatGPT, Gemini or another assistant, along with the recipe text, a link it can open, a video caption or screenshots.
 3. Paste the `RECIPE` block it returns and tap **Read recipe**. The app reads the block itself.
@@ -243,7 +265,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 116 of 116 checks passed:
+Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -257,6 +279,7 @@ Run in a headless Chromium browser with no Claude features available. 116 of 116
 - **Cuts and lunchbox snacks:** 10 checks. Drumsticks are their own ingredient. Bone-in chops stay apart from boneless. Swaps are off until you tick them. A ticked swap covers chicken breasts with the bone accounted for, and the cooking note appears on the day. Capri Sun counts as juice boxes. Juice boxes go into lunchboxes from what you have. Picking fruit snacks adds them to the list. An unknown snack can become a lunchbox item.
 - **Favorites, cooked and photos:** 8 checks. Mark cooked counts and asks for a photo. The photo is saved small and shows on the day. A favorite gets a ♥ in the menu. My recipes lists favorites and cooked recipes. The Discover favorites filter works. Favoriting a linked recipe saves it. The editor has a photo area. Backups include photos and favorites.
 - **This week and recipes:** 13 checks. Setting the plan locks the menus, and Change plan unlocks them. An unmatched dish shows its shopping list and the no-match tag, with no app-written steps. A matched dish opens the Budget Bytes recipe. "Use the recipe's ingredients" puts a linked copy in the plan, labeled estimated. Servings can be changed. A linked recipe opens its source. Ticked and "bought everything" items move into What I already have. Marking a meal cooked uses up its ingredients without putting them back on the list, and undo restores them. Discover can show only dishes with a site recipe.
+- **Recipe files:** 6 checks. A text file and a Word file are both read: name, servings and ingredients. Cups of cheese aren't guessed as ounces. Old .doc files get a clear message. Pasted plain text is read without an AI. The upload tab shows without Claude.
 - **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
 - **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
 - **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
