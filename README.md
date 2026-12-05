@@ -8,8 +8,8 @@ The app is one page with a navigation bar: tabs under the header on a computer, 
 
 | Section | What's there |
 |---|---|
-| **Meal plan** | The week at a glance: each day's meals with Open recipe, favorite and Mark cooked; cooking days and dinner guests; and Set this week's plan / Change plan / Start a new week. |
-| **Recipes** | Where the week is planned: the weekly budget and how the week compares to it, a summary of household and food settings, Plan my week to fit my budget, Shuffle dinners, Replace meals that don't fit, and Set this week's plan / Change plan. Below that, the meals by day, where you can open, swap or remove each one, change dinner guests, favorite, or mark it cooked. Swapping and removing are paused while the plan is set. |
+| **Meal plan** | A summary of the week's chosen meals and whether the plan is set. Tap a meal to open its recipe, and tap Mark cooked when you've made it so its ingredients come out of What I already have. Nothing is planned or changed here. |
+| **Recipes** | Where the week is planned: the weekly budget and how the week compares to it, a summary of household and food settings, Plan my week to fit my budget, Shuffle dinners, and Replace meals that don't fit. Each day has Cooking, Home all day (holiday) on weekdays (on, lunch is picked from a menu; off, kids get the school lunchbox and adults have leftovers), and dinner guests. Each meal can be opened, swapped, removed, favorited or marked cooked. Set this week's plan / Change plan / Start a new week appear at both the top and the bottom of the page. While the plan is set, swapping, removing and the day settings are paused. |
 | **Shopping** | The grocery list with totals, store choice and the store comparison; What I already have; and the store price check. |
 | **Recipe library** | Browse and search every recipe with all the filters, sources and attribution, plus your own recipes and favorites. |
 | **Import recipes** | Paste text, upload a file or photo, use a link, or type a recipe, then review it before saving. Cancel or Escape goes back to where you were. |
@@ -280,7 +280,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 36 navigation checks:
+Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -299,7 +299,7 @@ Run in a headless Chromium browser with no Claude features available. 122 of 122
 - **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
 - **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
 
-- **Navigation and shared data:** 36 checks. Each of the six sections shows on its own with its tab marked current. Back, refresh and an unknown address all behave. Switching doesn't reload the page, and the keyboard works. Adults changed in Settings show on Recipes, the budget set on Recipes matches Settings, a diet set in Settings appears on Recipes, Meal plan has no budget or household controls but keeps guests and set/change, Set and Change plan on Recipes apply everywhere, a meal swapped or removed on Recipes matches Meal plan and the counts, and cooked on Recipes shows on Meal plan. Food added to What I already have comes off the list. Import opens from the library, and Cancel and Escape return. On a 375-px phone the bar sits at the bottom with six tappable tabs and no sideways scrolling.
+- **Navigation and shared data:** 43 checks. Each of the six sections shows on its own with its tab marked current. Back, refresh and an unknown address all behave. Switching doesn't reload the page, and the keyboard works. Adults changed in Settings show on Recipes, the budget set on Recipes matches Settings, a diet set in Settings appears on Recipes, Meal plan shows no planning controls but keeps Open recipe and Mark cooked, Home all day, dinner guests and Cooking on Recipes are saved, Set and Change plan work from the top and bottom of Recipes and show on Meal plan, a meal swapped or removed on Recipes matches Meal plan and the counts, and cooked on Recipes shows on Meal plan. Food added to What I already have comes off the list. Import opens from the library, and Cancel and Escape return. On a 375-px phone the bar sits at the bottom with six tappable tabs and no sideways scrolling.
 
 ## Limitations
 

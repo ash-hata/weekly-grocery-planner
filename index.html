@@ -138,8 +138,9 @@ body.over .mini .mt{background:#6B2E22}
 .navlink:focus-visible{outline:3px solid var(--herb);outline-offset:-3px;border-radius:8px}
 .nbadge{font-size:12px;font-weight:700;line-height:1;color:var(--on-herb);background:var(--herb);border-radius:999px;padding:3px 7px}
 .showfor{flex-wrap:wrap;white-space:normal}.showfor > *:first-child{white-space:nowrap}
-#view-plan #days .meals{display:none}
-.planhint{margin:0}
+#view-plan #days .meals,#view-plan #days .dayhead .ck,#view-plan #days .dayhead .guests{display:none}
+.planhint{padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.prdh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.prctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;flex:1;justify-content:flex-start}.prctl .guests{margin-left:auto}
 .planacts{margin:0}
 .setcost{font-size:15px;padding-top:10px;display:block}
 .view{display:none;flex-direction:column;gap:18px}
@@ -3293,12 +3294,10 @@ var CUR=null,RET='library';
   const oldColh=q('.mealcol .colh');const cc=$('cookCount');$('cookCountV').replaceWith(cc);if(oldColh)oldColh.remove();
   const setup=document.createElement('section');setup.className='card setup';setup.id='planSetup';setup.setAttribute('aria-label','Budget and planning');
   const acts=q('.mealcol > .acts');acts.classList.add('planacts');
-  const hint=document.createElement('p');hint.className='hint planhint';hint.innerHTML='Your week at a glance. Tap a meal to open its recipe. To change meals or the budget, go to <button class="linkbtn" data-go="recipes">Recipes</button>.';
-  views.plan.append($('weekBar'),hint,$('days'));
-  const wb2=document.createElement('div');wb2.id='weekBar2';wb2.className='weekbar';
+  const hint=document.createElement('section');hint.className='card planhint';hint.id='planHint';
+  views.plan.append(hint,$('days'));
   /* Recipes: the meals in this week's plan */
-  const pr=document.createElement('div');pr.id='planRecipes';pr.className='prlist';views.recipes.append(setup,acts,wb2,pr);
-  wb2.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;const t=$('weekBar').querySelector(`[data-wk="${b.dataset.wk}"]`);if(t)t.click()});
+  const pr=document.createElement('div');pr.id='planRecipes';pr.className='prlist';views.recipes.append(setup,acts,$('weekBar'),pr);
   /* Shopping: list, what you have, price checks */
   const grid=document.createElement('div');grid.className='shopgrid';
   const side=document.createElement('div');side.className='shopside';
@@ -3370,7 +3369,9 @@ function renderPlanRecipes(){
     <button class="linkbtn" data-go="shopping">See the shopping list ›</button></div>`;
   const rows=S.days.map((d,i)=>{
     const wk=i>=1&&i<=5,home=d.h||!wk;
-    if(!d.c)return `<article class="card prday off"><h3>${DAYN[i]}</h3><p class="meta" style="margin:0">Not cooking. Turn it on in <button class="linkbtn" data-go="plan">Meal plan</button>.</p></article>`;
+    const dis=locked?' disabled':'';
+    const ctl=`<div class="prctl"><label class="ck"><input type="checkbox" data-act="cook" data-i="${i}"${d.c?' checked':''}${dis}>Cooking</label>${wk&&d.c?`<label class="ck" title="On, lunch is picked from the menu. Off, kids get the school lunchbox${S.adults&&S.left?' and adults have leftovers':''}."><input type="checkbox" data-act="home" data-i="${i}"${d.h?' checked':''}${dis}>Home all day (holiday)</label>`:''}${d.c?`<div class="guests"><span>Dinner guests</span><div class="stepper"><button class="step" data-act="guest" data-i="${i}" data-d="-1" aria-label="Fewer guests on ${DAYN[i]}"${dis}>−</button><span class="num">${d.g}</span><button class="step" data-act="guest" data-i="${i}" data-d="1" aria-label="More guests on ${DAYN[i]}"${dis}>+</button></div></div>`:''}</div>`;
+    if(!d.c)return `<article class="card prday off"><div class="prdh"><h3>${DAYN[i]}</h3>${ctl}</div><p class="meta" style="margin:0;flex-basis:100%">Not cooking this day.</p></article>`;
     const slot=(m,t)=>{
       if(t==='l'&&!home)return `<div class="prrow school"><div class="prmain"><span class="meta">${m}</span><span>School lunchbox${S.adults?(S.left?'; adults have leftovers':''):''}</span></div></div>`;
       const id=d[t],real=realMeal(id),done=isDone(i,t),r=Rx(id);
@@ -3379,21 +3380,27 @@ function renderPlanRecipes(){
         <div class="prmain"><span class="meta">${m}${real?` · about ${fmtN(Math.round(slotServ(i,t)*2)/2)} servings`:''}${done?' · cooked ✓':''}</span>
           ${real?`<button class="prname" data-rx="open" data-id="${esc(id)}" data-i="${i}" data-t="${t}">${esc(r.n)}</button><span class="meta">${src}</span>`:`<span class="b">${r?esc(r.n):'Nothing planned'}</span>`}</div>
         <div class="practs"><label class="prswap"><span class="sr">Swap ${m.toLowerCase()} on ${DAYN[i]}</span><select class="sel" data-act="meal" data-f="${t}" data-i="${i}"${locked?' disabled':''}>${opts(t,id,L)}</select></label>
-          ${t==='d'?`<div class="guests" title="Extra servings for guests"><span>Guests</span><div class="stepper"><button class="step" data-act="guest" data-i="${i}" data-d="-1" aria-label="Fewer guests on ${DAYN[i]}"${locked?' disabled':''}>−</button><span class="num">${d.g}</span><button class="step" data-act="guest" data-i="${i}" data-d="1" aria-label="More guests on ${DAYN[i]}"${locked?' disabled':''}>+</button></div></div>`:''}
           ${real?favBtn(id)+`<button class="btn sm${done?' on':''}" data-rx="cook" data-i="${i}" data-t="${t}" aria-pressed="${done}">${done?'Cooked ✓':'Mark cooked'}</button>`:''}
           <button class="btn sm" data-pr="rm" data-i="${i}" data-t="${t}"${locked||!real?' disabled':''}>Remove</button></div></div>`;
     };
-    return `<article class="card prday"><h3>${DAYN[i]}</h3>${slot('Breakfast','b')}${slot('Lunch','l')}${slot('Dinner','d')}</article>`;
+    return `<article class="card prday"><div class="prdh"><h3>${DAYN[i]}</h3>${ctl}</div>${slot('Breakfast','b')}${slot('Lunch','l')}${slot('Dinner','d')}</article>`;
   }).join('');
-  $('planRecipes').innerHTML=head+rows;
+  const wb=$('weekBar');
+  $('planRecipes').innerHTML=head+rows+`<div class="${wb.className} prfoot" aria-label="Set or change this week's plan">${wb.innerHTML}</div>`;
 }
 $('planRecipes').addEventListener('click',e=>{
+  const w=e.target.closest('.prfoot [data-wk]');if(w){const t=$('weekBar').querySelector(`[data-wk="${w.dataset.wk}"]`);if(t){t.click();renderPlanRecipes()}return}
   const b=e.target.closest('[data-pr="rm"]');if(!b||b.disabled)return;
   const i=+b.dataset.i,t=b.dataset.t,old=Rx(S.days[i][t]);
   S.days[i][t]='skip';renderAll();setStatus('ok',`Removed ${old?'"'+old.n+'"':'the meal'} from ${DAYN[i]}. Its ingredients are off the shopping list.`);
 });
+function renderPlanHint(){
+  const w=WK(),ps=plannedSlots(),n=ps.filter(([i,t])=>isDone(i,t)).length;
+  $('planHint').innerHTML=`<div><span class="b">${w.set?`✓ This week's plan is set${w.setOn?` (${esc(fmtDay(w.setOn))})`:''}.`:'This week\'s plan isn\'t set yet.'}</span> <span class="meta">${n} of ${ps.length} meals cooked. Tap a meal to open its recipe. Mark cooked when you've made it, and its ingredients come out of What I already have.</span></div>
+    <button class="btn sm" data-go="recipes">${w.set?'Change meals on Recipes':'Plan the week on Recipes'}</button>`;
+}
 function renderNavBadges(){
-  const a=$('weekBar'),b=$('weekBar2');if(a&&b){b.className=a.className;b.innerHTML=a.innerHTML}
+  renderPlanHint();
   const L=calc(),buy=L.filter(x=>!x.have).length,ps=plannedSlots().length;
   const set=(v,n)=>{const b=$('nb-'+v);if(!b)return;b.hidden=!n;b.textContent=n;b.setAttribute('aria-label',n+(v==='shopping'?' items to buy':' meals'))};
   set('shopping',buy);set('recipes',ps);
