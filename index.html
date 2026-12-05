@@ -200,6 +200,7 @@ body.over .mini .mt{background:#6B2E22}
     <section class="mealcol" aria-label="This week's meals">
       <div class="colh"><h2>This week's meals</h2><span class="meta" id="cookCount"></span></div>
       <div class="acts"><button class="btn pri" id="planBtn">Plan my week to fit my budget</button><button class="btn" id="shuffleBtn">Shuffle dinners</button><button class="btn" id="fixBtn">Replace meals that don't fit</button><button class="btn" id="addRecBtn">+ Add a recipe</button><button class="btn" id="discBtn">Discover recipes</button></div>
+      <div class="weekbar" id="weekBar"></div>
       <div id="fitMsg" role="status" hidden></div>
       <div id="days" style="display:flex;flex-direction:column;gap:14px"></div>
       <section class="card mine" aria-label="My recipes">
@@ -271,6 +272,7 @@ body.over .mini .mt{background:#6B2E22}
 </style>
     <aside class="receipt" aria-label="Grocery list">
       <div class="rhead"><h2>Grocery list</h2><p class="num" id="itemCount"></p></div>
+      <div class="shopbar" id="shopBar"></div>
       <div>
         <button class="storesbtn" id="storesBtn" aria-expanded="false" aria-controls="storesPanel"><span class="b">My stores</span><span class="meta" id="storeCount" style="flex:1"></span><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="var(--herb-ink)" stroke-width="2" stroke-linecap="round"/></svg></button>
         <div class="storespanel" id="storesPanel" hidden>
@@ -441,7 +443,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 <dialog id="discDlg" aria-labelledby="discTitle">
   <div class="dh2"><h2 id="discTitle">Discover recipes</h2><button class="x" id="closeDisc" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="dbody">
-    <p class="hint" style="margin:0"><b>Original</b> recipes are written for this app. <b>Linked</b> recipes come from free recipe sites and open on those sites; the app keeps only the title, the link and its own labels, never their instructions or photos. <b>Imported</b> recipes are ones you added.</p>
+    <p class="hint" style="margin:0"><b>App lists</b> are the app's shopping lists for a dish; where a matching recipe exists on a site, it links there for the instructions, and the rest are tagged "No site recipe match". <b>Linked</b> recipes come from free recipe sites and open on those sites; the app keeps only the title, the link and its own labels. <b>Imported</b> recipes are ones you added.</p>
     <div class="dfil">
       <label class="fld"><span class="lbl">Meal</span><select class="sel" id="dfMeal"></select></label>
       <label class="fld"><span class="lbl">Cuisine</span><select class="sel" id="dfCui"></select></label>
@@ -452,7 +454,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
       <label class="fld"><span class="lbl">Recipes</span><select class="sel" id="dfKind"></select></label>
       <label class="fld"><span class="lbl">Ingredient or keyword</span><input class="txt" id="dfIng" placeholder="chicken, rice…"></label>
     </div>
-    <div class="colh" style="margin:0"><span class="acts"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><label class="ck"><input type="checkbox" id="dfHave">Only recipes that use what I already have</label><label class="ck"><input type="checkbox" id="dfFav">Favorites only</label></span><span class="meta" id="dfCount"></span></div>
+    <div class="colh" style="margin:0"><span class="acts"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><label class="ck"><input type="checkbox" id="dfHave">Only recipes that use what I already have</label><label class="ck"><input type="checkbox" id="dfFav">Favorites only</label><label class="ck"><input type="checkbox" id="dfSite">Only dishes with a site recipe</label></span><span class="meta" id="dfCount"></span></div>
     <p class="hint" id="dfMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
     <div class="dlist" id="dfList"></div>
     <div><p class="hint" style="margin:0 0 6px">Look for more on these sites (opens a web search):</p><div class="acts" id="dfMore"></div></div>
@@ -462,6 +464,31 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
   </div>
 </dialog>
 <input type="file" id="phFile" accept="image/*" hidden>
+<dialog id="recDlg" aria-labelledby="rvTitle">
+  <div class="dh2"><h2 id="rvTitle">Recipe</h2><button class="x" id="closeRec" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dbody" id="rvBody"></div>
+</dialog>
+<style>
+#recDlg{width:min(680px,calc(100vw - 24px))}
+#rvBody{display:flex;flex-direction:column;gap:12px}
+.rvimg{width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid var(--border)}
+.rvmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.rving{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.rvsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;line-height:1.5}
+.weekbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;border:1px solid var(--border);border-radius:14px;padding:10px 14px;background:var(--surface)}
+.weekbar>div:first-child{flex:1 1 260px}
+.weekbar.set{background:var(--herb-tint);border-color:var(--herb)}
+.weekbar.set .b{color:var(--herb-ink)}
+.day.locked .meals{display:none}
+.mrec .mrn{background:none;border:0;padding:4px 2px;text-align:left;cursor:pointer;color:inherit;font:inherit;min-height:44px}
+.mrec .mrn:hover .b,.mrec .mrn:focus-visible .b{text-decoration:underline}
+.openl{font-size:13px;font-weight:600;color:var(--herb-ink)}
+.mrec.done{background:var(--herb-tint)}
+.tag.nomatch{background:var(--warn-tint);color:var(--warn)}
+.btn.pri.orig{color:var(--on-herb);background:var(--herb);border-color:var(--herb)}
+.shopbar{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+button:disabled{opacity:.5;cursor:not-allowed}
+</style>
 <style>
 .mstrip{display:flex;flex-direction:column;gap:6px}
 .mrec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 8px;border-radius:12px;background:var(--surface-2)}
@@ -1045,7 +1072,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'bfd'},
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
-const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
+const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 S=(S&&Array.isArray(S.days)&&S.days.length===7)?fix(S):sample();
@@ -1255,12 +1282,12 @@ function calc(){
     const wk=i>=1&&i<=5;
     if(S.box&&wk&&!d.h&&S.kids>0)for(const k in BX)put(k,BX[k]*S.kids,'Lunchboxes');
     if(!d.c)return;
-    add(d.b,base*S.port);
-    if(d.h||!wk)add(d.l,base*S.port);
+    if(!isDone(i,'b'))add(d.b,base*S.port);
+    if((d.h||!wk)&&!isDone(i,'l'))add(d.l,base*S.port);
     let ds=(base+d.g)*S.port;
     const nx=S.days[i+1];
     if(S.left&&S.adults&&i<=4&&nx&&!nx.h)ds+=S.adults*S.port;
-    add(d.d,ds);
+    if(!isDone(i,'d'))add(d.d,ds);
   });
   const AL=allocKitchen(need);LASTAL=AL;
   return Object.keys(need).filter(k=>need[k]>1e-6).map(k=>{
@@ -1319,14 +1346,14 @@ function renderDays(){
     const school=[S.box&&S.kids?'School lunchbox for kids':'',S.adults?(S.left?'leftovers for adults':'your own plan for adults'):''].filter(Boolean).join(', ');
     const lunch=home?`<label class="fld"><span class="lbl">Lunch</span><select class="sel" id="l${i}" data-act="meal" data-f="l" data-i="${i}">${opts('l',d.l,L)}</select></label>`:
       `<div class="fld"><span class="lbl">Lunch</span><div class="schoolbox">${school||'No lunch planned'}</div></div>`;
-    return `<article class="day">
+    return `<article class="day${WK().set?' locked':''}">
       <div class="dayhead"><h3>${DAYN[i]}</h3><label class="ck"><input type="checkbox" id="c${i}" data-act="cook" data-i="${i}" checked>Cooking</label>${wk?`<label class="ck"><input type="checkbox" id="h${i}" data-act="home" data-i="${i}"${d.h?' checked':''}>Home all day (holiday)</label>`:''}
         <div class="guests"><span>Dinner guests</span><div class="stepper"><button class="step" id="gm${i}" data-act="guest" data-i="${i}" data-d="-1" aria-label="Fewer guests on ${DAYN[i]}">−</button><span class="num">${d.g}</span><button class="step" id="gp${i}" data-act="guest" data-i="${i}" data-d="1" aria-label="More guests on ${DAYN[i]}">+</button></div></div></div>
       <div class="meals">
         <label class="fld"><span class="lbl">Breakfast</span><select class="sel" id="b${i}" data-act="meal" data-f="b" data-i="${i}">${opts('b',d.b,L)}</select></label>
         ${lunch}
         <label class="fld"><span class="lbl">Dinner</span><select class="sel" id="d${i}" data-act="meal" data-f="d" data-i="${i}">${opts('d',d.d,L)}</select></label>
-      </div>${mealStrip(d,home)}${[['Breakfast',d.b],['Lunch',home?d.l:null],['Dinner',d.d]].filter(([,id])=>id&&Rx(id)&&Rx(id).i).flatMap(([m,id])=>Object.keys(Rx(id).i).flatMap(k=>(LASTAL.from[k]||[]).filter(f=>f.swap).map(f=>`<p class="swapnote">${ICON.warn}<span><b>${m}:</b> uses your ${esc(f.name.toLowerCase())} in place of ${esc(I(k).n.toLowerCase())}. ${esc(swapNote(f.src,k))}</span></p>`))).filter((v,i,a)=>a.indexOf(v)===i).join('')}${[['Breakfast',d.b],['Lunch',home?d.l:null],['Dinner',d.d]].filter(([,id])=>id&&S.custom.recipes[id]&&(S.custom.recipes[id].src||S.custom.recipes[id].srcName)).map(([m,id])=>{const r=S.custom.recipes[id];return `<div class="attrib"><span>${m}: ${srcLine(r)}${isLinkOnly(r)?' · <span class="flagtxt">ingredients not added, so it isn\'t on your grocery list</span>':''}</span>${srcLink(r)}${isLinkOnly(r)?`<button class="btn sm" data-act="editRec" data-v="${esc(id)}">Add ingredients</button>`:''}</div>`}).join('')}${fails.length?`<p class="warnline">${ICON.warn}<span>${fails.map(([m,id])=>`${esc(Rx(id)?Rx(id).n:m)} (${m.toLowerCase()}) ${why(id,L)==='other cuisine'?'isn\'t in your chosen cuisines':why(id,L)==='deleted'?'was deleted':why(id,L)+', which you asked to limit'}.`).join(' ')}</span></p>`:''}
+      </div>${mealStrip(d,home,i)}${[['Breakfast',d.b],['Lunch',home?d.l:null],['Dinner',d.d]].filter(([,id])=>id&&Rx(id)&&Rx(id).i).flatMap(([m,id])=>Object.keys(Rx(id).i).flatMap(k=>(LASTAL.from[k]||[]).filter(f=>f.swap).map(f=>`<p class="swapnote">${ICON.warn}<span><b>${m}:</b> uses your ${esc(f.name.toLowerCase())} in place of ${esc(I(k).n.toLowerCase())}. ${esc(swapNote(f.src,k))}</span></p>`))).filter((v,i,a)=>a.indexOf(v)===i).join('')}${[['Breakfast',d.b],['Lunch',home?d.l:null],['Dinner',d.d]].filter(([,id])=>id&&S.custom.recipes[id]&&(S.custom.recipes[id].src||S.custom.recipes[id].srcName)).map(([m,id])=>{const r=S.custom.recipes[id];return `<div class="attrib"><span>${m}: ${srcLine(r)}${isLinkOnly(r)?' · <span class="flagtxt">ingredients not added, so it isn\'t on your grocery list</span>':''}</span>${srcLink(r)}${isLinkOnly(r)?`<button class="btn sm" data-act="editRec" data-v="${esc(id)}">Add ingredients</button>`:''}</div>`}).join('')}${fails.length?`<p class="warnline">${ICON.warn}<span>${fails.map(([m,id])=>`${esc(Rx(id)?Rx(id).n:m)} (${m.toLowerCase()}) ${why(id,L)==='other cuisine'?'isn\'t in your chosen cuisines':why(id,L)==='deleted'?'was deleted':why(id,L)+', which you asked to limit'}.`).join(' ')}</span></p>`:''}
     </article>`;
   }).join('');
   const nd=okList('d',L).length;
@@ -1345,11 +1372,11 @@ function renderMine(){
       <div class="meta">${srcLine(r)?srcLine(r)+' · ':''}${tn[r.t]||''} · ${cn[r.c]||'Other'} · serves ${r.serves||'?'}${r.prep||r.cook?' · '+esc([r.prep&&'prep '+r.prep,r.cook&&'cook '+r.cook].filter(Boolean).join(', ')):''} · ${lo?'ingredients not added':Object.keys(r.i).length+' ingredients'}${linked?' · instructions on the original site (needs internet)':''}</div>
       ${!lo&&((r.pending||[]).length||(r.incomplete||[]).length)?`<div class="meta flagtxt">Incomplete: ${(r.pending||[]).length?esc((r.pending||[]).map(p=>p.name).join(', '))+' not on the list yet (no quantity or package size)':esc(r.incomplete[0])}. Tap Edit to finish it.</div>`:''}</div>
       ${lo?'':`<span class="num b">$${perServing(id).toFixed(2)}/serving</span>`}
-      ${srcLink(r)}${favBtn(id)}
+      <button class="btn" data-rx="open" data-id="${esc(id)}">Open</button>${srcLink(r)}${favBtn(id)}
       <button class="btn" id="ed-${esc(id)}" data-act="editRec" data-v="${esc(id)}">${lo?'Add ingredients':'Edit'}</button><button class="btn${DELARM===id?' danger':''}" id="del-${esc(id)}" data-act="delRec" data-v="${esc(id)}">${DELARM===id?'Tap again to delete':'Delete'}</button></div>`}).join('')
     :'<p class="hint" style="margin:0">Recipes you save from Discover (linked, marked ↗) or add yourself (imported, marked ★) show up here and in the meal menus.</p>';
   const mine=Object.keys(BR).filter(id=>realMeal(id)&&(isFav(id)||cookedN(id)||PHOTOS[id])).sort((a,b)=>(isFav(b)?1:0)-(isFav(a)?1:0)||cookedN(b)-cookedN(a)||Rx(a).n.localeCompare(Rx(b).n));
-  $('favList').innerHTML=mine.length?`<h4 class="caps" style="margin:10px 0 0">Favorites and recipes you've cooked</h4>`+mine.map(id=>`<div class="mrow">${photoBtn(id)}<div class="mname"><div class="b"><span class="pill k-original">Original</span> ${esc(Rx(id).n)}</div><div class="meta">${isFav(id)?'Favorite':''}${isFav(id)&&cookedN(id)?' · ':''}${cookedN(id)?`cooked ${cookedN(id)}×, last ${esc(fmtDay(S.cooked[id].last))}`:''}</div></div><span class="num b">$${perServing(id).toFixed(2)}/serving</span>${favBtn(id)}</div>`).join(''):'';
+  $('favList').innerHTML=mine.length?`<h4 class="caps" style="margin:10px 0 0">Favorites and recipes you've cooked</h4>`+mine.map(id=>`<div class="mrow">${photoBtn(id)}<div class="mname"><div class="b"><span class="pill k-original">Original</span> ${esc(Rx(id).n)}</div><div class="meta">${isFav(id)?'Favorite':''}${isFav(id)&&cookedN(id)?' · ':''}${cookedN(id)?`cooked ${cookedN(id)}×, last ${esc(fmtDay(S.cooked[id].last))}`:''}</div></div><span class="num b">$${perServing(id).toFixed(2)}/serving</span><button class="btn" data-rx="open" data-id="${esc(id)}">Open</button>${favBtn(id)}</div>`).join(''):'';
 }
 let DELARM=null;
 
@@ -1528,7 +1555,7 @@ try{
 
 function renderAll(noSave){
   const f=document.activeElement&&document.activeElement.id;
-  renderCtl();renderPrefs();renderPantry();renderDays();renderMine();renderList();
+  renderCtl();renderPrefs();renderPantry();renderWeekBar();renderDays();renderMine();renderList();renderShopBar();
   if(!noSave)save();
   if(f&&$(f)&&!$('dlg').contains($(f)))$(f).focus();
 }
@@ -1640,6 +1667,7 @@ function renderEditor(){
   const edPh=ED.photo!==undefined?ED.photo:(ED.id&&PHOTOS[ED.id])||'';
   box.innerHTML=`<div class="ed">
     <div class="edphoto">${edPh?`<img src="${edPh}" alt="Photo of this recipe"><div class="acts"><button class="btn sm" data-ed="photo">Change photo</button><button class="btn sm" data-ed="nophoto">Remove photo</button></div>`:`<button class="thumb add big" data-ed="photo">${CAM}<span>Add a photo of this recipe</span></button><span class="hint">Helps you recognize it later. A photo of the dish, the recipe card or a screenshot all work.</span>`}</div>
+    ${LK&&ED.estIng?`<div class="linkban"><p style="margin:0"><b>These are the app's estimated ingredients, not ${esc(ED.srcName||'the recipe')}'s list.</b> Copy the ingredient prompt below into any AI that can open web pages and paste its reply on the Paste text tab, or type the real amounts while reading the recipe.</p><label class="ck sm"><input type="checkbox" id="edEst" checked>Still the app's estimate (untick once the amounts match the recipe)</label></div>`:''}
     ${LK?`<div class="linkban"><p style="margin:0"><b>Linked recipe from ${esc(ED.srcName||'another site')}.</b> The instructions stay on the original site. Add the ingredients and amounts so this meal can go on your grocery list. They're saved only in this browser, for your own planning.</p>
       <div class="acts">${ED.src?`<a class="btn sm orig" href="${esc(ED.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}<button class="btn sm" data-ed="linkprompt">Copy ingredient prompt for any AI</button></div>
       <p class="hint" style="margin:0">Or type them in while reading the original. To use the prompt, paste the AI's RECIPE reply on the Paste text tab.</p></div>`:''}
@@ -1734,7 +1762,8 @@ function saveRecipe(){
   const id=ED.id||'u_'+Date.now().toString(36);
   const src=String(ED.src).trim();
   const prev=S.custom.recipes[id]||{},LK=ED.kind==='linked';
-  S.custom.recipes[id]={kind:LK?'linked':'imported',catalogId:prev.catalogId||ED.catalogId||null,srcName:LK?(prev.srcName||ED.srcName||''):'',protein:prev.protein||'',has:prev.has||[],key:prev.key||[],method:prev.method||'',diet:prev.diet||[],total:prev.total||null,
+  const estNow=LK&&ED.estIng&&(!$('edEst')||$('edEst').checked);
+  S.custom.recipes[id]={estIng:!!estNow,pairOf:prev.pairOf||ED.pairOf||null,kind:LK?'linked':'imported',catalogId:prev.catalogId||ED.catalogId||null,srcName:LK?(prev.srcName||ED.srcName||''):'',protein:prev.protein||'',has:prev.has||[],key:prev.key||[],method:prev.method||'',diet:prev.diet||[],total:prev.total||null,
     n:String(ED.n).trim(),t:ED.t,c:ED.c,serves,prep:String(ED.prep).trim().slice(0,30),cook:String(ED.cook).trim().slice(0,30),i,m,x,steps:LK?'':String(ED.steps).trim(),src:/^https:\/\//.test(src)?src:'',pending,incomplete:warns.map(w=>w.msg)};
   if(ED.photo!==undefined){const old=PHOTOS[id];if(ED.photo)PHOTOS[id]=ED.photo;else delete PHOTOS[id];if(!savePhotos()){if(old)PHOTOS[id]=old;else delete PHOTOS[id];setTimeout(()=>setStatus('warn','The recipe was saved, but browser storage is full, so its photo wasn\'t.'),0)}}
   gcItems();closeDlg();renderAll();
@@ -1748,7 +1777,7 @@ function edFrom(id){
   const ings=Object.keys(r.i).map(k=>({key:k,amt:+(r.i[k]*sv).toFixed(3),role:(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side',orig:'',nw:newIng().nw}));
   (r.pending||[]).forEach(p=>ings.push({key:p.key||'__new',amt:p.amt||'',role:p.role||'side',orig:p.orig||'',nw:p.nw?Object.assign(newIng().nw,p.nw):newIng().nw}));
   if(!ings.length)ings.push(newIng(),newIng(),newIng());
-  return {id,kind:r.kind||'imported',srcName:r.srcName||'',catalogId:r.catalogId||null,n:r.n,t:r.t,c:r.c||'other',serves:r.serves||'',prep:r.prep||'',cook:r.cook||'',src:r.src||'',steps:r.steps||'',skip:[],ings,ack:false,issues:null};
+  return {id,estIng:!!r.estIng,pairOf:r.pairOf||null,kind:r.kind||'imported',srcName:r.srcName||'',catalogId:r.catalogId||null,n:r.n,t:r.t,c:r.c||'other',serves:r.serves||'',prep:r.prep||'',cook:r.cook||'',src:r.src||'',steps:r.steps||'',skip:[],ings,ack:false,issues:null};
 }
 
 /* ---------- RECIPE block: the app reads it itself, so any AI works ---------- */
@@ -1895,7 +1924,7 @@ $('readPaste').addEventListener('click',()=>{
   if(!t){aiMsg('Paste a recipe or a RECIPE block first.');return}
   const ed=parseRecipeBlock(t);
   if(ed&&ED&&ED.kind==='linked'){
-    const keep=ED;keep.ings=ed.ings;['serves','prep','cook'].forEach(f=>{if(ed[f]!==''&&ed[f]!=null)keep[f]=ed[f]});keep.ack=false;
+    const keep=ED;keep.ings=ed.ings;keep.estIng=false;['serves','prep','cook'].forEach(f=>{if(ed[f]!==''&&ed[f]!=null)keep[f]=ed[f]});keep.ack=false;
     ED=keep;TAB='manual';ED.issues=validateED();renderTabs();renderEditor();$('pasteTxt').value='';
     aiMsg(`Added ${ed.ings.filter(g=>g.key).length} ingredients. The link to ${keep.srcName||'the original'} is kept, and instructions stay there. Check the highlighted fields, then save.`);return}
   if(ed){loadED(ed,'Read the RECIPE block.');return}
@@ -2312,13 +2341,14 @@ function discoverItems(){
 }
 const DLIM=150;
 function renderDiscover(){
-  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked,have:$('dfHave').checked,fav:$('dfFav').checked};
+  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked,have:$('dfHave').checked,fav:$('dfFav').checked,site:$('dfSite').checked};
   const L=levels();
   let items=discoverItems().filter(o=>{
     if(f.meal&&o.meal!==f.meal)return false;
     if(f.c&&o.c!==f.c)return false;
     if(f.have&&!o.pantry.length)return false;
     if(f.fav&&(o.catalog||!isFav(o.id)))return false;
+    if(f.site&&o.kind==='original'&&!pairOf(o.id))return false;
     if(f.p&&o.protein!==f.p)return false;
     if(f.t&&!(o.total&&o.total<=f.t))return false;
     if(f.m&&o.method!==f.m)return false;
@@ -2327,7 +2357,7 @@ function renderDiscover(){
     if(f.ing){const names=o.keys.concat(o.tkey||[]).map(k=>I(k)?I(k).n.toLowerCase():'');const hay=(o.n+' '+o.protein+' '+names.join(' ')).toLowerCase();if(!f.ing.split(/[,\s]+/).filter(Boolean).every(w=>hay.includes(w)))return false}
     return true});
   if(f.best)items.sort((a,b)=>(b.score+(isFav(b.id)?3:0))-(a.score+(isFav(a.id)?3:0))||a.n.localeCompare(b.n));else items.sort((a,b)=>a.kind.localeCompare(b.kind)||a.n.localeCompare(b.n));
-  const KN={original:'Original',linked:'Linked',imported:'Imported'};
+  const KN={original:'App list',linked:'Linked',imported:'Imported'};
   const days=S.days.map((d,i)=>[i,DAYN[i]]);
   $('dfCount').textContent=`${items.length} recipe${items.length===1?'':'s'}${items.length>DLIM?` · showing the first ${DLIM}, narrow the filters to see others`:''}`;
   $('dfList').innerHTML=items.length?items.slice(0,DLIM).map((o,ix)=>{
@@ -2342,10 +2372,11 @@ function renderDiscover(){
       <h4>${esc(o.n)}</h4>
       <div class="q">${esc([MEALS.find(m=>m[0]===o.meal)[1],cn,pn,o.method,o.total?(o.approx?'about ':'')+o.total+' min':'time not listed',o.serves?(/^[0-9.\-–]+$/.test(String(o.serves))?'serves '+o.serves:'makes '+o.serves):(o.kind==='linked'?'servings on the original':'')].filter(Boolean).join(' · '))}${cost}${o.diet.length?' · '+esc(o.diet.map(d=>(DIETS_D.find(x=>x[0]===d)||['',d])[1]).join(', '))+(o.keys.length?'':' (as stated by the source)'):''}</div>
       ${ov}
+      ${o.kind==='original'?(pairOf(o.id)?`<div class="q">Recipe: <a href="${esc(pairOf(o.id).url)}" target="_blank" rel="noopener">${esc(pairOf(o.id).title)} on ${esc(pairOf(o.id).name)} ↗</a> · shopping list is the app's estimate</div>`:'<div class="q"><span class="tag nomatch">No site recipe match</span> shopping list only</div>'):''}
       ${o.tkey&&o.tkey.length?`<div class="q">In the name: ${esc(o.tkey.map(k=>I(k)?I(k).n.toLowerCase():k).join(', '))}</div>`:''}
       ${o.linkOnly?`<div class="q">Instructions and ingredients stay on ${esc(o.srcName)}. ${o.saved?'Add the ingredients yourself to put it on your grocery list.':'Save it, then add its ingredients to plan with it.'}</div>`:''}
       ${block?`<div class="q flagtxt">${esc(block==='other cuisine'?'Not in your chosen cuisines.':block[0].toUpperCase()+block.slice(1)+', which you asked to limit.')}</div>`:''}
-      <div class="acts">${o.src?`<a class="btn sm orig" href="${esc(o.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}
+      <div class="acts">${o.catalog?'':`<button class="btn sm" data-rx="open" data-id="${esc(o.id)}">Open</button>`}${o.src?`<a class="btn sm orig" href="${esc(o.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}
         ${!o.saved&&o.catalog?`<button class="btn sm" data-dx="save" data-c="${esc(o.cid)}">Save to My recipes</button>`:''}
         ${o.saved&&o.linkOnly?`<button class="btn sm" data-dx="ing" data-id="${esc(o.id)}">Add ingredients</button>`:''}
         ${t?`<span class="addplan"><select class="sel" id="dfDay${ix}" aria-label="Day for ${esc(o.n)}">${days.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select><button class="btn sm pri" data-dx="plan" data-ix="${ix}" data-id="${esc(o.id)}" data-c="${esc(o.cid||'')}" data-t="${t}">Add to ${o.meal}</button></span>`:'<span class="hint" style="align-self:center">Sides and snacks can be saved but not planned yet.</span>'}
@@ -2362,14 +2393,14 @@ function openDiscover(){
     $('dfTime').innerHTML='<option value="">Any time</option><option value="20">20 min or less</option><option value="30">30 min or less</option><option value="45">45 min or less</option><option value="60">1 hour or less</option>';
     $('dfMethod').innerHTML=opt(METHODS.map(m=>[m,m[0].toUpperCase()+m.slice(1)]),'Any method');
     $('dfDiet').innerHTML=opt(DIETS_D,'Any diet');
-    $('dfKind').innerHTML='<option value="">All recipes</option><option value="original">Original (in the app)</option><option value="linked">Linked (outside sites)</option><option value="imported">Imported by you</option>'+SOURCES.map(s=>`<option value="src:${s.id}">${esc(s.name)} only</option>`).join('');
+    $('dfKind').innerHTML='<option value="">All recipes</option><option value="original">App shopping lists</option><option value="linked">Linked (outside sites)</option><option value="imported">Imported by you</option>'+SOURCES.map(s=>`<option value="src:${s.id}">${esc(s.name)} only</option>`).join('');
     $('dfSources').innerHTML=SOURCES.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.policy)} <a href="${esc(s.policyUrl)}" target="_blank" rel="noopener">Policy ↗</a></li>`).join('');
   }
   $('dfMsg').textContent='';
   renderDiscover();
   try{dd.showModal()}catch(e){dd.setAttribute('open','')}
 }
-['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest','dfHave','dfFav'].forEach(id=>$(id).addEventListener('change',renderDiscover));
+['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest','dfHave','dfFav','dfSite'].forEach(id=>$(id).addEventListener('change',renderDiscover));
 $('dfIng').addEventListener('input',renderDiscover);
 $('closeDisc').addEventListener('click',()=>{try{dd.close()}catch(e){dd.removeAttribute('open')}});
 $('dfList').addEventListener('click',e=>{
@@ -2582,7 +2613,7 @@ function renderPantry(){
       <div class="kents">${notes.map(e=>`<div class="kent"><div class="kname"><span class="b">${esc(e.name)}</span>${e.amt?` <span class="meta">· ${esc(e.amt)}</span>`:''}</div><button class="btn sm" data-pan="del" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">Remove</button></div>`).join('')}</div></div>`:'';
   $('panList').innerHTML=ents.length?gh+nh:'<p class="hint" style="margin:0">Nothing added yet. Try "pork chops" and "4 pack, thick cut", or "honey ham" and "8 oz pack".</p>';
   $('panCooked').hidden=!used;
-  $('panCooked').textContent=PANARM?'Tap again to subtract what this week\'s meals use':'Cooked this week? Subtract what was used';
+  $('panCooked').textContent=PANARM?'Tap again to mark every planned meal cooked':'Cooked everything this week? Mark all meals cooked';
   $('panFind').hidden=!panKeys().length;
 }
 $('panList').addEventListener('change',e=>{
@@ -2607,11 +2638,9 @@ $('panList').addEventListener('click',e=>{
 $('panFind').addEventListener('click',()=>{openDiscover();$('dfHave').checked=true;$('dfBest').checked=true;renderDiscover()});
 $('panCooked').addEventListener('click',()=>{
   if(!PANARM){PANARM=true;renderPantry();setTimeout(()=>{if(PANARM){PANARM=false;renderPantry()}},6000);return}
-  PANARM=false;
-  calc();let n=0;
-  KIT().forEach(e=>{const u=LASTAL.ent[e.id]||0;if(u>1e-9){e.q=Math.max(0,e.q-u);e.est=false;n++}});
-  S.kitchen=KIT().filter(e=>!e.k||e.q>1e-6);syncPan();
-  renderAll();panMsg(`Subtracted what this week's meals use from ${n} item${n===1?'':'s'}. Check the amounts and adjust if you cooked something different.`);
+  PANARM=false;let n=0;
+  plannedSlots().forEach(([i,t])=>{if(!isDone(i,t)){cookSlot(i,t);n++}});
+  renderAll();panMsg(`Marked ${n} meal${n===1?'':'s'} cooked and took what they used out of What I already have. Check the amounts if you cooked something different.`);
 });
 
 /* ---------- recipe photos, favorites and cooked history ----------
@@ -2633,13 +2662,12 @@ function photoBtn(id,big){
   return '';
 }
 const favBtn=id=>`<button class="heart" data-rx="fav" data-id="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="${isFav(id)?'Remove from favorites':'Add to favorites'}: ${esc(Rx(id).n)}" title="${isFav(id)?'Favorite':'Add to favorites'}">${HEART}</button>`;
-function mealStrip(d,home){
-  const slots=[['Breakfast',d.b],['Lunch',home?d.l:null],['Dinner',d.d]].filter(([,id])=>realMeal(id));
+function mealStrip(d,home,di){
+  const slots=[['Breakfast','b',d.b],['Lunch','l',home?d.l:null],['Dinner','d',d.d]].filter(([,,id])=>realMeal(id));
   if(!slots.length)return '';
-  const td=today();
-  return `<div class="mstrip">${slots.map(([m,id])=>{const c=S.cooked&&S.cooked[id],n=cookedN(id),now=c&&c.last===td;
-    return `<div class="mrec">${photoBtn(id)}<div class="mrn"><span class="meta">${m}${n?` · cooked ${n}×`:''}</span><span class="b">${esc(Rx(id).n)}</span></div>
-      ${favBtn(id)}<button class="btn sm${now?' on':''}" data-rx="cook" data-id="${esc(id)}" aria-pressed="${!!now}">${now?'Cooked today ✓':'Mark cooked'}</button></div>`}).join('')}</div>`;
+  return `<div class="mstrip">${slots.map(([m,t,id])=>{const n=cookedN(id),now=isDone(di,t);
+    return `<div class="mrec${now?' done':''}">${photoBtn(id)}<button class="mrn" data-rx="open" data-id="${esc(id)}" data-i="${di}" data-t="${t}" aria-label="Open the recipe: ${esc(Rx(id).n)}"><span class="meta">${m}${n?` · cooked ${n}×`:''}${kindOf(id)==='original'?(pairOf(id)?` · recipe on ${esc(pairOf(id).name)}`:' · no site recipe match'):Rx(id).srcName?` · ${esc(Rx(id).srcName)}`:''}</span><span class="b">${esc(Rx(id).n)}</span><span class="openl">Open recipe ›</span></button>
+      ${favBtn(id)}<button class="btn sm${now?' on':''}" data-rx="cook" data-i="${di}" data-t="${t}" aria-pressed="${now}">${now?'Cooked ✓':'Mark cooked'}</button></div>`}).join('')}</div>`;
 }
 /* reading a photo: shrink it so many fit in browser storage */
 function shrinkImage(file){
@@ -2675,9 +2703,197 @@ document.addEventListener('click',e=>{
   const id=b.dataset.id,a=b.dataset.rx;
   if(a==='photo'){pickPhoto(id);return}
   if(a==='fav'){toggleFav(id);renderAll();if($('discDlg').open)renderDiscover();return}
-  if(a==='cook'){const first=toggleCooked(id);renderAll();
-    if(first&&!PHOTOS[id])setStatus('ok',`Marked "${Rx(id).n}" as cooked. Add a photo so you'll recognize it later.`,`<button class="btn sm" data-rx="photo" data-id="${esc(id)}">Add photo</button>`);
+  if(a==='cook'){const di=+b.dataset.i,t=b.dataset.t,rid=S.days[di][t];
+    if(isDone(di,t)){uncookSlot(di,t);renderAll();setStatus('ok',`Undid "${Rx(rid).n}". Its ingredients are back in What I already have.`);return}
+    const first=!cookedN(rid);cookSlot(di,t);renderAll();
+    setStatus('ok',`Marked "${Rx(rid).n}" as cooked. What it used came out of What I already have.${first&&!PHOTOS[rid]?' Add a photo so you\'ll recognize it later.':''}`,first&&!PHOTOS[rid]?`<button class="btn sm" data-rx="photo" data-id="${esc(rid)}">Add photo</button>`:'');
     return}
+});
+
+/* ---------- the app's dishes matched to real recipes on the source sites ----------
+   The app keeps only its own estimated ingredient list for shopping. Instructions always come from the matched recipe.
+   Every link comes from the site's own recipe listings (checked Dec 2026). Dishes not listed here have no close match. */
+const PAIRS={
+  joes:['bb','sloppy-joes','Sloppy Joes'],mac:['bb','extra-cheesy-homemade-mac-and-cheese','Homemade Mac and Cheese'],burrito:['bb','make-ahead-bean-and-cheese-burritos','Make Ahead Bean and Cheese Burritos'],
+  spag:['bb','bolognese','Bolognese'],marinara:['bb','angel-hair-pasta-pomodoro','Angel Hair Pasta Pomodoro'],shrimp:['bb','quick-garlic-butter-shrimp','Quick Garlic Butter Shrimp'],
+  friedrice:['bb','chicken-fried-rice','Chicken Fried Rice'],tofurice:['bb','vegetable-fried-rice','Vegetable Fried Rice'],teriyaki:['bb','easy-teriyaki-chicken','Easy Teriyaki Chicken'],
+  chcurry:['bb','coconut-curry-chickpeas','Chickpea Curry'],bchicken:['bb','butter-chicken','Butter Chicken'],grchick:['bb','greek-marinated-chicken','Greek Chicken'],lentil:['bb','tomato-lentil-soup','Tomato Lentil Soup'],
+  mxench:['bb','chicken-enchiladas','Chicken Enchiladas'],mxverde:['bb','green-chile-chicken-enchiladas','Green Chile Chicken Enchiladas'],mxfajita:['bb','oven-fajitas','Sheet Pan Chicken Fajitas'],
+  mxtsoup:['bb','slow-cooker-chicken-tortilla-soup','Slow Cooker Chicken Tortilla Soup'],mxcbowl:['bb','taco-chicken-bowls','Slow Cooker Chicken Taco Bowls'],mxcskil:['rte','one-pot-mexican-chicken-rice','One Pot Mexican Chicken and Rice'],
+  mxarroz:['rte','one-pot-mexican-chicken-rice','One Pot Mexican Chicken and Rice'],mxnachos:['bb','chicken-nachos','Chicken Nachos'],mxbtaco:['bb','baked-beef-black-bean-tacos','Crispy Baked Beef Tacos'],
+  mxbench:['bb','beef-enchiladas','Beef Enchiladas'],mxbskil:['bb','beef-taco-skillet','Beef Taco Skillet'],mxcarn:['bb','slow-cooker-carnitas','Slow Cooker Carnitas'],
+  mxfish:['bb','fish-tacos-with-slaw','Fish Tacos with Slaw'],mxshtaco:['bb','blackened-shrimp-tacos','Blackened Shrimp Tacos'],mxcheen:['bb','cheese-enchiladas','Easy Cheese Enchiladas'],
+  mxbbench:['ll','vegetarian-enchiladas','Vegetarian Black Bean Enchiladas'],mxsptaco:['bb','sweet-potato-tacos-with-lime-crema','Sweet Potato Tacos with Lime Crema'],mxbbsoup:['bb','smoky-black-bean-soup','Smoky Black Bean Soup'],
+  amburg:['bb','homemade-hamburgers','Homemade Hamburgers'],amchili:['bb','basic-chili','Classic Chili'],ammloaf:['bb','classic-homemade-meatloaf','Classic Homemade Meatloaf'],
+  amchop:['bb','apple-spice-pork-chops','Apple Spice Pork Chops'],amppork:['bb','slow-cooker-pulled-pork','Slow Cooker Pulled Pork'],amboil:['bb','shrimp-boil','Shrimp Boil'],
+  amtilap:['bb','garlic-butter-baked-cod','Easy Garlic Butter Baked Cod'],amtcass:['bb','tuna-noodle-casserole','Tuna Noodle Casserole'],amrbeans:['bb','vegan-red-beans-rice','Vegan Red Beans and Rice'],
+  amhpsoup:['bb','ham-and-potato-soup','Ham and Potato Soup'],itcacc:['bb','chicken-cacciatore','Chicken Cacciatore'],itlasag:['bb','easy-homemade-lasagna','Easy Homemade Lasagna'],
+  itziti:['bb','classic-baked-ziti','Baked Ziti'],itzuppa:['bb','zuppa-toscana','Zuppa Toscana'],itmine:['bb','easy-vegetarian-minestrone','Easy Minestrone Soup'],itcarb:['bb','spaghetti-carbonara','Easy Spaghetti Carbonara'],
+  aslomein:['bb','salad-bar-vegetable-lo-mein','Easy Lo Mein'],asblm:['bb','salad-bar-vegetable-lo-mein','Easy Lo Mein'],asvlm:['bb','salad-bar-vegetable-lo-mein','Easy Lo Mein'],
+  askbowl:['rte','asian-beef-bowls','Asian Beef Bowls'],aseroll:['bb','egg-roll-in-a-bowl','Egg Roll in a Bowl'],astsalm:['bb','teriyaki-salmon-recipe','Teriyaki Salmon'],asefr:['bb','vegetable-fried-rice','Vegetable Fried Rice'],
+  inchsaag:['bb','curried-chickpeas-spinach','Curried Chickpeas with Spinach'],megyro:['bb','sheet-pan-doner-kebab','Sheet Pan Doner Kebab'],metuna:['bb','mediterranean-tuna-salad','Mediterranean Tuna Salad'],
+  mefasol:['bb','easy-rosemary-garlic-white-bean-soup','White Bean Soup'],mecpst:['bb','smoky-potato-chickpea-stew','Smoky Potato Chickpea Stew'],otstrog:['bb','beef-stroganoff','Beef Stroganoff'],
+  otpnut:['bb','african-peanut-stew-vegan','Vegan Peanut Stew'],amstew:['bb','beef-stew','Beef Stew'],amchuck:['bb','pot-roast','Pot Roast'],ampbutt:['bb','slow-cooker-pulled-pork','Slow Cooker Pulled Pork'],
+  mxpbutt:['bb','slow-cooker-carnitas','Slow Cooker Carnitas'],ambpc:['bb','apple-spice-pork-chops','Apple Spice Pork Chops'],ambpcs:['bb','smothered-pork-chops','Smothered Pork Chops'],
+  ltuna:['bb','classic-tuna-salad','Classic Tuna Salad'],smrice:['bb','spanish-rice','Spanish Rice'],sbbean:['bb','quick-seasoned-black-beans','Quick Seasoned Black Beans'],
+  scuc:['bb','cucumber-tomato-salad','Cucumber Tomato Salad'],sslaw:['bb','cumin-lime-coleslaw','Cumin Lime Coleslaw']
+};
+const SITE_HOME={bb:'https://www.budgetbytes.com/',rte:'https://www.recipetineats.com/',ll:'https://www.loveandlemons.com/'};
+const pairOf=id=>{const p=PAIRS[id];return p?{s:p[0],name:SRC[p[0]].name,url:SITE_HOME[p[0]]+p[1]+'/',title:p[2]}:null};
+
+/* ---------- this week: set plan, cooked meals, shopping, recipe view ----------
+   S.week={set,setOn,shopped}; S.done['<day><slot>']={id,on,used:[{eid,amt}]} for meals cooked this week. */
+const WK=()=>S.week||(S.week={set:false,setOn:null,shopped:null});
+const DONE=()=>S.done||(S.done={});
+const isDone=(i,t)=>{const x=DONE()[i+t];return !!(x&&x.id===S.days[i][t])};
+function slotServ(i,t){
+  const d=S.days[i],base=S.adults+S.kids*.5,wk=i>=1&&i<=5;
+  if(t==='d'){let s=(base+d.g)*S.port;const nx=S.days[i+1];if(S.left&&S.adults&&i<=4&&nx&&!nx.h)s+=S.adults*S.port;return s}
+  return base*S.port;
+}
+const MEALN={b:'breakfast',l:'lunch',d:'dinner'};
+/* cooking a planned meal takes its ingredients out of what you have */
+function cookSlot(i,t){
+  const id=S.days[i][t],r=Rx(id);if(!r)return;
+  const serv=slotServ(i,t),used=[];
+  Object.keys(r.i||{}).forEach(k=>{
+    let want=r.i[k]*serv;
+    const take=(e,y)=>{if(want<=1e-9||!(e.q>1e-9))return;const t2=Math.min(want,e.q*y);e.q-=t2/y;want-=t2;used.push({eid:e.id,amt:t2/y})};
+    KIT().filter(e=>e.k===k).forEach(e=>take(e,1));
+    KIT().filter(e=>e.k!==k&&(e.swap||[]).includes(k)&&SWAPS[e.k]&&SWAPS[e.k][k]).forEach(e=>take(e,SWAPS[e.k][k]));
+  });
+  DONE()[i+t]={id,on:today(),used};
+  S.cooked=S.cooked||{};const c=S.cooked[id]||{n:0,last:null};c.prev=c.last;c.n++;c.last=today();S.cooked[id]=c;
+  syncPan();
+}
+function uncookSlot(i,t){
+  const x=DONE()[i+t];if(!x)return;
+  x.used.forEach(u=>{const e=KIT().find(e=>e.id===u.eid);if(e)e.q+=u.amt});
+  delete DONE()[i+t];
+  const c=S.cooked&&S.cooked[x.id];if(c){c.n=Math.max(0,c.n-1);c.last=c.prev||null;if(!c.n)delete S.cooked[x.id]}
+  syncPan();
+}
+const plannedSlots=()=>S.days.flatMap((d,i)=>d.c?['b','l','d'].filter(t=>(t!=='l'||d.h||i===0||i===6)&&realMeal(d[t])).map(t=>[i,t]):[]);
+
+/* ---------- week status bar ---------- */
+function renderWeekBar(){
+  const w=WK(),bar=$('weekBar'),ps=plannedSlots(),nDone=ps.filter(([i,t])=>isDone(i,t)).length;
+  ['planBtn','shuffleBtn','fixBtn'].forEach(id=>{const b=$(id);b.disabled=!!w.set;b.title=w.set?'Tap "Change plan" first':''});
+  bar.className='weekbar'+(w.set?' set':'');
+  bar.innerHTML=w.set
+    ?`<div><span class="b">✓ This week's plan is set${w.setOn?` (${esc(fmtDay(w.setOn))})`:''}.</span> <span class="meta">${nDone} of ${ps.length} meals cooked${w.shopped?` · shopping done ${esc(fmtDay(w.shopped))}`:''}. Tap a meal to open its recipe.</span></div>
+       <div class="acts"><button class="btn sm" data-wk="unset">Change plan</button><button class="btn sm" data-wk="new">${WKNEW?'Tap again to start a new week':'Start a new week'}</button></div>`
+    :`<div><span class="b">Planning this week.</span> <span class="meta">When the meals look right, set the plan. It locks the menus so nothing gets shuffled by accident.</span></div>
+       <div class="acts"><button class="btn sm pri" data-wk="set">Set this week's plan</button></div>`;
+}
+var WKNEW=false;
+$('weekBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-wk]');if(!b)return;const a=b.dataset.wk,w=WK();
+  if(a==='set'){w.set=true;w.setOn=today();renderAll();setStatus('ok','This week\'s plan is set. Your grocery list is ready, and you can open any meal to see its recipe.');return}
+  if(a==='unset'){w.set=false;renderAll();setStatus('ok','You can change meals again. Set the plan when you\'re done.');return}
+  if(a==='new'){if(!WKNEW){WKNEW=true;renderWeekBar();setTimeout(()=>{if(WKNEW){WKNEW=false;renderWeekBar()}},6000);return}
+    WKNEW=false;S.done={};S.week={set:false,setOn:null,shopped:null};S.kitchen=KIT().filter(x=>!x.k||x.q>1e-6);syncPan();renderAll();
+    setStatus('ok','New week started. What you already have was kept; cooked marks were cleared. Plan your meals, then set the plan.');}
+});
+
+/* ---------- after shopping ---------- */
+function boughtQty(x){
+  const si=x.at&&x.at.priced&&x.at.si;
+  if(si&&si.comparable)return x.pk*si.size.std/si.app.std*x.it.z;
+  return x.pk*x.it.z;
+}
+var SHOPARM=false;
+function renderShopBar(){
+  const L=calc(),buy=L.filter(x=>!x.covered&&!(x.pantryUse>0&&x.have)),checked=L.filter(x=>S.have[x.k]&&!x.covered);
+  const w=WK(),bar=$('shopBar');
+  bar.innerHTML=`${w.shopped?`<p class="okline" style="margin:0">✓ Shopping done ${esc(fmtDay(w.shopped))}. What you bought is in What I already have.</p>`:''}
+    <p class="hint" style="margin:0">Tick items as you shop, then add them to What I already have. Cooked meals use them up.</p>
+    <div class="acts">${checked.length?`<button class="btn sm pri" data-shop="checked">Add ${checked.length} ticked item${checked.length===1?'':'s'} to What I already have</button>`:''}${buy.filter(x=>!S.have[x.k]).length?`<button class="btn sm" data-shop="all">${SHOPARM?'Tap again: add everything on the list':'I bought everything on the list'}</button>`:''}</div>`;
+}
+$('shopBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-shop]');if(!b)return;
+  if(b.dataset.shop==='all'&&!SHOPARM){SHOPARM=true;renderShopBar();setTimeout(()=>{if(SHOPARM){SHOPARM=false;renderShopBar()}},6000);return}
+  SHOPARM=false;
+  const L=calc().filter(x=>!x.covered&&(b.dataset.shop==='all'||S.have[x.k]));let n=0;
+  L.forEach(x=>{const q=boughtQty(x);if(!(q>0))return;
+    KIT().push({id:'kt_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.it.n,amt:`bought ${fmtDay(today())}: ${x.pk} × ${x.pkLabel||x.it.l}`,k:x.k,q,est:false,swap:[]});
+    delete S.have[x.k];n++});
+  syncPan();WK().shopped=today();renderAll();
+  setStatus('ok',`Added ${n} item${n===1?'':'s'} to What I already have. They're used for this week's meals, and marking a meal cooked uses them up.`);
+});
+
+/* ---------- recipe view ---------- */
+const rd=$('recDlg');
+var RV=null;
+function fmtAmt(k,q){
+  const it=I(k);if(!it)return fmtN(q);let u=it.u;
+  if(u==='lb'&&q<1)return `${fmtN(q)} lb (about ${Math.round(q*16)} oz)`;
+  const nice=['egg','tortilla','slice','piece','bun','banana','apple','clementine','can','onion','pepper','zucchini','lemon','lime','fillet','tomato','pouch','box','bar','pack','stick','tube','heart','clove','cucumber','packet'].includes(u)?Math.ceil(q*2-1e-9)/2:Math.round(q*100)/100;
+  const pl=nice>1&&!UNITS[normU(u)]&&!/s$/.test(u)?(/(ch|x)$/.test(u)?u+'es':u+'s'):u;
+  return `${fmtN(nice)} ${pl}`;
+}
+function openRecipe(id,i,t){
+  const r=Rx(id);if(!r)return;
+  RV={id,i:i==null?null:+i,t:t||null,serv:i!=null&&t?slotServ(+i,t):Math.max(1,S.adults+S.kids*.5)*S.port};
+  renderRecipe();try{rd.showModal()}catch(e){rd.setAttribute('open','')}
+}
+function renderRecipe(){
+  const {id,i,t}=RV,r=Rx(id),kind=kindOf(id),lo=isLinkOnly(r),serv=RV.serv;
+  const keys=Object.keys(r.i||{}),hs=haveSet();
+  const steps=kind==='original'?[]:String(r.steps||'').split(/\n+/).map(s=>s.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+  const pr=kind==='original'?pairOf(id):null;
+  const cn=(CUIS.find(c=>c[0]===r.c)||['',''])[1],src=r.srcName||'';
+  const when=i!=null?`${DAYN[i]} ${MEALN[t]}`:'';
+  const done=i!=null&&isDone(i,t);
+  $('rvTitle').textContent=r.n;
+  $('rvBody').innerHTML=`
+    ${PHOTOS[id]?`<img class="rvimg" src="${PHOTOS[id]}" alt="Your photo of ${esc(r.n)}">`:canPhoto(id)?`<button class="thumb add big" data-rx="photo" data-id="${esc(id)}">${CAM}<span>Add a photo of this recipe</span></button>`:''}
+    <div class="rvmeta">${favBtn(id)}<span class="pill k-${kind}">${kind==='original'?'App list':kind==='linked'?'Linked':'Imported'}</span>${kind==='original'&&!pr?'<span class="tag nomatch">No site recipe match</span>':''}${r.estIng?'<span class="tag nomatch">Estimated ingredients</span>':''}
+      <span class="meta">${esc([src?'From '+src:'',cn,r.tt?'about '+r.tt+' min':[r.prep&&'prep '+r.prep,r.cook&&'cook '+r.cook].filter(Boolean).join(', '),r.mt||r.method||'',cookedN(id)?'cooked '+cookedN(id)+'×':''].filter(Boolean).join(' · '))}</span></div>
+    ${pr?`<a class="btn pri orig" href="${esc(pr.url)}" target="_blank" rel="noopener">Open the recipe: ${esc(pr.title)} on ${esc(pr.name)} ↗</a>`:''}
+    ${r.src&&/^https:\/\//.test(r.src)?`<a class="btn pri orig" href="${esc(r.src)}" target="_blank" rel="noopener">View Original Recipe on ${esc(src||'the source')} ↗</a>`:''}
+    ${when?`<p class="hint" style="margin:0">${esc(when)}${done?' · cooked ✓':''}</p>`:''}
+    <div class="colh"><h3 style="font-size:18px;margin:0">Ingredients</h3>
+      <div class="stepper" aria-label="Servings"><button class="step" data-rv="less" aria-label="Fewer servings">−</button><span class="num">${fmtN(Math.round(serv*2)/2)}</span><button class="step" data-rv="more" aria-label="More servings">+</button><span class="meta">servings</span></div></div>
+    ${lo?`<p class="hint" style="margin:0">The ingredient list is on ${esc(src||'the original page')}. Add the ingredients to put this meal on your grocery list.</p><button class="btn sm" data-act="editRec" data-v="${esc(id)}">Add ingredients</button>`
+      :`<ul class="rving">${keys.map(k=>`<li><span class="num b">${esc(fmtAmt(k,r.i[k]*serv))}</span> ${esc(I(k)?I(k).n:k)}${hs.has(k)?' <span class="tag kit">you have it</span>':''}</li>`).join('')}</ul>
+      ${kind==='original'||r.estIng?`<p class="hint" style="margin:0"><b>This is the app's estimated shopping list${pr?`, not ${esc(pr.name)}'s exact ingredients`:''}.</b> ${pr?'Amounts may differ from the recipe. ':''}</p>`:''}
+      <p class="hint" style="margin:0">Plus salt, pepper and cooking oil. "Servings" counts a kid as half.${i!=null&&t==='d'&&S.left&&S.adults&&i<=4?' Includes tomorrow\'s leftover lunch.':''}</p>`}
+    <h3 style="font-size:18px;margin:4px 0 0">Instructions</h3>
+    ${kind==='original'?(pr?`<p style="margin:0">Follow the recipe on ${esc(pr.name)} (link above, needs internet).</p>
+        <p class="hint" style="margin:0">To shop with that recipe's own ingredients, tap <b>Use the recipe's ingredients</b>. It saves a copy linked to ${esc(pr.name)} in My recipes, puts it in this meal's place, and helps you bring in its ingredient list for your own use.</p>
+        <div class="acts"><button class="btn" data-rv="real">Use the recipe's ingredients</button></div>`
+      :`<p style="margin:0">No close match was found on the recipe sites this app links to, so there are no instructions here. The app only has its shopping list for this dish.</p>
+        <div class="acts"><a class="btn" href="https://duckduckgo.com/?q=${encodeURIComponent(r.n+' recipe')}" target="_blank" rel="noopener">Search for a recipe online ↗</a></div>`)
+    :lo||(kind==='linked'&&!steps.length)?`<p style="margin:0">The instructions are on ${esc(src||'the original site')}. Tap <b>View Original Recipe</b> above (needs internet).</p>`
+      :steps.length?`<ol class="rvsteps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`
+      :'<p class="hint" style="margin:0">No instructions saved for this recipe. Tap Edit to add them.</p>'}
+    <div class="acts">${i!=null?`<button class="btn${done?' on':''}" data-rv="cook">${done?'Cooked ✓ (tap to undo)':'Mark cooked'}</button>`:''}
+      ${S.custom.recipes[id]?`<button class="btn" data-act="editRec" data-v="${esc(id)}">Edit</button>`:''}
+</div>`;
+}
+rd.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='closeRec'){try{rd.close()}catch(err){rd.removeAttribute('open')}return}
+  if(b.dataset.act==='editRec'){try{rd.close()}catch(err){}return}
+  if(b.dataset.rv==='less'){RV.serv=Math.max(.5,RV.serv-.5);renderRecipe();return}
+  if(b.dataset.rv==='more'){RV.serv=Math.min(40,RV.serv+.5);renderRecipe();return}
+  if(b.dataset.rv==='real'){const nid=useRealRecipe(RV.id);if(nid){try{rd.close()}catch(err){}openDlg(edFrom(nid))}return}
+  if(b.dataset.rv==='cook'&&RV.i!=null){if(isDone(RV.i,RV.t))uncookSlot(RV.i,RV.t);else cookSlot(RV.i,RV.t);renderAll();renderRecipe();return}
+  if(b.dataset.rx==='fav'||b.dataset.rx==='photo')setTimeout(()=>{if(rd.open)renderRecipe()},50);
+});
+/* a copy linked to the matched site recipe, starting from the app's estimate until you bring in the real list */
+function useRealRecipe(id){
+  const r=BR[id],p=pairOf(id);if(!r||!p)return null;
+  const nid='x_pair_'+id;
+  if(!S.custom.recipes[nid])S.custom.recipes[nid]={kind:'linked',pairOf:id,n:p.title,t:r.t,c:r.c||'other',srcName:p.name,src:p.url,serves:4,prep:'',cook:'',i:Object.assign({},r.i),m:(r.m||[]).slice(),x:(r.x||[]).slice(),estIng:true,steps:'',pending:[],incomplete:[],protein:proteinOf(r),method:r.mt||'',diet:[]};
+  S.days.forEach(d=>['b','l','d'].forEach(t=>{if(d[t]===id)d[t]=nid}));
+  if(S.fav&&S.fav[id]&&S.fav)S.fav[nid]=true;
+  renderAll();return nid;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rx="open"]');if(!b)return;
+  openRecipe(b.dataset.id,b.dataset.i,b.dataset.t);
 });
 
 /* ---------- your data: local saving, backup and restore ---------- */

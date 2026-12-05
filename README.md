@@ -137,6 +137,27 @@ Snacks you add under What I already have are used first. The app recognizes name
 
 The older **Have it** checkbox on each grocery line still works. It marks a whole line as owned.
 
+## This week: set the plan, shop, cook, open recipes
+
+- **Set the plan:** "This week's meals" has a status bar. When the meals look right, tap **Set this week's plan**. The menus lock, and "Plan my week", "Shuffle" and "Replace" are turned off so nothing changes by accident. Tap **Change plan** to edit again. **Start a new week** clears the cooked marks and keeps what's in your kitchen.
+- **Open a recipe:** tap any planned meal. The recipe view shows your photo, the source, the ingredients scaled to that day's servings (you can change the servings), and the instructions:
+  - **Linked recipes** have a button that opens the original page.
+  - **Your imported recipes** show your own steps.
+  - **The app's dishes** link to the matching recipe on a site, or say there isn't one (see below).
+- **After shopping:** tick items on the grocery list as you get them, then tap **Add ticked items to What I already have**, or tap **I bought everything on the list**. What you bought moves into What I already have, the list shows it as covered, and the bar shows when you shopped.
+- **Cooking:** **Mark cooked** on a meal takes what it used out of What I already have. Cooked meals stop counting toward the grocery list, and tapping again undoes it.
+
+## The app's dishes and their recipes
+
+The app doesn't write its own cooking instructions. Each of its dishes is a **shopping list**: the app's own estimate of the ingredients, so the grocery list, budget and diet filters work.
+
+- **72 dishes are matched** to 65 different recipes on Budget Bytes, RecipeTin Eats or Love & Lemons. Opening one links to that recipe for the instructions.
+- **Use the recipe's ingredients:** this saves a copy linked to the site in My recipes and puts it in that meal's place. Its ingredients are labeled "estimated" until you paste in the recipe's own list (the AI prompt helps) or type the real amounts. That copy is for your own use and stays in your browser.
+- **Dishes with no close match** are tagged **No site recipe match**. They keep their shopping list and offer a web search for a recipe.
+- **In Discover**, "Only dishes with a site recipe" hides the unmatched ones.
+
+The shopping list for a matched dish is an estimate, so amounts and some ingredients can differ from the site's recipe.
+
 ## Favorites, cooked meals and photos
 
 - **On each day:** every planned meal has a ♥ Favorite button and a Mark cooked button. Tapping Mark cooked again the same day undoes it.
@@ -147,7 +168,7 @@ The older **Have it** checkbox on each grocery line still works. It marks a whol
 
 ## Recipe library
 
-343 recipes in total: 259 original (written for this app, with full ingredients) and 84 linked, with no duplicates by recipe or link. They include 282 dinners, 24 breakfasts, 19 lunches, 10 sides and 8 snacks.
+Recipes: the app's own dish shopping lists (with ingredients, no instructions; see above) and 84 linked recipes, with no duplicates by recipe or link. They include 282 dinners, 24 breakfasts, 19 lunches, 10 sides and 8 snacks.
 
 Every meal has at least 5 choices in the weekly menus for each diet setting and common pairs. Numbers are the menu options for breakfast / lunch / dinner:
 
@@ -198,7 +219,7 @@ Tap **Discover recipes** (in the week section and above My recipes) to browse th
 
 | Type | What it is | What the app stores |
 |---|---|---|
-| **Original** | Recipes written for this app | Everything, including ingredients |
+| **App list** | The app's shopping list for a dish, linked to a matching site recipe where one exists | Its own estimated ingredients, no instructions |
 | **Linked** (↗) | Recipes on Budget Bytes, RecipeTin Eats or Love & Lemons | Title, source name, link, and the app's own labels (meal, cuisine, main protein, cooking method). Prep and cook time and servings only where the site lists them. Diet labels only where the site states them. **No ingredients, instructions, descriptions or photos.** |
 | **Imported** (★) | Recipes you add yourself | What you enter, saved only in your browser |
 
@@ -222,7 +243,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 103 of 103 checks passed:
+Run in a headless Chromium browser with no Claude features available. 116 of 116 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -235,6 +256,7 @@ Run in a headless Chromium browser with no Claude features available. 103 of 103
 - **Discovery:** 14 new checks. Discover opens with all sources, and the three recipe types are labeled. Every View Original Recipe link opens the source in a new tab. Protein, diet, time and source filters work, and there are search buttons for all five sites. Adding a linked recipe to Saturday saves its link and source but no instructions, ingredients or images. Its day card keeps "From RecipeTin Eats" and the original link. The editor hides steps for linked recipes. Pasted ingredients are merged in, the link is kept, and pasted steps are dropped.
 - **Cuts and lunchbox snacks:** 10 checks. Drumsticks are their own ingredient. Bone-in chops stay apart from boneless. Swaps are off until you tick them. A ticked swap covers chicken breasts with the bone accounted for, and the cooking note appears on the day. Capri Sun counts as juice boxes. Juice boxes go into lunchboxes from what you have. Picking fruit snacks adds them to the list. An unknown snack can become a lunchbox item.
 - **Favorites, cooked and photos:** 8 checks. Mark cooked counts and asks for a photo. The photo is saved small and shows on the day. A favorite gets a ♥ in the menu. My recipes lists favorites and cooked recipes. The Discover favorites filter works. Favoriting a linked recipe saves it. The editor has a photo area. Backups include photos and favorites.
+- **This week and recipes:** 13 checks. Setting the plan locks the menus, and Change plan unlocks them. An unmatched dish shows its shopping list and the no-match tag, with no app-written steps. A matched dish opens the Budget Bytes recipe. "Use the recipe's ingredients" puts a linked copy in the plan, labeled estimated. Servings can be changed. A linked recipe opens its source. Ticked and "bought everything" items move into What I already have. Marking a meal cooked uses up its ingredients without putting them back on the list, and undo restores them. Discover can show only dishes with a site recipe.
 - **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
 - **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
 - **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
