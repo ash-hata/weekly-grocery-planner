@@ -43,7 +43,7 @@ When the app runs inside Claude as a Claude artifact, it also saves to your Clau
   "appBuild": "2026-12-05",
   "exportedAt": "2026-12-05T19:40:00.000Z",
   "theme": "auto",
-  "data": { "days": [/* 7 days */], "pantry": { "porkch": 2 }, "custom": { "recipes": {}, "items": {} }, "stores": [], "sp": {}, "pm": {}, "...": "..." }
+  "data": { "days": [/* 7 days */], "kitchen": [{ "name": "thick sliced pork chops", "amt": "4 pack", "k": "porkch", "q": 2, "est": true }], "pantry": { "porkch": 2 }, "custom": { "recipes": {}, "items": {} }, "stores": [], "sp": {}, "pm": {}, "...": "..." }
 }
 ```
 
@@ -89,16 +89,30 @@ The app reads package sizes (oz, lb, g, kg, fl oz, gallons, quarts, pints, ml, l
 
 ## What I already have
 
-Use the **What I already have** section, just below Household, to tell the app what's already in your kitchen:
+Use the **What I already have** section, just below Household, to tell the app what's already in your kitchen. Type it the way you'd say it:
 
-1. Pick the ingredient, enter the amount, and choose the unit. Units can be packages ("1 package" of pork chops is the usual 2 lb pack), the item's own unit (lb), or another weight or volume unit (24 oz of chicken is stored as 1.5 lb).
-2. **Grocery list:** if what you have covers this week's need, the line is marked "Covered by what you already have" and costs nothing. If it covers part, the line buys only the rest and says how much of yours it used.
-3. **Recipe ideas:** each item you have lists up to 3 recipes that use it and fit your diet and cuisine settings. Tapping one puts it on a free day.
-4. **Planning:** "Plan my week to fit my budget" counts what you have as free, so it leans toward meals that use it, and it tells you which items it used.
-5. **Discover:** recipes that use what you have sort first, and "Only recipes that use what I already have" filters to them.
-6. **After the week:** "Cooked this week? Subtract what was used" lowers the amounts by what the meals used. Amounts never change on their own.
+| What do you have? | How much? | The app reads it as |
+|---|---|---|
+| thick sliced pork chops | 4 pack | Pork chops, about 2 lb (4 × about 0.5 lb, an estimate) |
+| thin sliced porkchops | 8 pack | Pork chops, about 2 lb (8 × about 0.25 lb, an estimate) |
+| honey ham | 8 oz pack | Deli ham, 8 oz |
+| rice | 5 lb bag | Rice, 11.25 cups dry (from the usual 3 lb bag = 6.75 cups) |
+| eggs | 1 dozen | 12 eggs |
+| ground beef | 1 1/2 lb | Ground beef, 1.5 lb |
 
-The older **Have it** checkbox on each grocery line still works. It marks a whole line as bought or owned.
+- **Matching:** before you add an entry, the app shows which ingredient it **counts as** and the **amount for planning**. You can change either.
+- **Estimates:** when you give a count of meat with no weight, the weight is estimated from the cut and marked "estimated weight". Use the weight on the package if you have it.
+- **Notes:** if nothing in the recipes matches, the entry is kept as a note and doesn't change your list. You can also pick an ingredient it can stand in for.
+- **Separate entries:** each entry keeps your own words. Thick and thin pork chops stay separate but both count toward pork chops.
+- **Grocery list:** if what you have covers this week's need, the line says "Covered by what you already have" and costs nothing. If it covers only part, the line buys the rest.
+- **Recipe ideas:** each ingredient lists up to 3 recipes that use it and fit your settings. Tapping one puts it on a free day.
+- **Planning:** "Plan my week to fit my budget" treats what you have as free and says which items it used.
+- **Discover:** "Only recipes that use what I already have" filters to recipes that use them.
+- **Updating amounts:** "Cooked this week? Subtract what was used" lowers the amounts. They never change on their own.
+
+Deli ham and bacon were added as ingredients, with 10 recipes that use them (breakfasts, lunches and dinners).
+
+The older **Have it** checkbox on each grocery line still works. It marks a whole line as owned.
 
 ## Recipe library
 
@@ -145,7 +159,7 @@ The 61 linked recipes added in December 2026 were each checked on the source's r
 
 Linked recipes don't include the source's ingredient list or instructions, because the sites ask that these not be republished. Instead, each shows the main ingredients named in its title, so it can match your grocery list and avoid lists. Use **Add ingredients** to put one on your grocery list.
 
-New ingredients added for these recipes include corn tortillas, salsa, enchilada sauce, peppers, pork, tilapia, gluten-free oats, hash browns and others, 48 in all. Their starting prices are typical discount-grocer estimates that weren't checked at a store, and they show as Estimated until you or an AI check them.
+New ingredients added for these recipes include corn tortillas, salsa, enchilada sauce, peppers, pork, tilapia, gluten-free oats, hash browns and others, 48 in all. Deli ham and bacon were added later. All of their starting prices are typical discount-grocer estimates that weren't checked at a store, and they show as Estimated until you or an AI check them.
 
 ## Recipe discovery and outside sources
 
@@ -177,7 +191,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 81 of 81 checks passed:
+Run in a headless Chromium browser with no Claude features available. 85 of 85 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -190,7 +204,7 @@ Run in a headless Chromium browser with no Claude features available. 81 of 81 c
 - **Discovery:** 14 new checks. Discover opens with all sources, and the three recipe types are labeled. Every View Original Recipe link opens the source in a new tab. Protein, diet, time and source filters work, and there are search buttons for all five sites. Adding a linked recipe to Saturday saves its link and source but no instructions, ingredients or images. Its day card keeps "From RecipeTin Eats" and the original link. The editor hides steps for linked recipes. Pasted ingredients are merged in, the link is kept, and pasted steps are dropped.
 - **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
 - **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
-- **What I already have:** 12 checks. 1 package of pork chops is saved as 2 lb, and 24 oz of chicken as 1.5 lb. A suggested recipe goes into the plan and its pork comes off the list, with the covered line left out of the total. A partial amount buys only the rest. The planner uses what you have and says so. The Discover filter shows only matching recipes. "Cooked this week" subtracts what was used, and the list is saved and backed up.
+- **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
 
 ## Limitations
 

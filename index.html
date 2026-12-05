@@ -146,11 +146,12 @@ body.over .mini .mt{background:#6B2E22}
     <div class="colh"><h3 id="panTitle" style="font-size:20px">What I already have <span class="meta" id="panSum" style="font-family:Inter,sans-serif;font-weight:500"></span></h3></div>
     <p class="hint" style="margin:0">Add food that's already in your kitchen. It comes off your grocery list, recipes that use it are suggested first, and "Plan my week" works it into meals.</p>
     <div class="panadd">
-      <label class="fld"><span class="lbl">Ingredient</span><select class="sel" id="panItem"></select></label>
-      <label class="fld"><span class="lbl">Amount</span><input class="txt num" id="panAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="1"></label>
-      <label class="fld"><span class="lbl">Unit</span><select class="sel" id="panUnit" disabled><option value="">unit</option></select></label>
+      <label class="fld"><span class="lbl">What do you have?</span><input class="txt" id="panName" list="panNames" autocomplete="off" placeholder="pork chops, honey ham…"></label>
+      <label class="fld"><span class="lbl">How much?</span><input class="txt" id="panAmt" autocomplete="off" placeholder="4 pack, 8 oz, 2 lb…"></label>
       <button class="btn pri" id="panAdd">Add</button>
     </div>
+    <datalist id="panNames"></datalist>
+    <div class="panprev" id="panPrev" hidden></div>
     <p class="hint" id="panMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
     <div id="panList"></div>
     <div class="acts"><button class="btn" id="panFind" hidden>Find recipes that use what I have</button><button class="btn" id="panCooked" hidden></button></div>
@@ -415,11 +416,19 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 .dsrc li{margin:4px 0}
 </style>
 <style>
-.pantry{display:flex;flex-direction:column;gap:10px}
-.panadd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:end}
-@media(max-width:640px){.panadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panadd .fld:first-child{grid-column:1/-1}}
-.panrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--border)}
-.panmain{flex:1 1 260px;display:flex;flex-direction:column;gap:2px}
+.pantry{display:flex;flex-direction:column;gap:10px;padding:16px 20px;min-width:0}
+@media(max-width:700px){.pantry{padding:14px}}
+.panadd{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.panadd .fld,.prevrow .fld{min-width:0}
+@media(max-width:640px){.panadd{grid-template-columns:minmax(0,1fr)}.panadd .btn{width:100%}}
+.panprev{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.prevrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:end}
+@media(max-width:640px){.prevrow{grid-template-columns:minmax(0,1fr)}}
+.kents{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}
+.kent{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-left:12px;border-left:3px solid var(--herb-tint)}
+.kname{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.panrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--border);min-width:0}
+.panmain{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .panq{display:inline-flex;align-items:center;gap:6px}
 .panq input{width:84px;min-height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -633,7 +642,7 @@ Object.assign(BI,{
   stirfry:{n:'Frozen stir-fry vegetables',s:'Frozen',u:'oz',z:16,l:'16 oz bag',p:1.89}
 });
 /* what each new item contains, for avoid lists and diets */
-[['dairy',['sourcr','parm','feta','yogurt','alfredo','pesto','tikka','naan']],['beef',[]],['pork',['porkch','gpork','isausage','ksausage']],
+[['dairy',['sourcr','parm','feta','yogurt','alfredo','pesto','tikka','naan']],['beef',[]],['pork',['porkch','gpork','isausage','ksausage','ham','bacon']],
  ['poultry',['thighs','gturkey']],['fish',['tilapia','tuna']],['gluten',['eggnood','ench']],['nuts',['pesto']],
  ['legumes',['pinto','refried','kidney','wbeans','hummus']],['tomato',['salsa','ench','tomato','tikka']],['onions',[]]]
  .forEach(([c,ks])=>{const row=CATS.find(x=>x[0]===c);ks.forEach(k=>{if(!row[2].includes(k))row[2].push(k)})});
@@ -847,6 +856,8 @@ Object.assign(BR,{
 /* ---------- breakfasts, lunches, sides and snacks for every diet (Dec 2026) ---------- */
 Object.assign(BI,{
   gfoats:{n:'Certified gluten-free oats',s:'Pantry',u:'cup',z:10,l:'32 oz bag',p:4.99,k:1},
+  ham:{n:'Deli ham',s:'Meat',u:'oz',z:16,l:'16 oz pack',p:4.99},
+  bacon:{n:'Bacon',s:'Meat',u:'slice',z:16,l:'12 oz pack',p:4.29},
   hashb:{n:'Frozen hash browns',s:'Frozen',u:'oz',z:30,l:'30 oz bag',p:2.49},
   berries:{n:'Frozen mixed berries',s:'Frozen',u:'oz',z:16,l:'16 oz bag',p:3.29}
 });
@@ -876,6 +887,17 @@ Object.assign(BR,{
   legglw:{n:'Egg salad lettuce wraps & fruit',t:'l',i:{eggs:2,lettuce:.3,clems:1},m:['eggs']},
   lroll:{n:'Turkey & cheese roll-ups with apple',t:'l',i:{turkey:2,slices:1,apples:.5},m:['turkey','slices']},
   lcpsal:{n:'Chickpea, cucumber & tomato salad',t:'l',i:{chickpeas:.3,cucumber:.3,tomato:.3,lemon:.25},m:['chickpeas']},
+  /* ham and bacon */
+  lham:{n:'Ham & cheese sandwich and apple',t:'l',i:{ham:2,bread:2,slices:1,apples:.5},m:['ham','bread']},
+  lhamroll:{n:'Ham & cheese roll-ups with fruit',t:'l',i:{ham:2,slices:1,clems:1},m:['ham','slices']},
+  bhamegg:{n:'Ham & egg scramble with toast',t:'b',i:{ham:1.5,eggs:2,bread:1},m:['eggs','ham']},
+  bbacon:{n:'Bacon, eggs & toast',t:'b',i:{bacon:2,eggs:2,bread:1,butter:.5},m:['bacon','eggs']},
+  bbachb:{n:'Bacon, eggs & hash browns',t:'b',i:{bacon:2,eggs:2,hashb:3},m:['bacon','eggs']},
+  amhpsoup:{n:'Ham & potato soup',t:'d',c:'american',tt:40,mt:'one pot',i:{ham:3,potatoes:.4,milk:.5,onion:.1,broth:.5},m:['ham','potatoes'],x:['milk','onion','broth']},
+  amblt:{n:'BLT sandwiches & oven fries',t:'d',c:'american',tt:25,mt:'oven',i:{bacon:3,bread:2,lettuce:.2,tomato:.5,fries:4},m:['bacon','bread']},
+  ithampea:{n:'Ham & pea pasta with parmesan',t:'d',c:'italian',tt:20,mt:'stovetop',i:{ham:2.5,pasta:3,peas:3,parm:1,butter:.5},m:['ham','pasta'],x:['parm','butter']},
+  itcarb:{n:'Bacon carbonara-style pasta',t:'d',c:'italian',tt:25,mt:'stovetop',i:{bacon:3,pasta:3,eggs:.5,parm:1.5},m:['bacon','pasta'],x:['eggs','parm']},
+  ashamfr:{n:'Ham fried rice',t:'d',c:'asian',tt:20,mt:'skillet',i:{ham:2.5,rice:.5,peas:3,eggs:.5,soy:1},m:['ham','rice'],x:['eggs','soy']},
   /* sides (not planned on a day yet; shown in Discover) */
   smrice:{n:'Mexican-style tomato rice',t:'s',c:'mexican',tt:30,mt:'stovetop',i:{rice:.33,ctom:.15,onion:.05},m:['rice'],x:['ctom','onion']},
   srpot:{n:'Roasted potatoes',t:'s',c:'american',tt:40,mt:'oven',i:{potatoes:.33},m:['potatoes']},
@@ -909,7 +931,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'bfd'},
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
-const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};Object.keys(s.pantry).forEach(k=>{const v=+s.pantry[k];if(!(v>0)||!isFinite(v))delete s.pantry[k];else s.pantry[k]=v});return s};
+const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 S=(S&&Array.isArray(S.days)&&S.days.length===7)?fix(S):sample();
@@ -949,7 +971,7 @@ const UNITS={
   ct:['c',1],count:['c',1],each:['c',1],ea:['c',1],pk:['c',1],dozen:['c',12],doz:['c',12]
 };
 const COUNTISH=['', 'each','whole','large','medium','small','ct','count','piece','pieces','item','items'];
-const normU=u=>String(u||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();
+const normU=u=>String(u||'').toLowerCase().replace(/\.(?!\d)/g,'').replace(/\s+/g,' ').trim();
 /* "16 oz bag", "1 gal", "12 ct", "about 4.2 lb", "dozen", "gallon", "2 x 12 oz" -> {q, u, dim, std} where std is in oz, fl oz or count */
 function parseSize(str){
   const s=normU(str);if(!s)return null;
@@ -1579,7 +1601,7 @@ function saveRecipe(){
   gcItems();closeDlg();renderAll();
 }
 function gcItems(){
-  const used=new Set();Object.values(S.custom.recipes).forEach(r=>Object.keys(r.i).forEach(k=>used.add(k)));Object.keys(S.pantry||{}).forEach(k=>used.add(k));
+  const used=new Set();Object.values(S.custom.recipes).forEach(r=>Object.keys(r.i).forEach(k=>used.add(k)));Object.keys(S.pantry||{}).forEach(k=>used.add(k));(S.kitchen||[]).forEach(e=>{if(e.k)used.add(e.k)});
   Object.keys(S.custom.items).forEach(k=>{if(!used.has(k))delete S.custom.items[k]});
 }
 function edFrom(id){
@@ -2083,7 +2105,7 @@ const mealOfT=t=>(MEALS.find(m=>m[2]===t)||MEALS[0])[0];
 const PROTEINS=[['chicken','Chicken & turkey'],['beef','Beef'],['pork','Pork'],['fish','Fish'],['shellfish','Shellfish'],['eggs','Eggs'],['beans','Beans'],['lentils','Lentils'],['chickpeas','Chickpeas'],['tofu','Tofu'],['cheese','Cheese'],['none','Other / none']];
 const METHODS=['oven','stovetop','skillet','one pot','slow cooker','grill'];
 const PROT_CAT={chicken:'poultry',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',eggs:'eggs',beans:'legumes',lentils:'legumes',chickpeas:'legumes',tofu:'soy',cheese:'dairy'};
-const PROT_KEYS={chicken:['chicken','turkey','thighs','gturkey'],beef:['beef'],pork:['sausage','porkch','gpork','isausage','ksausage'],fish:['salmon','tilapia','tuna'],shellfish:['shrimp'],tofu:['tofu'],beans:['bbeans','pinto','refried','kidney','wbeans'],lentils:['lentils'],chickpeas:['chickpeas','hummus'],eggs:['eggs'],cheese:['cheddar','mozz','slices','feta','parm','yogurt']};
+const PROT_KEYS={chicken:['chicken','turkey','thighs','gturkey'],beef:['beef'],pork:['sausage','porkch','gpork','isausage','ksausage','ham','bacon'],fish:['salmon','tilapia','tuna'],shellfish:['shrimp'],tofu:['tofu'],beans:['bbeans','pinto','refried','kidney','wbeans'],lentils:['lentils'],chickpeas:['chickpeas','hummus'],eggs:['eggs'],cheese:['cheddar','mozz','slices','feta','parm','yogurt']};
 const PROT_OF=k=>{for(const [p,ks] of Object.entries(PROT_KEYS))if(ks.includes(k))return p;const it=S.custom.items[k];if(it&&it.cat){const m={poultry:'chicken',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',legumes:'beans',eggs:'eggs',soy:'tofu'}[it.cat];if(m)return m}return null};
 const DIETS_D=[['vegetarian','Vegetarian'],['vegan','Vegan'],['pescatarian','Pescatarian'],['gf','Gluten-free'],['df','Dairy-free']];
 const kindOf=id=>BR[id]?'original':(S.custom.recipes[id]&&S.custom.recipes[id].kind==='linked')?'linked':'imported';
@@ -2225,94 +2247,189 @@ $('dfList').addEventListener('click',e=>{
 $('discBtn').addEventListener('click',openDiscover);
 $('discBtn2').addEventListener('click',openDiscover);
 
-/* ---------- what I already have (pantry) ----------
-   S.pantry[k] = amount on hand in the item's own unit. calc() takes it off the grocery list; the planner sees it as free. */
+/* ---------- what I already have (kitchen) ----------
+   S.kitchen = [{id, name (as typed), amt (as typed), k (ingredient it counts as, or null for a note), q (amount in that ingredient's unit), est (weight estimated from a count)}]
+   S.pantry = totals per ingredient, rebuilt from S.kitchen; calc() takes it off the grocery list and the planner treats it as free. */
+const KIT=()=>Array.isArray(S.kitchen)?S.kitchen:(S.kitchen=[]);
 const PAN=()=>S.pantry||(S.pantry={});
-const fmtN=n=>{const r=Math.round(n*100)/100;return String(r)};
+function syncPan(){const t={};KIT().forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});S.pantry=t}
+const fmtN=n=>String(Math.round(n*100)/100);
 const fmtQ=(k,q)=>`${fmtN(q)} ${I(k)?I(k).u:''}`;
-function panUnits(k){
-  const it=I(k);if(!it)return [];
-  const out=[['pkg',`package (${it.l})`],[it.u,it.u]];
-  const d=UNITS[normU(it.u)];
-  if(d){({w:['oz','lb','g','kg'],v:['cup','fl oz','tbsp','tsp','ml','l'],c:[]}[d[0]]||[]).forEach(u=>{if(normU(u)!==normU(it.u))out.push([u,u])})}
-  return out;
-}
-function toItemUnits(k,q,unit){const it=I(k);if(!it||!(q>0))return null;if(unit==='pkg')return q*it.z;return convertAmt(q,unit,it.u)}
 const panKeys=()=>Object.keys(PAN()).filter(k=>I(k)&&PAN()[k]>1e-9);
 const haveSet=()=>new Set(panKeys().concat(Object.keys(S.have).filter(k=>S.have[k])));
-/* recipes that use an item, best first: fits your settings, not already planned this week, more of your kitchen used, then cheaper */
+
+/* ---- matching what you type to an ingredient ---- */
+const ALIAS={porkch:['pork chop','pork loin chop','chop'],chicken:['chicken breast','chicken','chicken tender','chicken tenderloin'],thighs:['chicken thigh','thigh'],
+  beef:['ground beef','hamburger meat','hamburger','ground chuck','mince'],gturkey:['ground turkey'],turkey:['deli turkey','turkey lunch meat','sliced turkey','lunch meat','turkey'],
+  ham:['ham','honey ham','deli ham','sliced ham','smoked ham','black forest ham'],bacon:['bacon','turkey bacon'],gpork:['ground pork'],isausage:['italian sausage'],
+  ksausage:['smoked sausage','kielbasa','polska kielbasa'],sausage:['breakfast sausage','sausage link','sausage pattie','sausage patty'],salmon:['salmon'],
+  tilapia:['tilapia','white fish','fish fillet','cod','swai','pollock'],shrimp:['shrimp','prawn'],tuna:['tuna','canned tuna'],eggs:['egg'],milk:['milk'],
+  cheddar:['cheddar','shredded cheese','cheese','colby jack','mexican cheese'],mozz:['mozzarella'],slices:['american cheese','cheese slice','sliced cheese','single'],
+  parm:['parmesan'],tort:['flour tortilla','tortilla','burrito wrap','wrap'],ctort:['corn tortilla'],pasta:['pasta','spaghetti','penne','macaroni','rotini','noodle'],
+  eggnood:['egg noodle'],rnoodles:['rice noodle'],rice:['rice','white rice','jasmine rice'],bread:['bread','sandwich bread','loaf'],buns:['bun','hamburger bun','hot dog bun'],
+  potatoes:['potato','russet'],sweetp:['sweet potato','yam'],onion:['onion'],pepper:['bell pepper','pepper'],bbeans:['black bean'],pinto:['pinto bean'],kidney:['kidney bean'],
+  wbeans:['white bean','cannellini','great northern bean'],refried:['refried bean'],chickpeas:['chickpea','garbanzo'],lentils:['lentil'],ctom:['diced tomato','canned tomato','crushed tomato'],
+  tomato:['tomato','roma tomato'],psauce:['pasta sauce','marinara','spaghetti sauce'],broc:['broccoli'],gbeans:['green bean'],corn:['corn'],peas:['peas','pea','peas and carrot'],
+  spinach:['spinach'],carrots:['carrot'],lettuce:['lettuce','romaine'],slaw:['coleslaw','cabbage','coleslaw mix'],bananas:['banana'],apples:['apple'],clems:['clementine','cutie','mandarin'],
+  yogurt:['yogurt','greek yogurt'],sourcr:['sour cream'],butter:['butter'],hashb:['hash brown'],fries:['fries','french fries'],chips:['tortilla chip','chip'],salsa:['salsa'],
+  oats:['oat','oatmeal'],gfoats:['gluten free oat'],pb:['peanut butter'],hummus:['hummus'],tofu:['tofu'],naan:['naan','flatbread','pita']};
+const DESCR=new Set(['thick','thin','sliced','slice','cut','boneless','bone','in','bonein','fresh','frozen','family','pack','package','size','value','organic','large','small','medium','lean','extra','of','a','an','the','and','with','skinless','center','whole','raw','cooked','leftover','bag','box','can','jar']);
+const sing=w=>w.replace(/ies$/,'y').replace(/(ch|sh|x|o)es$/,'$1').replace(/([^s])s$/,'$1');
+const words=s=>String(s||'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean).map(sing);
+function matchItems(text){
+  const qw=words(text).filter(w=>!DESCR.has(w));if(!qw.length)return [];
+  const qs=new Set(qw),qj=qw.join(''),out=[];
+  allI().forEach(k=>{
+    const phrases=(ALIAS[k]||[]).concat([I(k).n]);let best=0;
+    phrases.forEach(p=>{const pw=words(p).filter(w=>!DESCR.has(w));if(!pw.length)return;
+      const hit=pw.length>1&&qj.includes(pw.join(''))&&!pw.every(w=>qs.has(w))?pw.length:pw.filter(w=>qs.has(w)).length;
+      if(hit===pw.length)best=Math.max(best,10+pw.length*3+(pw.length===qw.length?5:0));
+      else if(hit)best=Math.max(best,hit*2-(pw.length-hit))});
+    if(best>0)out.push({k,s:best});
+  });
+  return out.sort((a,b)=>b.s-a.s||I(a.k).n.localeCompare(I(b.k).n)).slice(0,6);
+}
+/* ---- reading how much you have ---- */
+const PIECE={porkch:{d:.33,thick:.5,thin:.25,w:'chop'},chicken:{d:.5,thin:.25,w:'breast'},thighs:{d:.25,w:'thigh'},potatoes:{d:.5,w:'potato'},sweetp:{d:.6,w:'sweet potato'},isausage:{d:.25,w:'link'},salmon:null};
+function readAmount(text,k,name){
+  const it=I(k);if(!it)return {q:null,why:''};
+  const t=String(text||'').toLowerCase().trim()
+    .replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g,(m,w,a,b)=>String(+w+a/b)).replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>String(a/b));
+  if(!t)return {q:null,why:'Enter how much you have.'};
+  const num=(t.match(/(\d+(?:\.\d+)?|\d+\s*\/\s*\d+)/)||[])[1];
+  const n=num?(num.includes('/')?num.split('/').reduce((a,b)=>+a/+b):+num):(/^(a|an|one)\b/.test(t)?1:null);
+  const sz=parseSize(t.replace(/(\d)\s*-\s*(pack|pk)\b/,'$1 $2'));
+  const half=!num&&/\bhalf\b/.test(t)?.5:1;
+  const countish=UNITS[normU(it.u)]==null||normU(it.u)==='ct';
+  if(sz&&sz.dim==='c'){
+    if(countish)return {q:sz.std,why:''};
+    return readAmount(String(sz.std),k,name+' '+t);
+  }
+  /* a weight or volume we can convert, like "8 oz pack" or "2 lb" */
+  if(sz&&sz.dim!=='c'){
+    const mult=/\d\s*(x|×)\s*\d/.test(t)?null:(t.match(/^(\d+)\s*(?:packs|packages|bags|cans|jars|boxes)\b.*?\d/)||[])[1];
+    const f=(mult?+mult:1)*half;
+    const v=convertAmt(sz.q*f,sz.u,it.u);
+    if(v!=null)return {q:v,why:''};
+    /* weight for something measured another way (rice in cups, beans in cans): use the usual package size */
+    const app=appStd(k);if(app&&app.dim===sz.dim){return {q:it.z*sz.std*f/app.std,why:`Based on the usual ${it.l} = ${it.z} ${it.u}.`}}
+    return {q:null,why:`Can't turn ${sz.q} ${sz.u} into ${it.u}. Enter the amount in ${it.u}.`};
+  }
+  if(n==null)return {q:null,why:'Include a number, like "1 pack", "4 chops" or "2 lb".'};
+  /* whole packages: "2 packs", "1 package", "a bag" */
+  if(/\b(packs|packages|bags|boxes|cans|jars|cartons|bottles|loaves|tubs)\b/.test(t)||(n===1&&/\b(pack|package|pk|bag|box|can|jar|carton|bottle|loaf|tub)\b/.test(t)))
+    return {q:n*it.z,why:`Counted as ${n} × the usual ${it.l}. If yours is a different size, enter its weight instead.`};
+  /* counted things */
+  if(countish)return {q:n,why:''};
+  const pc=PIECE[k];
+  if(pc){const all=(t+' '+String(name||'')).toLowerCase(),each=/\bthick/.test(all)&&pc.thick?pc.thick:/\bthin/.test(all)&&pc.thin?pc.thin:pc.d;
+    return {q:n*each,est:true,why:`${n} ${pc.w}${n===1?'':'s'} at about ${each} ${it.u} each${/\bthick/.test(all)?' (thick-cut)':/\bthin/.test(all)?' (thin-cut)':''}. This is an estimate, so use the weight on the package if you have it.`}}
+  if(/\b(pack|pk|ct|count|pieces?)\b/.test(t))return {q:null,why:`How much does it weigh? Enter the weight from the package, like "1.5 lb".`};
+  return {q:n,why:`Read as ${n} ${it.u}.`};
+}
+
+/* ---- suggestions ---- */
 function recipesUsing(k,L,limit){
-  const planned=new Set(S.days.flatMap(d=>[d.b,d.l,d.d]));
-  const hs=haveSet();
+  const planned=new Set(S.days.flatMap(d=>[d.b,d.l,d.d])),hs=haveSet();
   return allR().filter(id=>{const r=Rx(id);return r&&['d','b','l'].includes(r.t)&&r.i&&r.i[k]!=null&&!why(id,L)&&!planned.has(id)})
     .map(id=>{const r=Rx(id);return {id,r,hits:Object.keys(r.i).filter(x=>hs.has(x)).length,main:(r.m||[]).includes(k)?1:0,ps:perServing(id)}})
     .sort((a,b)=>b.main-a.main||b.hits-a.hits||a.ps-b.ps).slice(0,limit||3);
 }
 function bestDayFor(t){
-  /* first cooking day whose meal slot doesn't already use something from the kitchen; for lunch, a day at home */
   const hs=haveSet();
   const ok=S.days.map((d,i)=>({d,i})).filter(({d,i})=>d.c&&(t!=='l'||d.h||i===0||i===6));
   const free=ok.find(({d})=>{const r=Rx(d[t]);return !r||!Object.keys(r.i||{}).some(x=>hs.has(x))});
   return (free||ok[0]||{i:6}).i;
 }
+
+/* ---- the add form ---- */
+let PREV=null;
+function updatePrev(keepK){
+  const name=$('panName').value.trim(),amt=$('panAmt').value.trim(),box=$('panPrev');
+  if(!name){PREV=null;box.hidden=true;box.innerHTML='';return}
+  const m=matchItems(name);
+  let k=keepK!==undefined?keepK:(m[0]&&m[0].s>=10?m[0].k:null);
+  const a=k?readAmount(amt,k,name):{q:null,why:''};
+  PREV={name,amt,k,q:a.q,est:!!a.est};
+  const top=new Set(m.map(x=>x.k));
+  const others=allI().filter(x=>!top.has(x)).sort((x,y)=>I(x).n.localeCompare(I(y).n));
+  box.hidden=false;
+  box.innerHTML=`<div class="prevrow"><label class="fld"><span class="lbl">Counts as</span><select class="sel" id="panMatch">
+      ${m.length?`<optgroup label="Best matches">${m.map(x=>`<option value="${esc(x.k)}"${x.k===k?' selected':''}>${esc(I(x.k).n)}</option>`).join('')}</optgroup>`:''}
+      <option value=""${k?'':' selected'}>Nothing the recipes use (keep it as a note)</option>
+      <optgroup label="All ingredients">${others.map(x=>`<option value="${esc(x)}"${x===k?' selected':''}>${esc(I(x).n)}</option>`).join('')}</optgroup></select></label>
+    ${k?`<label class="fld"><span class="lbl">Amount for planning (${esc(I(k).u)})</span><input class="txt num" id="panQ" type="number" min="0" step="any" inputmode="decimal" value="${a.q!=null?fmtN(a.q):''}"></label>`:''}</div>
+    <p class="hint" style="margin:0">${k?(a.why?esc(a.why):a.q!=null?`That's ${esc(fmtQ(k,a.q))}.`:''):'No ingredient in the app\'s recipes clearly matches this. If one above can stand in for it, pick it; otherwise it\'s kept as a note.'}${k&&!m.length?' Picked by hand.':''}</p>`;
+}
+['panName','panAmt'].forEach(id=>$(id).addEventListener('input',()=>{const keep=PREV&&PREV.userK?PREV.k:undefined;updatePrev(keep);if(keep!==undefined)PREV.userK=true}));
+$('panPrev').addEventListener('change',e=>{
+  if(e.target.id==='panMatch'){updatePrev(e.target.value||null);PREV.userK=true}
+  if(e.target.id==='panQ'&&PREV){PREV.q=parseFloat(e.target.value);PREV.est=false}
+});
+$('panPrev').addEventListener('input',e=>{if(e.target.id==='panQ'&&PREV){PREV.q=parseFloat(e.target.value);PREV.est=false}});
+function addKitchen(){
+  const name=$('panName').value.trim();
+  if(!name){panMsg('Type what you have, like "honey ham" or "pork chops".');$('panName').focus();return}
+  if(!PREV||PREV.name!==name)updatePrev();
+  const P=PREV;
+  if(P.k&&!(P.q>0)){panMsg(`Enter how much you have, so the app knows how much of the ${I(P.k).n.toLowerCase()} it can use.`);($('panQ')||$('panAmt')).focus();return}
+  KIT().push({id:'kt_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,amt:$('panAmt').value.trim(),k:P.k||null,q:P.k?P.q:0,est:!!P.est});
+  syncPan();
+  $('panName').value='';$('panAmt').value='';PREV=null;$('panPrev').hidden=true;$('panPrev').innerHTML='';
+  renderAll();
+  if(!P.k){panMsg(`Saved "${name}" as a note. It doesn't change your grocery list.`);return}
+  const x=calc().find(y=>y.k===P.k);
+  panMsg(`Added ${name} (${fmtQ(P.k,P.q)}).${x&&x.covered?' It covers everything this week needs.':x?' It\'s taken off your grocery list.':' This week\'s meals don\'t use it yet, so see the ideas below or tap "Plan my week".'}`);
+  $('panName').focus();
+}
+$('panAdd').addEventListener('click',addKitchen);
+['panName','panAmt'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addKitchen()}}));
+
+/* ---- the list ---- */
+var PANARM=false;
+const panMsg=t=>{$('panMsg').textContent=t};
 function renderPantry(){
-  const sel=$('panItem');
-  if(!sel.dataset.filled||sel.options.length-1!==allI().length){
-    const keep=sel.value;
-    sel.innerHTML='<option value="">Choose an ingredient</option>'+allI().sort((a,b)=>I(a).n.localeCompare(I(b).n)).map(k=>`<option value="${esc(k)}">${esc(I(k).n)}</option>`).join('');
-    sel.value=keep;sel.dataset.filled='1';
+  const dl=$('panNames');
+  if(!dl.dataset.n||+dl.dataset.n!==allI().length){
+    const names=new Set();allI().forEach(k=>{names.add(I(k).n);(ALIAS[k]||[]).forEach(a=>{if(a.length>3)names.add(a.replace(/^./,c=>c.toUpperCase()))})});
+    dl.innerHTML=[...names].sort().map(n=>`<option value="${esc(n)}"></option>`).join('');dl.dataset.n=allI().length;
   }
-  const k=sel.value,us=$('panUnit'),cur=us.value;
-  us.innerHTML=k?panUnits(k).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join(''):'<option value="">unit</option>';
-  if(k&&[...us.options].some(o=>o.value===cur))us.value=cur;
-  us.disabled=!k;
-  const L=calc(),lv=levels(),keys=panKeys().sort((a,b)=>I(a).n.localeCompare(I(b).n));
-  const byK=Object.fromEntries(L.map(x=>[x.k,x]));
+  const L=calc(),lv=levels(),byK=Object.fromEntries(L.map(x=>[x.k,x]));
+  const ents=KIT(),groups={};ents.forEach(e=>{if(e.k&&I(e.k))(groups[e.k]=groups[e.k]||[]).push(e)});
+  const notes=ents.filter(e=>!e.k||!I(e.k));
   let used=0;
-  $('panSum').textContent=keys.length?`${keys.length} item${keys.length===1?'':'s'}`:'';
-  $('panList').innerHTML=keys.length?keys.map(k=>{
-    const it=I(k),q=PAN()[k],x=byK[k],use=x?x.pantryUse||0:0,need=x?x.needTotal:0;
+  $('panSum').textContent=ents.length?`${ents.length} item${ents.length===1?'':'s'}`:'';
+  const line=e=>`<div class="kent"><div class="kname"><span class="b">${esc(e.name||I(e.k).n)}</span>${e.amt?` <span class="meta">· ${esc(e.amt)}</span>`:''}${e.est?' <span class="tag">estimated weight</span>':''}</div>
+      <label class="panq"><input class="num" type="number" min="0" step="any" inputmode="decimal" value="${fmtN(e.q)}" data-pan="qty" data-id="${esc(e.id)}" aria-label="Amount of ${esc(e.name||I(e.k).n)} in ${esc(I(e.k).u)}"><span class="meta">${esc(I(e.k).u)}</span></label>
+      <button class="btn sm" data-pan="del" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name||I(e.k).n)}">Remove</button></div>`;
+  const gh=Object.keys(groups).sort((a,b)=>I(a).n.localeCompare(I(b).n)).map(k=>{
+    const it=I(k),q=PAN()[k]||0,x=byK[k],use=x?x.pantryUse||0:0,need=x?x.needTotal:0;
     if(use>0)used++;
     let status;
     if(!x)status=`<span class="flagtxt">Not used by this week's meals yet.</span>`;
     else if(x.covered)status=`<span class="okline">This week's meals use ${esc(fmtQ(k,use))}; nothing to buy.${q-use>1e-6?` ${esc(fmtQ(k,q-use))} left over.`:''}</span>`;
     else status=`<span class="okline">Covers ${esc(fmtQ(k,use))} of the ${esc(fmtQ(k,need))} this week needs.</span> You still buy ${x.pk} × ${esc(x.pkLabel||it.l)}.`;
     const sug=(!x||q-use>1e-6)?recipesUsing(k,lv,3):[];
-    return `<div class="panrow" data-k="${esc(k)}">
-      <div class="panmain"><div class="b">${esc(it.n)}</div><div class="q">${status}</div>
-      ${sug.length?`<div class="q">Use it in: ${sug.map(s=>`<span class="sug"><button class="linkbtn" data-pan="use" data-id="${esc(s.id)}" data-t="${s.r.t}">${esc(s.r.n)}</button></span>`).join(' · ')}</div>`:''}</div>
-      <label class="panq"><span class="sr">Amount of ${esc(it.n)} you have, in ${esc(it.u)}</span><input class="num" type="number" min="0" step="any" inputmode="decimal" value="${fmtN(q)}" data-pan="qty" data-k="${esc(k)}" aria-label="Amount of ${esc(it.n)} you have, in ${esc(it.u)}"><span class="meta">${esc(it.u)}</span></label>
-      <button class="btn sm" data-pan="del" data-k="${esc(k)}" aria-label="Remove ${esc(it.n)}">Remove</button></div>`}).join('')
-    :'<p class="hint" style="margin:0">Nothing added yet. Example: pick "Boneless pork chops", enter 1 package, and tap Add.</p>';
+    const typed=groups[k].map(e=>(e.name||'').toLowerCase()).filter(n=>n&&n!==it.n.toLowerCase());
+    return `<div class="panrow"><div class="panmain"><div class="b">${esc(it.n)}${groups[k].length>1||typed.length?` <span class="meta">· ${esc(fmtQ(k,q))} in all</span>`:''}</div><div class="q">${status}</div>
+      ${sug.length?`<div class="q">Use it in: ${sug.map(s=>`<button class="linkbtn" data-pan="use" data-id="${esc(s.id)}" data-t="${s.r.t}">${esc(s.r.n)}</button>`).join(' · ')}</div>`:''}</div>
+      <div class="kents">${groups[k].map(line).join('')}</div></div>`}).join('');
+  const nh=notes.length?`<div class="panrow"><div class="panmain"><div class="b">Notes</div><div class="q">No recipe in the app uses these, so they don't change your list.</div></div>
+      <div class="kents">${notes.map(e=>`<div class="kent"><div class="kname"><span class="b">${esc(e.name)}</span>${e.amt?` <span class="meta">· ${esc(e.amt)}</span>`:''}</div><button class="btn sm" data-pan="del" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">Remove</button></div>`).join('')}</div></div>`:'';
+  $('panList').innerHTML=ents.length?gh+nh:'<p class="hint" style="margin:0">Nothing added yet. Try "pork chops" and "4 pack, thick cut", or "honey ham" and "8 oz pack".</p>';
   $('panCooked').hidden=!used;
   $('panCooked').textContent=PANARM?'Tap again to subtract what this week\'s meals use':'Cooked this week? Subtract what was used';
-  $('panFind').hidden=!keys.length;
+  $('panFind').hidden=!panKeys().length;
 }
-var PANARM=false;
-const panMsg=t=>{$('panMsg').textContent=t};
-$('panItem').addEventListener('change',()=>{renderPantry();$('panAmt').focus()});
-$('panAdd').addEventListener('click',()=>{
-  const k=$('panItem').value,q=parseFloat($('panAmt').value),u=$('panUnit').value;
-  if(!k){panMsg('Choose an ingredient first.');$('panItem').focus();return}
-  if(!(q>0)){panMsg('Enter how much you have, like 1 or 2.5.');$('panAmt').focus();return}
-  const v=toItemUnits(k,q,u);
-  if(v==null){panMsg(`Can't convert ${u} into ${I(k).u}. Pick another unit.`);return}
-  PAN()[k]=(PAN()[k]||0)+v;
-  $('panAmt').value='';
-  renderAll();
-  const x=calc().find(y=>y.k===k);
-  panMsg(`Added ${fmtQ(k,v)} of ${I(k).n}.${x&&x.covered?' It covers everything this week needs.':x?' It\'s taken off your grocery list.':' This week\'s meals don\'t use it yet, so see the recipe ideas below or tap "Plan my week" to fit it in.'}`);
-});
-$('panAmt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('panAdd').click()}});
 $('panList').addEventListener('change',e=>{
   const t=e.target;if(t.dataset.pan!=='qty')return;
-  const v=parseFloat(t.value);
-  if(v>0)PAN()[t.dataset.k]=v;else delete PAN()[t.dataset.k];
-  setTimeout(()=>renderAll(),0);
+  const v=parseFloat(t.value),en=KIT().find(x=>x.id===t.dataset.id);if(!en)return;
+  if(v>0){en.q=v;en.est=false}else S.kitchen=KIT().filter(x=>x!==en);
+  syncPan();setTimeout(()=>renderAll(),0);
 });
 $('panList').addEventListener('click',e=>{
   const b=e.target.closest('[data-pan]');if(!b)return;
-  if(b.dataset.pan==='del'){const n=I(b.dataset.k).n;delete PAN()[b.dataset.k];renderAll();panMsg(`Removed ${n}.`);return}
+  if(b.dataset.pan==='del'){const en=KIT().find(x=>x.id===b.dataset.id);S.kitchen=KIT().filter(x=>x!==en);syncPan();renderAll();panMsg(`Removed ${en?en.name||I(en.k).n:'it'}.`);return}
   if(b.dataset.pan==='use'){
     const id=b.dataset.id,t=b.dataset.t,i=bestDayFor(t),d=S.days[i];
     d.c=1;if(t==='l'&&i>=1&&i<=5)d.h=1;d[t]=id;renderAll();
@@ -2324,7 +2441,9 @@ $('panCooked').addEventListener('click',()=>{
   if(!PANARM){PANARM=true;renderPantry();setTimeout(()=>{if(PANARM){PANARM=false;renderPantry()}},6000);return}
   PANARM=false;
   const L=calc();let n=0;
-  L.forEach(x=>{if(x.pantryUse>0&&PAN()[x.k]!=null){PAN()[x.k]=Math.max(0,PAN()[x.k]-x.pantryUse);if(PAN()[x.k]<1e-6)delete PAN()[x.k];n++}});
+  L.forEach(x=>{let left=x.pantryUse||0;if(!(left>0))return;n++;
+    KIT().filter(e=>e.k===x.k).forEach(e=>{const take=Math.min(e.q,left);e.q-=take;left-=take;if(take>0)e.est=false});});
+  S.kitchen=KIT().filter(e=>!e.k||e.q>1e-6);syncPan();
   renderAll();panMsg(`Subtracted what this week's meals use from ${n} item${n===1?'':'s'}. Check the amounts and adjust if you cooked something different.`);
 });
 
@@ -2391,6 +2510,7 @@ function validateBackup(obj){
     if(rec!=null&&(typeof rec!=='object'||Array.isArray(rec)))errors.push('Your recipes are damaged.');
     else Object.entries(rec||{}).forEach(([id,r])=>{if(!r||typeof r.n!=='string'||!r.i||typeof r.i!=='object'||Object.values(r.i).some(v=>typeof v!=='number'||!isFinite(v)))errors.push(`Recipe "${r&&r.n||id}" is damaged.`)});
     if(d.stores!=null&&(!Array.isArray(d.stores)||d.stores.some(s=>!s||typeof s.id!=='string'||typeof s.name!=='string')))errors.push('The store list is damaged.');
+    if(d.kitchen!=null&&(!Array.isArray(d.kitchen)||d.kitchen.some(e=>!e||typeof e!=='object'||(e.q!=null&&(typeof e.q!=='number'||!isFinite(e.q))))))errors.push('The "What I already have" list is damaged.');
     if(d.pantry!=null&&(typeof d.pantry!=='object'||Array.isArray(d.pantry)||Object.values(d.pantry).some(v=>typeof v!=='number'||!isFinite(v)||v<0)))errors.push('The "What I already have" list is damaged.');
     if(d.sp!=null&&(typeof d.sp!=='object'||Object.values(d.sp).some(o=>!o||typeof o!=='object'||Object.values(o).some(v=>typeof v!=='number'||!isFinite(v)))))errors.push('Some store prices are damaged.');
   }
