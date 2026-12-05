@@ -89,7 +89,24 @@ The app reads package sizes (oz, lb, g, kg, fl oz, gallons, quarts, pints, ml, l
 
 ## Recipe library
 
-304 recipes in total: 220 original (written for this app, with full ingredients) and 84 linked, with no duplicates by recipe or link. 282 are dinners.
+343 recipes in total: 259 original (written for this app, with full ingredients) and 84 linked, with no duplicates by recipe or link. They include 282 dinners, 24 breakfasts, 19 lunches, 10 sides and 8 snacks.
+
+Every meal has at least 5 choices in the weekly menus for each diet setting and common pairs. Numbers are the menu options for breakfast / lunch / dinner:
+
+| Diet setting | Options | Diet setting | Options |
+|---|---|---|---|
+| None | 24 / 19 / 200 | Vegan + gluten-free | 6 / 7 / 20 |
+| Vegetarian | 22 / 14 / 54 | Vegetarian + gluten-free | 12 / 9 / 28 |
+| Vegan | 10 / 9 / 34 | Gluten-free + dairy-free | 9 / 10 / 67 |
+| Pescatarian | 22 / 16 / 91 | Vegetarian + dairy-free | 12 / 10 / 37 |
+| Gluten-free | 13 / 12 / 108 | Pescatarian + gluten-free | 12 / 10 / 48 |
+| Dairy-free | 13 / 13 / 119 | Pescatarian + dairy-free | 12 / 12 / 59 |
+
+The same holds when any single food group is set to "Avoid completely" (eggs, dairy, gluten, nuts, soy, legumes, onions, tomatoes or any meat or seafood). In Discover, each meal type (breakfast, lunch, dinner, side, snack) has at least 5 recipes for every diet. Gluten-free breakfasts use corn tortillas, potatoes, eggs, rice and certified gluten-free oats, because regular oats are treated as containing gluten.
+
+Very narrow combinations can still come up short, such as Indian + beans, or three diets at once with a cuisine. Sides and snacks can be browsed and saved but not yet planned on a day.
+
+Dinner coverage by cuisine:
 
 Every cuisine has at least 5 dinners for each of chicken, beef, pork and seafood, and at least 5 for each diet (vegetarian, vegan, gluten-free and dairy-free). Counts are of original and linked recipes together:
 
@@ -115,7 +132,7 @@ The 61 linked recipes added in December 2026 were each checked on the source's r
 
 Linked recipes don't include the source's ingredient list or instructions, because the sites ask that these not be republished. Instead, each shows the main ingredients named in its title, so it can match your grocery list and avoid lists. Use **Add ingredients** to put one on your grocery list.
 
-New ingredients added for these recipes include corn tortillas, salsa, enchilada sauce, peppers, pork, tilapia and others, 45 in all. Their starting prices are typical discount-grocer estimates that weren't checked at a store, and they show as Estimated until you or an AI check them.
+New ingredients added for these recipes include corn tortillas, salsa, enchilada sauce, peppers, pork, tilapia, gluten-free oats, hash browns and others, 48 in all. Their starting prices are typical discount-grocer estimates that weren't checked at a store, and they show as Estimated until you or an AI check them.
 
 ## Recipe discovery and outside sources
 
@@ -147,7 +164,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 67 of 67 checks passed:
+Run in a headless Chromium browser with no Claude features available. 69 of 69 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -159,6 +176,7 @@ Run in a headless Chromium browser with no Claude features available. 67 of 67 c
 - The budget planner, price request and recipe import all work without Claude.
 - **Discovery:** 14 new checks. Discover opens with all sources, and the three recipe types are labeled. Every View Original Recipe link opens the source in a new tab. Protein, diet, time and source filters work, and there are search buttons for all five sites. Adding a linked recipe to Saturday saves its link and source but no instructions, ingredients or images. Its day card keeps "From RecipeTin Eats" and the original link. The editor hides steps for linked recipes. Pasted ingredients are merged in, the link is kept, and pasted steps are dropped.
 - **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
+- **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
 
 ## Limitations
 

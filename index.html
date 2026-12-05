@@ -819,6 +819,59 @@ Object.assign(BR,{
   .forEach(([id,tt,mt])=>{if(BR[id]){BR[id].tt=tt;BR[id].mt=mt}});
 
 
+/* ---------- breakfasts, lunches, sides and snacks for every diet (Dec 2026) ---------- */
+Object.assign(BI,{
+  gfoats:{n:'Certified gluten-free oats',s:'Pantry',u:'cup',z:10,l:'32 oz bag',p:4.99,k:1},
+  hashb:{n:'Frozen hash browns',s:'Frozen',u:'oz',z:30,l:'30 oz bag',p:2.49},
+  berries:{n:'Frozen mixed berries',s:'Frozen',u:'oz',z:16,l:'16 oz bag',p:3.29}
+});
+Object.assign(BR,{
+  /* breakfasts: vegan and gluten-free */
+  bhash:{n:'Sweet potato & black bean breakfast hash',t:'b',i:{sweetp:.3,bbeans:.2,onion:.1,pepper:.15},m:['sweetp','bbeans']},
+  btofup:{n:'Tofu scramble with potatoes & spinach',t:'b',i:{tofu:3,potatoes:.25,spinach:1,pepper:.15},m:['tofu','potatoes']},
+  bgfoat:{n:'Gluten-free oatmeal with banana & peanut butter',t:'b',i:{gfoats:.5,bananas:.5,pb:1},m:['gfoats']},
+  bfruit:{n:'Apple, banana & peanut butter plate',t:'b',i:{apples:.5,bananas:.5,pb:1.5,clems:1},m:['pb']},
+  bbtaco:{n:'Potato & black bean breakfast tacos (corn tortillas)',t:'b',i:{ctort:2,potatoes:.25,bbeans:.2,salsa:2},m:['ctort','potatoes','bbeans']},
+  bcrice:{n:'Coconut rice porridge with banana',t:'b',i:{rice:.25,coco:.15,bananas:.5},m:['rice'],x:['coco']},
+  /* breakfasts: gluten-free with eggs, dairy or meat */
+  bhbegg:{n:'Eggs, hash browns & clementines',t:'b',i:{eggs:2,hashb:3,clems:1},m:['eggs','hashb']},
+  bomel:{n:'Spinach & cheese omelet with potatoes',t:'b',i:{eggs:2,spinach:1,cheddar:.5,potatoes:.25},m:['eggs']},
+  betaco:{n:'Egg & cheese breakfast tacos (corn tortillas)',t:'b',i:{eggs:1.5,ctort:2,cheddar:.5,salsa:1},m:['eggs','ctort']},
+  bparf:{n:'Greek yogurt parfait with berries',t:'b',i:{yogurt:.5,berries:2,bananas:.5},m:['yogurt']},
+  bsskil:{n:'Sausage, egg & potato skillet',t:'b',i:{sausage:.12,eggs:1.5,potatoes:.3,pepper:.1},m:['sausage','eggs','potatoes']},
+  bepot:{n:'Eggs with roasted potatoes & fruit',t:'b',i:{eggs:2,potatoes:.3,clems:1},m:['eggs','potatoes']},
+  /* lunches */
+  lrbb:{n:'Rice & black bean bowl with salsa',t:'l',i:{rice:.4,bbeans:.25,salsa:2,corn:2},m:['rice','bbeans']},
+  lcrice:{n:'Chicken, rice & broccoli bowl',t:'l',i:{chicken:.2,rice:.4,broc:2},m:['chicken','rice']},
+  ltlw:{n:'Tuna salad lettuce wraps & apple',t:'l',i:{tuna:.5,lettuce:.3,apples:.5},m:['tuna']},
+  lhplate:{n:'Hummus, veggie & chip plate',t:'l',i:{hummus:2,carrots:.1,cucumber:.3,chips:1},m:['hummus']},
+  lpotbean:{n:'Baked potato with chili beans',t:'l',i:{potatoes:.5,kidney:.25,salsa:1},m:['potatoes','kidney']},
+  llent:{n:'Lentil & tomato rice bowl',t:'l',i:{lentils:.2,rice:.3,ctom:.2},m:['lentils','rice'],x:['ctom']},
+  lcquesa:{n:'Corn tortilla cheese quesadilla & fruit',t:'l',i:{ctort:2,cheddar:1,clems:1},m:['ctort','cheddar']},
+  legglw:{n:'Egg salad lettuce wraps & fruit',t:'l',i:{eggs:2,lettuce:.3,clems:1},m:['eggs']},
+  lroll:{n:'Turkey & cheese roll-ups with apple',t:'l',i:{turkey:2,slices:1,apples:.5},m:['turkey','slices']},
+  lcpsal:{n:'Chickpea, cucumber & tomato salad',t:'l',i:{chickpeas:.3,cucumber:.3,tomato:.3,lemon:.25},m:['chickpeas']},
+  /* sides (not planned on a day yet; shown in Discover) */
+  smrice:{n:'Mexican-style tomato rice',t:'s',c:'mexican',tt:30,mt:'stovetop',i:{rice:.33,ctom:.15,onion:.05},m:['rice'],x:['ctom','onion']},
+  srpot:{n:'Roasted potatoes',t:'s',c:'american',tt:40,mt:'oven',i:{potatoes:.33},m:['potatoes']},
+  sbroc:{n:'Roasted broccoli with lemon',t:'s',c:'american',tt:20,mt:'oven',i:{broc:3,lemon:.15},m:['broc']},
+  sgbean:{n:'Garlic green beans',t:'s',c:'american',tt:15,mt:'stovetop',i:{gbeans:3,garlic:.5},m:['gbeans']},
+  scorn:{n:'Lime chili corn',t:'s',c:'mexican',tt:10,mt:'stovetop',i:{corn:3,limes:.15,chili:.25},m:['corn']},
+  scuc:{n:'Cucumber tomato salad',t:'s',c:'med',tt:10,mt:'no cook',i:{cucumber:.3,tomato:.3,lemon:.15},m:['cucumber']},
+  sbbean:{n:'Seasoned black beans',t:'s',c:'mexican',tt:10,mt:'stovetop',i:{bbeans:.2,onion:.05,chili:.25},m:['bbeans']},
+  sgbread:{n:'Garlic bread',t:'s',c:'italian',tt:15,mt:'oven',i:{bread:2,butter:.5,garlic:.5},m:['bread']},
+  sslaw:{n:'Lime coleslaw',t:'s',c:'american',tt:10,mt:'no cook',i:{slaw:2,limes:.15},m:['slaw']},
+  /* snacks */
+  napb:{n:'Apple slices & peanut butter',t:'n',i:{apples:.5,pb:1},m:['apples']},
+  nchips:{n:'Chips & salsa',t:'n',i:{chips:1,salsa:2},m:['chips']},
+  nhum:{n:'Hummus & carrot sticks',t:'n',i:{hummus:1.5,carrots:.1},m:['hummus']},
+  nbanana:{n:'Banana',t:'n',i:{bananas:1},m:['bananas']},
+  nclem:{n:'Clementines',t:'n',i:{clems:2},m:['clems']},
+  nyog:{n:'Yogurt with berries',t:'n',i:{yogurt:.33,berries:1.5},m:['yogurt']},
+  ncheese:{n:'Cheese & apple slices',t:'n',i:{cheddar:1,apples:.5},m:['cheddar']},
+  ncook:{n:'Mini cookies & milk',t:'n',i:{cookies:1,milk:.5},m:['cookies']}
+});
+
 const LV=[[3,'Avoid completely'],[1,'Not as the main ingredient (fine as a side or mixed in)'],[2,'Only when mixed in (batter, breading, sauce)']];
 const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const PORTS=[[1,'Regular'],[1.25,'Hearty'],[1.5,'Extra']];
@@ -2002,7 +2055,7 @@ const METHODS=['oven','stovetop','skillet','one pot','slow cooker','grill'];
 const PROT_CAT={chicken:'poultry',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',eggs:'eggs',beans:'legumes',lentils:'legumes',chickpeas:'legumes',tofu:'soy',cheese:'dairy'};
 const PROT_KEYS={chicken:['chicken','turkey','thighs','gturkey'],beef:['beef'],pork:['sausage','porkch','gpork','isausage','ksausage'],fish:['salmon','tilapia','tuna'],shellfish:['shrimp'],tofu:['tofu'],beans:['bbeans','pinto','refried','kidney','wbeans'],lentils:['lentils'],chickpeas:['chickpeas','hummus'],eggs:['eggs'],cheese:['cheddar','mozz','slices','feta','parm','yogurt']};
 const PROT_OF=k=>{for(const [p,ks] of Object.entries(PROT_KEYS))if(ks.includes(k))return p;const it=S.custom.items[k];if(it&&it.cat){const m={poultry:'chicken',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',legumes:'beans',eggs:'eggs',soy:'tofu'}[it.cat];if(m)return m}return null};
-const DIETS_D=[['vegetarian','Vegetarian'],['vegan','Vegan'],['gf','Gluten-free'],['df','Dairy-free']];
+const DIETS_D=[['vegetarian','Vegetarian'],['vegan','Vegan'],['pescatarian','Pescatarian'],['gf','Gluten-free'],['df','Dairy-free']];
 const kindOf=id=>BR[id]?'original':(S.custom.recipes[id]&&S.custom.recipes[id].kind==='linked')?'linked':'imported';
 const isLinkOnly=r=>r&&r.kind==='linked'&&!Object.keys(r.i||{}).length;
 /* main protein: the first protein among the main ingredients; if none is main, the strongest protein that isn't only mixed in (like egg in batter), in the order of PROT_KEYS. Linked recipes without ingredients use the protein on the recipe card. */
@@ -2017,11 +2070,12 @@ function proteinOf(r){
 /* diet worked out from ingredients when we have them; otherwise only what the source states */
 function dietOf(r){
   const keys=Object.keys(r.i||{});
-  if(!keys.length){const d=(r.diet||[]).slice();if(d.includes('vegan')&&!d.includes('vegetarian'))d.push('vegetarian');return d}
+  if(!keys.length){const d=(r.diet||[]).slice();if(d.includes('vegan')&&!d.includes('vegetarian'))d.push('vegetarian');if(d.includes('vegetarian')||['fish','shellfish'].includes(r.protein))d.push('pescatarian');return d}
   const cats=new Set(keys.flatMap(k=>catsOf(k)));
   const meat=['beef','pork','poultry','fish','shellfish'].some(c=>cats.has(c));
   const out=[];
   if(!meat)out.push('vegetarian');
+  if(!['beef','pork','poultry'].some(c=>cats.has(c)))out.push('pescatarian');
   if(!meat&&!cats.has('eggs')&&!cats.has('dairy'))out.push('vegan');
   if(!cats.has('gluten'))out.push('gf');
   if(!cats.has('dairy'))out.push('df');
