@@ -2,6 +2,21 @@
 
 A single-file web app that plans a week of meals, turns them into one grocery list rounded to real package sizes, and keeps the week inside a budget. It works on its own in any modern browser. AI tools help through copy and paste; the app itself never depends on one.
 
+## Layout: six sections
+
+The app is one page with a navigation bar: tabs under the header on a computer, a bar along the bottom on a phone. Switching sections doesn't reload anything, and the address changes (`#/plan`, `#/shopping`…), so the browser's Back button, bookmarks and refresh all land on the same section.
+
+| Section | What's there |
+|---|---|
+| **Meal plan** | This week's quick setup (adults, kids, portion size, weekly budget, a summary of food preferences), the plan buttons, Set this week's plan, and the seven days with their meal menus, guests and leftovers. |
+| **Recipes** | The meals in this week's plan by day. Open a recipe, see about how many servings it makes, swap it, remove it (it comes off the shopping list), change dinner guests, favorite it, or mark it cooked. Swapping and removing are paused while the plan is set. |
+| **Shopping** | The grocery list with totals, store choice and the store comparison; What I already have; and the store price check. |
+| **Recipe library** | Browse and search every recipe with all the filters, sources and attribution, plus your own recipes and favorites. |
+| **Import recipes** | Paste text, upload a file or photo, use a link, or type a recipe, then review it before saving. Cancel or Escape goes back to where you were. |
+| **Settings** | Household defaults, food preferences, your grocery stores, and backup, restore and data. |
+
+Everything reads from one saved copy of your data, so a change in one section shows up everywhere straight away. For example, adults changed on Meal plan are the same adults in Settings, and a meal removed on Recipes is gone from Meal plan and the shopping list. The counts on the Recipes and Shopping tabs update as you go. Your saved data and backup files are the same as before the redesign.
+
 ## Files
 
 | File | What it is |
@@ -265,7 +280,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed:
+Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 31 navigation checks:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -283,6 +298,8 @@ Run in a headless Chromium browser with no Claude features available. 122 of 122
 - **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
 - **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
 - **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
+
+- **Navigation and shared data:** 31 checks. Each of the six sections shows on its own with its tab marked current. Back, refresh and an unknown address all behave. Switching doesn't reload the page, and the keyboard works. Adults and budget changed on Meal plan match Settings (and the reverse), a diet set in Settings appears on Meal plan, a meal swapped or removed on Recipes matches Meal plan and the counts, and cooked on Recipes shows on Meal plan. Food added to What I already have comes off the list. Import opens from the library, and Cancel and Escape return. On a 375-px phone the bar sits at the bottom with six tappable tabs and no sideways scrolling.
 
 ## Limitations
 

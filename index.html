@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -127,6 +127,59 @@ body.over .mini .mt{background:#6B2E22}
 .lvl{margin:4px 0 0;border:1px solid var(--herb-panel-border);background:var(--herb-panel);border-radius:14px;padding:8px 16px 10px;display:flex;flex-wrap:wrap;gap:0 24px}
 .lvl legend{font-size:14px;font-weight:600;padding:0 6px}
 @media(max-width:700px){.house{padding:14px}.prefhead{padding:10px 14px;flex-wrap:wrap;row-gap:2px}.prefhead .t{flex:1}.prefhead .s{order:3;flex-basis:100%;font-size:14px}.prefpanel{padding:4px 14px 16px}}
+</style>
+<style>
+.booting main.wrap{visibility:hidden}
+.appnav{position:sticky;top:0;z-index:14;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(20,40,20,.06)}
+.navin{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.navlink{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;color:var(--text-soft);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.navlink:hover{color:var(--herb-ink);background:var(--surface-2)}
+.navlink.on{color:var(--herb-ink);border-bottom-color:var(--herb)}
+.navlink:focus-visible{outline:3px solid var(--herb);outline-offset:-3px;border-radius:8px}
+.nbadge{font-size:12px;font-weight:700;line-height:1;color:var(--on-herb);background:var(--herb);border-radius:999px;padding:3px 7px}
+.showfor{flex-wrap:wrap;white-space:normal}.showfor > *:first-child{white-space:nowrap}
+.view{display:none;flex-direction:column;gap:18px}
+.view.on{display:flex}
+.view:focus{outline:none}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.vhead h2{font-size:28px;margin:0}
+.statuswrap:empty{display:none}
+.setup{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.setrow{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end}
+.setprefs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:15px}
+.shopgrid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:start}
+.shopgrid .receipt{max-width:none;position:static}
+.shopside{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pricecard,.storescard{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.pricecard .pc{margin:0;padding:0;border:0}
+.storescard .storespanel{padding:0;border:0;margin:0}
+.vsec{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:auto!important;max-width:none!important;margin:0;padding:0;position:static;color:var(--text)}
+#discDlg .dbody,#dlg .dbody{padding:18px 20px 22px}
+.imphead{display:flex;flex-direction:column;gap:6px}
+.prlist{display:flex;flex-direction:column;gap:14px}
+.prsum{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.prday{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.prday h3{font-size:19px;margin:0}
+.prday.off{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 14px;background:var(--muted-surface)}
+.prrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px;border-radius:12px;background:var(--surface-2)}
+.prrow.done{background:var(--herb-tint)}
+.prrow.school{background:var(--school)}
+.prmain{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.prname{background:none;border:0;padding:2px 0;text-align:left;font:inherit;font-weight:700;color:var(--herb-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.practs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.prswap .sel{min-width:220px;max-width:100%}
+.prrow .guests{margin:0}
+@media(max-width:1023px){.shopgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  body{padding-bottom:74px}
+  .appnav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--border);border-bottom:0;box-shadow:0 -3px 10px rgba(20,40,20,.08);z-index:16}
+  .navin{padding:0 4px;gap:0;justify-content:space-between;overflow:visible}
+  .navlink{flex:1 1 0;flex-direction:column;gap:2px;min-height:62px;padding:6px 2px;font-size:11px;border-bottom:0;border-top:3px solid transparent;justify-content:center}
+  .navlink.on{border-top-color:var(--herb);background:var(--herb-tint)}
+  .nbadge{position:absolute;top:4px;right:calc(50% - 22px);font-size:10px;padding:2px 5px}
+  .vhead h2{font-size:24px}
+  .prswap .sel{min-width:0;width:100%}.prswap{flex:1 1 100%}
+}
 </style>
 <main class="wrap">
   <section class="card house" aria-label="Household">
@@ -440,7 +493,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tag.kit{background:var(--herb-tint);color:var(--herb-ink)}
 </style>
-<dialog id="discDlg" aria-labelledby="discTitle">
+<section id="discDlg" class="vsec" aria-labelledby="discTitle">
   <div class="dh2"><h2 id="discTitle">Discover recipes</h2><button class="x" id="closeDisc" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="dbody">
     <p class="hint" style="margin:0"><b>App lists</b> are the app's shopping lists for a dish; where a matching recipe exists on a site, it links there for the instructions, and the rest are tagged "No site recipe match". <b>Linked</b> recipes come from free recipe sites and open on those sites; the app keeps only the title, the link and its own labels. <b>Imported</b> recipes are ones you added.</p>
@@ -462,7 +515,7 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
       <ul class="dsrc" id="dfSources"></ul>
       <p class="hint" style="margin:6px 0 0">Times, servings and diet labels on linked recipes are what each site publishes; diet labels are shown only when the site itself states them. Time and method filters skip recipes where these aren't listed.</p></details>
   </div>
-</dialog>
+</section>
 <input type="file" id="phFile" accept="image/*" hidden>
 <dialog id="recDlg" aria-labelledby="rvTitle">
   <div class="dh2"><h2 id="rvTitle">Recipe</h2><button class="x" id="closeRec" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
@@ -507,7 +560,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .dimg{width:calc(100% + 28px);margin:-12px -14px 4px;height:150px;object-fit:cover;border-radius:14px 14px 0 0}
 .mrow .thumb{width:56px;height:56px}
 </style>
-<dialog id="dlg" aria-labelledby="dlgTitle">
+<section id="dlg" class="vsec" aria-labelledby="dlgTitle">
   <div class="dh2"><h2 id="dlgTitle">Add a recipe</h2><button class="x" id="closeDlg" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="dbody">
     <div class="tabs" role="tablist" id="tabs">
@@ -537,7 +590,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div id="aiMsg" class="aimsg" role="status"></div>
     <div id="editor"></div>
   </div>
-</dialog>
+</section>
 
 <script>
 
@@ -1557,7 +1610,7 @@ try{
 
 function renderAll(noSave){
   const f=document.activeElement&&document.activeElement.id;
-  renderCtl();renderPrefs();renderPantry();renderWeekBar();renderDays();renderMine();renderList();renderShopBar();
+  renderCtl();renderPrefs();renderPantry();renderWeekBar();renderDays();renderMine();renderList();renderShopBar();if($('planSetup')){renderPlanSetup();renderPlanRecipes();renderNavBadges()}
   if(!noSave)save();
   if(f&&$(f)&&!$('dlg').contains($(f)))$(f).focus();
 }
@@ -2326,7 +2379,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target,a=t.dataset.act;if(dlg.contains(t))return;
-  if(t.id==='target'){S.target=Math.max(0,+t.value||0)}
+  if(t.id==='target'||t.id==='target2'){S.target=Math.max(0,+t.value||0)}
   else if(t.id==='leftovers'){S.left=t.checked}
   else if(t.id==='box'){S.box=t.checked}
   else if(a==='cook'){S.days[+t.dataset.i].c=t.checked?1:0}
@@ -3206,6 +3259,139 @@ $('bkUndo').addEventListener('click',()=>{
 renderAll(true);
 saveLocal();
 initDB();
+/* ---------- app structure: six views with client-side navigation ----------
+   The existing parts of the page are moved into views once at startup, keeping their ids and listeners.
+   Every view draws from the same state S, and renderAll() redraws all of them after any change, so they stay in sync.
+   Recipe library and Import were pop-up windows; they're now views that answer the same open/close calls. */
+const VIEWS=[
+  ['plan','Meal plan','<path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  ['recipes','Recipes','<path d="M6 4h9l3 3v13H6z M9 10h6 M9 14h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'],
+  ['shopping','Shopping','<path d="M5 7h14l-1.5 12h-11z M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
+  ['library','Library','<path d="M5 5v14 M9 5v14 M13 6l4 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  ['import','Import','<path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+  ['settings','Settings','<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
+const VTITLE={plan:'Meal plan',recipes:'This week\'s recipes',shopping:'Shopping',library:'Recipe library',import:'Import recipes',settings:'Settings'};
+var CUR=null,RET='library';
+(function buildViews(){
+  const q=s=>document.querySelector(s),main=q('main.wrap');
+  /* navigation */
+  const nav=document.createElement('nav');nav.className='appnav';nav.setAttribute('aria-label','Sections');
+  nav.innerHTML=`<div class="navin">${VIEWS.map(([v,l,ic])=>`<a href="#/${v}" class="navlink" data-view="${v}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span><b class="nbadge" id="nb-${v}" hidden></b></a>`).join('')}</div>`;
+  const mini=$('mini');mini.parentNode.insertBefore(nav,mini.nextSibling);
+  const views={};
+  const mk=(v,inner)=>{const s=document.createElement('section');s.className='view';s.id='view-'+v;s.setAttribute('aria-labelledby','vh-'+v);s.tabIndex=-1;
+    s.innerHTML=`<div class="vhead"><h2 id="vh-${v}">${VTITLE[v]}</h2>${inner||''}</div>`;views[v]=s;return s};
+  const status=document.createElement('div');status.className='statuswrap';status.appendChild($('fitMsg'));
+  main.insertBefore(status,main.firstChild);
+  const box=document.createElement('div');box.className='viewbox';main.insertBefore(box,status.nextSibling);
+  VIEWS.forEach(([v])=>box.appendChild(mk(v,v==='plan'?'<span class="meta" id="cookCountV"></span>':'')));
+  /* Meal plan: this week's setup, the week bar, plan actions, days */
+  const oldColh=q('.mealcol .colh');const cc=$('cookCount');$('cookCountV').replaceWith(cc);if(oldColh)oldColh.remove();
+  const setup=document.createElement('section');setup.className='card setup';setup.id='planSetup';setup.setAttribute('aria-label','This week\'s setup');
+  views.plan.append(setup,$('weekBar'),q('.mealcol > .acts'),$('days'));
+  /* Recipes: the meals in this week's plan */
+  const pr=document.createElement('div');pr.id='planRecipes';pr.className='prlist';views.recipes.append(pr);
+  /* Shopping: list, what you have, price checks */
+  const grid=document.createElement('div');grid.className='shopgrid';
+  const side=document.createElement('div');side.className='shopside';
+  const price=document.createElement('section');price.className='card pricecard';price.setAttribute('aria-labelledby','pcTitle');
+  const pc=q('.pc');const h4=pc.querySelector('h4');if(h4){h4.outerHTML='<h3 id="pcTitle" style="font-size:20px;margin:0">Check store prices</h3>'}
+  price.append(pc);
+  side.append($('pantryCard'),price);grid.append(q('aside.receipt'),side);views.shopping.append(grid);
+  /* Recipe library: browse everything, plus your saved recipes */
+  const dd=$('discDlg');dd.querySelector('.dh2').remove();views.library.append(dd,q('section.card.mine[aria-label="My recipes"]'));
+  /* Import: the add-a-recipe workflow */
+  const dg=$('dlg');const dh=dg.querySelector('.dh2');if(dh){const t=$('dlgTitle');t.id='dlgTitle';const sub=document.createElement('div');sub.className='imphead';
+    sub.innerHTML='<p class="hint" style="margin:0">Bring in a recipe from text, a file or photo, a link, or by typing it. You review everything before it\'s saved.</p>';
+    const x=$('closeDlg');x.innerHTML='Cancel';x.className='btn sm';x.removeAttribute('aria-label');
+    const h3=document.createElement('h3');h3.style.cssText='font-size:20px;margin:0';h3.appendChild(t);
+    const row=document.createElement('div');row.className='colh';row.append(h3,x);sub.prepend(row);dh.replaceWith(sub)}
+  views.import.append(dg);
+  /* Settings: household, food preferences, stores, your data */
+  const house=q('section.card.house'),prefs=q('section.card[aria-label="Food preferences"]');prefs.id='prefCard';
+  const stores=document.createElement('section');stores.className='card storescard';stores.id='storesCard';stores.setAttribute('aria-labelledby','stTitle');
+  stores.innerHTML='<h3 id="stTitle" style="font-size:20px;margin:0">Your grocery stores</h3><p class="hint" style="margin:0">Stores you shop at. Prices you check for them show up on the Shopping page.</p>';
+  const sp=$('storesPanel');sp.hidden=false;const sb=$('storesBtn');sb.hidden=true;stores.append(sb,sp);
+  const hh=document.createElement('h3');hh.textContent='Household';hh.style.cssText='font-size:20px;margin:0;flex-basis:100%';house.prepend(hh);
+  views.settings.append(house,prefs,stores,$('dataCard'));
+  const cols=q('main.wrap .cols');if(cols){cols.querySelectorAll('style').forEach(st=>document.head.appendChild(st));cols.remove()}
+  $('addRecBtn').textContent='+ Import a recipe';$('discBtn').textContent='Browse the recipe library';
+  document.documentElement.classList.remove('booting');
+  /* the library and import views answer the calls the pop-ups used to get */
+  dd.showModal=()=>{if(CUR!=='library')go('library')};dd.close=()=>{};Object.defineProperty(dd,'open',{get:()=>CUR==='library'});
+  dg.showModal=()=>{const rd=$('recDlg');if(rd&&rd.open)rd.close();if(CUR!=='import'){RET=CUR&&CUR!=='import'?CUR:'library';go('import')}};
+  dg.close=()=>{if(CUR==='import')go(RET||'library')};Object.defineProperty(dg,'open',{get:()=>CUR==='import'});
+})();
+function go(v){if(!VIEWS.some(x=>x[0]===v))v='plan';if(location.hash!=='#/'+v)location.hash='#/'+v;else show(v)}
+function show(v){
+  if(!VIEWS.some(x=>x[0]===v))v='plan';
+  const prev=CUR;CUR=v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
+  document.querySelectorAll('.navlink').forEach(a=>{const on=a.dataset.view===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.title=`${VTITLE[v]} · Weekly Grocery Planner`;
+  if(v==='library'&&!$('dfCui').options.length)openDiscover();
+  else if(v==='library')renderDiscover();
+  if(v==='import'&&!ED&&prev!=='import'){RET=prev&&prev!=='import'?prev:'library';openDlg(null)}
+  if(prev&&prev!==v){window.scrollTo(0,0);const h=$('vh-'+v);if(h&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.appnav'))h.parentNode.parentNode.focus({preventScroll:true})}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CUR==='import'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')){e.preventDefault();closeDlg()}});
+window.addEventListener('hashchange',()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]));
+setTimeout(()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]||'plan'),0);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();
+  const [v,anchor]=b.dataset.go.split(':');go(v);
+  if(anchor)setTimeout(()=>{const el=$(anchor);if(el){el.scrollIntoView({block:'start'});const f=el.querySelector('button,input,select');if(f)f.focus({preventScroll:true})}},30);
+});
+
+/* ---------- Meal plan: this week's setup (same values as Settings) ---------- */
+function renderPlanSetup(){
+  const seg=(arr,act,cur)=>arr.map(([v,l])=>`<button class="segb" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
+  const st=(k,lab)=>`<div class="fld"><span class="lbl">${lab}</span><div class="stepper"><button class="step" data-act="step" data-k="${k}" data-d="-1" aria-label="Fewer ${lab.toLowerCase()}">−</button><span class="num">${S[k]}</span><button class="step" data-act="step" data-k="${k}" data-d="1" aria-label="More ${lab.toLowerCase()}">+</button></div></div>`;
+  const keep=document.activeElement&&document.activeElement.id==='target2';
+  if(keep)return;
+  $('planSetup').innerHTML=`<div class="setrow">${st('adults','Adults')}${st('kids','Kids')}
+    <div class="fld"><span class="lbl">Portion size</span><div class="seg" role="group" aria-label="Portion size">${seg(PORTS,'port',S.port)}</div></div>
+    <label class="fld"><span class="lbl">Weekly budget</span><span class="money"><span style="color:var(--text-muted)">$</span><input class="num" id="target2" type="number" min="0" step="5" inputmode="decimal" value="${S.target}"></span></label></div>
+    <div class="setprefs"><span class="lbl">Food preferences</span> <span>${esc($('prefSum').textContent||'All cuisines · No diet set · No limits')}</span> <button class="linkbtn" data-go="settings:prefCard">Change</button>
+      <span class="meta">· Dinner guests and leftovers are set on each day below. Household defaults live in <button class="linkbtn" data-go="settings">Settings</button>.</span></div>`;
+}
+/* ---------- Recipes: the meals in this week's plan ---------- */
+function renderPlanRecipes(){
+  const L=levels(),locked=WK().set,ps=plannedSlots(),uniq=new Set(ps.map(([i,t])=>S.days[i][t])),nDone=ps.filter(([i,t])=>isDone(i,t)).length;
+  const head=`<div class="card prsum"><span><b>${ps.length}</b> meal${ps.length===1?'':'s'} planned · <b>${uniq.size}</b> different recipe${uniq.size===1?'':'s'} · <b>${nDone}</b> cooked</span>
+    ${locked?'<span class="meta">The plan is set. To swap or remove meals, tap <button class="linkbtn" data-go="plan">Change plan</button> on Meal plan.</span>':'<span class="meta">Swap or remove meals here, or plan the whole week on <button class="linkbtn" data-go="plan">Meal plan</button>.</span>'}
+    <button class="linkbtn" data-go="shopping">See the shopping list ›</button></div>`;
+  const rows=S.days.map((d,i)=>{
+    const wk=i>=1&&i<=5,home=d.h||!wk;
+    if(!d.c)return `<article class="card prday off"><h3>${DAYN[i]}</h3><p class="meta" style="margin:0">Not cooking. Turn it on in <button class="linkbtn" data-go="plan">Meal plan</button>.</p></article>`;
+    const slot=(m,t)=>{
+      if(t==='l'&&!home)return `<div class="prrow school"><div class="prmain"><span class="meta">${m}</span><span>School lunchbox${S.adults?(S.left?'; adults have leftovers':''):''}</span></div></div>`;
+      const id=d[t],real=realMeal(id),done=isDone(i,t),r=Rx(id);
+      const src=!real?'':kindOf(id)==='original'?(pairOf(id)?`recipe on ${pairOf(id).name}`:'<span class="tag nomatch">No site recipe match</span>'):r.srcName?esc(r.srcName):'your recipe';
+      return `<div class="prrow${done?' done':''}">${real?photoBtn(id):''}
+        <div class="prmain"><span class="meta">${m}${real?` · about ${fmtN(Math.round(slotServ(i,t)*2)/2)} servings`:''}${done?' · cooked ✓':''}</span>
+          ${real?`<button class="prname" data-rx="open" data-id="${esc(id)}" data-i="${i}" data-t="${t}">${esc(r.n)}</button><span class="meta">${src}</span>`:`<span class="b">${r?esc(r.n):'Nothing planned'}</span>`}</div>
+        <div class="practs"><label class="prswap"><span class="sr">Swap ${m.toLowerCase()} on ${DAYN[i]}</span><select class="sel" data-act="meal" data-f="${t}" data-i="${i}"${locked?' disabled':''}>${opts(t,id,L)}</select></label>
+          ${t==='d'?`<div class="guests" title="Extra servings for guests"><span>Guests</span><div class="stepper"><button class="step" data-act="guest" data-i="${i}" data-d="-1" aria-label="Fewer guests on ${DAYN[i]}"${locked?' disabled':''}>−</button><span class="num">${d.g}</span><button class="step" data-act="guest" data-i="${i}" data-d="1" aria-label="More guests on ${DAYN[i]}"${locked?' disabled':''}>+</button></div></div>`:''}
+          ${real?favBtn(id)+`<button class="btn sm${done?' on':''}" data-rx="cook" data-i="${i}" data-t="${t}" aria-pressed="${done}">${done?'Cooked ✓':'Mark cooked'}</button>`:''}
+          <button class="btn sm" data-pr="rm" data-i="${i}" data-t="${t}"${locked||!real?' disabled':''}>Remove</button></div></div>`;
+    };
+    return `<article class="card prday"><h3>${DAYN[i]}</h3>${slot('Breakfast','b')}${slot('Lunch','l')}${slot('Dinner','d')}</article>`;
+  }).join('');
+  $('planRecipes').innerHTML=head+rows;
+}
+$('planRecipes').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pr="rm"]');if(!b||b.disabled)return;
+  const i=+b.dataset.i,t=b.dataset.t,old=Rx(S.days[i][t]);
+  S.days[i][t]='skip';renderAll();setStatus('ok',`Removed ${old?'"'+old.n+'"':'the meal'} from ${DAYN[i]}. Its ingredients are off the shopping list.`);
+});
+function renderNavBadges(){
+  const L=calc(),buy=L.filter(x=>!x.have).length,ps=plannedSlots().length;
+  const set=(v,n)=>{const b=$('nb-'+v);if(!b)return;b.hidden=!n;b.textContent=n;b.setAttribute('aria-label',n+(v==='shopping'?' items to buy':' meals'))};
+  set('shopping',buy);set('recipes',ps);
+}
+
+renderAll(true);
 }
 
 
