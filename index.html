@@ -138,6 +138,10 @@ body.over .mini .mt{background:#6B2E22}
 .navlink:focus-visible{outline:3px solid var(--herb);outline-offset:-3px;border-radius:8px}
 .nbadge{font-size:12px;font-weight:700;line-height:1;color:var(--on-herb);background:var(--herb);border-radius:999px;padding:3px 7px}
 .showfor{flex-wrap:wrap;white-space:normal}.showfor > *:first-child{white-space:nowrap}
+#view-plan #days .meals{display:none}
+.planhint{margin:0}
+.planacts{margin:0}
+.setcost{font-size:15px;padding-top:10px;display:block}
 .view{display:none;flex-direction:column;gap:18px}
 .view.on{display:flex}
 .view:focus{outline:none}
@@ -3287,10 +3291,14 @@ var CUR=null,RET='library';
   VIEWS.forEach(([v])=>box.appendChild(mk(v,v==='plan'?'<span class="meta" id="cookCountV"></span>':'')));
   /* Meal plan: this week's setup, the week bar, plan actions, days */
   const oldColh=q('.mealcol .colh');const cc=$('cookCount');$('cookCountV').replaceWith(cc);if(oldColh)oldColh.remove();
-  const setup=document.createElement('section');setup.className='card setup';setup.id='planSetup';setup.setAttribute('aria-label','This week\'s setup');
-  views.plan.append(setup,$('weekBar'),q('.mealcol > .acts'),$('days'));
+  const setup=document.createElement('section');setup.className='card setup';setup.id='planSetup';setup.setAttribute('aria-label','Budget and planning');
+  const acts=q('.mealcol > .acts');acts.classList.add('planacts');
+  const hint=document.createElement('p');hint.className='hint planhint';hint.innerHTML='Your week at a glance. Tap a meal to open its recipe. To change meals or the budget, go to <button class="linkbtn" data-go="recipes">Recipes</button>.';
+  views.plan.append($('weekBar'),hint,$('days'));
+  const wb2=document.createElement('div');wb2.id='weekBar2';wb2.className='weekbar';
   /* Recipes: the meals in this week's plan */
-  const pr=document.createElement('div');pr.id='planRecipes';pr.className='prlist';views.recipes.append(pr);
+  const pr=document.createElement('div');pr.id='planRecipes';pr.className='prlist';views.recipes.append(setup,acts,wb2,pr);
+  wb2.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;const t=$('weekBar').querySelector(`[data-wk="${b.dataset.wk}"]`);if(t)t.click()});
   /* Shopping: list, what you have, price checks */
   const grid=document.createElement('div');grid.className='shopgrid';
   const side=document.createElement('div');side.className='shopside';
@@ -3345,21 +3353,20 @@ document.addEventListener('click',e=>{
 
 /* ---------- Meal plan: this week's setup (same values as Settings) ---------- */
 function renderPlanSetup(){
-  const seg=(arr,act,cur)=>arr.map(([v,l])=>`<button class="segb" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
-  const st=(k,lab)=>`<div class="fld"><span class="lbl">${lab}</span><div class="stepper"><button class="step" data-act="step" data-k="${k}" data-d="-1" aria-label="Fewer ${lab.toLowerCase()}">−</button><span class="num">${S[k]}</span><button class="step" data-act="step" data-k="${k}" data-d="1" aria-label="More ${lab.toLowerCase()}">+</button></div></div>`;
-  const keep=document.activeElement&&document.activeElement.id==='target2';
-  if(keep)return;
-  $('planSetup').innerHTML=`<div class="setrow">${st('adults','Adults')}${st('kids','Kids')}
-    <div class="fld"><span class="lbl">Portion size</span><div class="seg" role="group" aria-label="Portion size">${seg(PORTS,'port',S.port)}</div></div>
-    <label class="fld"><span class="lbl">Weekly budget</span><span class="money"><span style="color:var(--text-muted)">$</span><input class="num" id="target2" type="number" min="0" step="5" inputmode="decimal" value="${S.target}"></span></label></div>
-    <div class="setprefs"><span class="lbl">Food preferences</span> <span>${esc($('prefSum').textContent||'All cuisines · No diet set · No limits')}</span> <button class="linkbtn" data-go="settings:prefCard">Change</button>
-      <span class="meta">· Dinner guests and leftovers are set on each day below. Household defaults live in <button class="linkbtn" data-go="settings">Settings</button>.</span></div>`;
+  if(document.activeElement&&document.activeElement.id==='target2')return;
+  const pn=(PORTS.find(([v])=>v===S.port)||[,''])[1];
+  $('planSetup').innerHTML=`<div class="setrow">
+    <label class="fld"><span class="lbl">Weekly budget</span><span class="money"><span style="color:var(--text-muted)">$</span><input class="num" id="target2" type="number" min="0" step="5" inputmode="decimal" value="${S.target}"></span></label>
+    <div class="fld"><span class="lbl">This week</span><span class="setcost">${esc($('budgetLine').textContent||'')}</span></div></div>
+    <div class="setprefs"><span class="lbl">Household</span> <span>${S.adults} adult${S.adults===1?'':'s'} · ${S.kids} kid${S.kids===1?'':'s'} · ${esc(String(pn).toLowerCase())} portions</span>
+      <span class="lbl" style="margin-left:10px">Food</span> <span>${esc($('prefSum').textContent||'All cuisines · No diet set · No limits')}</span>
+      <button class="linkbtn" data-go="settings">Change in Settings</button></div>`;
 }
 /* ---------- Recipes: the meals in this week's plan ---------- */
 function renderPlanRecipes(){
   const L=levels(),locked=WK().set,ps=plannedSlots(),uniq=new Set(ps.map(([i,t])=>S.days[i][t])),nDone=ps.filter(([i,t])=>isDone(i,t)).length;
   const head=`<div class="card prsum"><span><b>${ps.length}</b> meal${ps.length===1?'':'s'} planned · <b>${uniq.size}</b> different recipe${uniq.size===1?'':'s'} · <b>${nDone}</b> cooked</span>
-    ${locked?'<span class="meta">The plan is set. To swap or remove meals, tap <button class="linkbtn" data-go="plan">Change plan</button> on Meal plan.</span>':'<span class="meta">Swap or remove meals here, or plan the whole week on <button class="linkbtn" data-go="plan">Meal plan</button>.</span>'}
+    ${locked?'<span class="meta">The plan is set. To swap or remove meals, tap Change plan above.</span>':'<span class="meta">Swap or remove meals below, then set the plan.</span>'}
     <button class="linkbtn" data-go="shopping">See the shopping list ›</button></div>`;
   const rows=S.days.map((d,i)=>{
     const wk=i>=1&&i<=5,home=d.h||!wk;
@@ -3386,6 +3393,7 @@ $('planRecipes').addEventListener('click',e=>{
   S.days[i][t]='skip';renderAll();setStatus('ok',`Removed ${old?'"'+old.n+'"':'the meal'} from ${DAYN[i]}. Its ingredients are off the shopping list.`);
 });
 function renderNavBadges(){
+  const a=$('weekBar'),b=$('weekBar2');if(a&&b){b.className=a.className;b.innerHTML=a.innerHTML}
   const L=calc(),buy=L.filter(x=>!x.have).length,ps=plannedSlots().length;
   const set=(v,n)=>{const b=$('nb-'+v);if(!b)return;b.hidden=!n;b.textContent=n;b.setAttribute('aria-label',n+(v==='shopping'?' items to buy':' meals'))};
   set('shopping',buy);set('recipes',ps);
