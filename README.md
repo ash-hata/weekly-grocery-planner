@@ -1,4 +1,4 @@
-# Weekly Grocery Planner
+# Pantry Buddy
 
 A single-file web app that plans a week of meals, turns them into one grocery list rounded to real package sizes, and keeps the week inside a budget. It works on its own in any modern browser. AI tools help through copy and paste; the app itself never depends on one.
 
