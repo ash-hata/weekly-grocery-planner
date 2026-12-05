@@ -43,6 +43,7 @@ When the app runs inside Claude as a Claude artifact, it also saves to your Clau
   "appBuild": "2026-12-05",
   "exportedAt": "2026-12-05T19:40:00.000Z",
   "theme": "auto",
+  "photos": { "recipeId": "data:image/jpeg;base64,…" },
   "data": { "days": [/* 7 days */], "kitchen": [{ "name": "thick sliced pork chops", "amt": "4 pack", "k": "porkch", "q": 2, "est": true }], "pantry": { "porkch": 2 }, "custom": { "recipes": {}, "items": {} }, "stores": [], "sp": {}, "pm": {}, "...": "..." }
 }
 ```
@@ -112,7 +113,37 @@ Use the **What I already have** section, just below Household, to tell the app w
 
 Deli ham and bacon were added as ingredients, with 10 recipes that use them (breakfasts, lunches and dinners).
 
+### Specific cuts, bone-in vs. boneless, and swaps
+
+Common cuts are their own ingredients, each with recipes written for it:
+
+- **Chicken:** drumsticks, bone-in thighs, leg quarters, wings, whole chicken, ground chicken
+- **Pork:** bone-in pork chops, pork tenderloin, pork shoulder
+- **Beef:** stew meat, chuck roast, steak
+
+Typing "chicken drumsticks" or "bone-in pork chops" matches that exact cut, never chicken breasts or boneless chops. Weights for bone-in cuts include the bone.
+
+A cut is used only by recipes made for it until you tick **Also use in place of** on its entry. For example, you might tick chicken breasts on your drumsticks. Then:
+
+- **Bone is accounted for.** 1 lb of drumsticks counts as about 0.65 lb of boneless meat.
+- **Grocery list:** the line says which of your items it used.
+- **Cooking notes:** the day's meal shows a note on how cooking changes. For example, bone-in drumsticks take about 40–45 min at 425°F, compared with 20–25 for breasts, and chicken should reach at least 165°F. Pork should reach 145°F and rest 3 minutes.
+
+### Snacks and drinks for lunchboxes
+
+Under Household, **In each lunchbox** sets what goes in each kid's school lunchbox, one of each per school day. The choices are deli turkey, cookies, fruit, juice box, fruit snacks, applesauce pouch, granola bar, snack crackers, string cheese and yogurt tube.
+
+Snacks you add under What I already have are used first. The app recognizes names like Capri Sun, Gushers, Goldfish and Go-Gurt. Anything it doesn't recognize can be ticked "It's a snack or drink" to become a lunchbox item.
+
 The older **Have it** checkbox on each grocery line still works. It marks a whole line as owned.
+
+## Favorites, cooked meals and photos
+
+- **On each day:** every planned meal has a ♥ Favorite button and a Mark cooked button. Tapping Mark cooked again the same day undoes it.
+- **Favorites:** they're listed first in the meal menus with a ♥. Discover has a **Favorites only** filter. Favoriting a linked recipe saves it to My recipes with its link.
+- **Photos:** once a meal has been cooked, or if it's a recipe you added yourself, an **Add photo** spot appears. On a phone it opens the camera or photo library. Your own recipes also have a photo area at the top of the recipe editor.
+- **Where they show up:** photos appear on the day card, in Discover and in My recipes. **Favorites and recipes you've cooked** in My recipes lists the app's own recipes you've favorited or cooked, with how many times and when.
+- **Storage:** photos are shrunk (to 640 px wide) so many fit in browser storage. They're kept in this browser under their own key and included in backups. If storage fills up, the app says so and doesn't save the photo.
 
 ## Recipe library
 
@@ -191,7 +222,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 85 of 85 checks passed:
+Run in a headless Chromium browser with no Claude features available. 103 of 103 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -202,6 +233,8 @@ Run in a headless Chromium browser with no Claude features available. 85 of 85 c
 - Older saved data (recipes, meal plan, stores, prices) loads unchanged after the upgrade.
 - The budget planner, price request and recipe import all work without Claude.
 - **Discovery:** 14 new checks. Discover opens with all sources, and the three recipe types are labeled. Every View Original Recipe link opens the source in a new tab. Protein, diet, time and source filters work, and there are search buttons for all five sites. Adding a linked recipe to Saturday saves its link and source but no instructions, ingredients or images. Its day card keeps "From RecipeTin Eats" and the original link. The editor hides steps for linked recipes. Pasted ingredients are merged in, the link is kept, and pasted steps are dropped.
+- **Cuts and lunchbox snacks:** 10 checks. Drumsticks are their own ingredient. Bone-in chops stay apart from boneless. Swaps are off until you tick them. A ticked swap covers chicken breasts with the bone accounted for, and the cooking note appears on the day. Capri Sun counts as juice boxes. Juice boxes go into lunchboxes from what you have. Picking fruit snacks adds them to the list. An unknown snack can become a lunchbox item.
+- **Favorites, cooked and photos:** 8 checks. Mark cooked counts and asks for a photo. The photo is saved small and shows on the day. A favorite gets a ♥ in the menu. My recipes lists favorites and cooked recipes. The Discover favorites filter works. Favoriting a linked recipe saves it. The editor has a photo area. Backups include photos and favorites.
 - **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
 - **Diet coverage:** 2 checks. Every diet, 6 diet pairs and each avoided food group leave 5+ breakfasts, lunches and dinners in the menus. Discover has 5+ of each meal type per diet, and gluten-free breakfast and lunch were 1 each before.
 - **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
