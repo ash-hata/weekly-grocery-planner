@@ -558,6 +558,267 @@ const CATS=[
   ['onions','Onions',['onion']],['legumes','Beans & lentils',['bbeans','chickpeas','lentils']],
   ['tomato','Tomatoes',['ctom','psauce','pizza','joe']]];
 const DIETS=[['vegetarian','Vegetarian',['beef','pork','poultry','fish','shellfish']],['vegan','Vegan',['beef','pork','poultry','fish','shellfish','eggs','dairy']],['pescatarian','Pescatarian',['beef','pork','poultry']],['gf','Gluten-free',['gluten']],['df','Dairy-free',['dairy']]];
+/* ---------- recipe library expansion (Dec 2026) ----------
+   New ingredients: starting prices are typical discount-grocer estimates, not checked at a store. They show as Estimated like every starting price. */
+Object.assign(BI,{
+  thighs:{n:'Boneless chicken thighs',s:'Meat',u:'lb',z:2.5,l:'about 2.5 lb pack',p:6.2},
+  gturkey:{n:'Ground turkey',s:'Meat',u:'lb',z:1,l:'1 lb',p:3.79},
+  porkch:{n:'Boneless pork chops',s:'Meat',u:'lb',z:2,l:'about 2 lb pack',p:6.98},
+  gpork:{n:'Ground pork',s:'Meat',u:'lb',z:1,l:'1 lb',p:3.49},
+  isausage:{n:'Italian sausage (pork)',s:'Meat',u:'lb',z:1.25,l:'20 oz pack',p:3.99},
+  ksausage:{n:'Smoked sausage (pork)',s:'Meat',u:'oz',z:13,l:'13 oz rope',p:2.99},
+  tilapia:{n:'Frozen tilapia fillets',s:'Frozen',u:'fillet',z:8,l:'2 lb bag',p:7.49},
+  tuna:{n:'Canned tuna',s:'Pantry',u:'can',z:1,l:'5 oz can',p:.99},
+  ctort:{n:'Corn tortillas',s:'Bread',u:'tortilla',z:30,l:'30 ct',p:2.29},
+  chips:{n:'Tortilla chips',s:'Snacks',u:'oz',z:13,l:'13 oz bag',p:1.95},
+  eggnood:{n:'Egg noodles',s:'Pantry',u:'oz',z:12,l:'12 oz bag',p:1.69},
+  rnoodles:{n:'Rice noodles',s:'Pantry',u:'oz',z:14,l:'14 oz box',p:2.49},
+  salsa:{n:'Salsa',s:'Pantry',u:'tbsp',z:32,l:'16 oz jar',p:2.39},
+  ench:{n:'Red enchilada sauce',s:'Pantry',u:'oz',z:10,l:'10 oz can',p:1.35},
+  verde:{n:'Salsa verde',s:'Pantry',u:'oz',z:16,l:'16 oz jar',p:2.49},
+  pinto:{n:'Pinto beans',s:'Pantry',u:'can',z:1,l:'15 oz can',p:.89},
+  refried:{n:'Refried beans',s:'Pantry',u:'can',z:1,l:'16 oz can',p:1.09},
+  kidney:{n:'Kidney beans',s:'Pantry',u:'can',z:1,l:'15 oz can',p:.89},
+  wbeans:{n:'White beans (cannellini)',s:'Pantry',u:'can',z:1,l:'15 oz can',p:.99},
+  broth:{n:'Chicken broth',s:'Pantry',u:'cup',z:4,l:'32 oz carton',p:1.59},
+  vbroth:{n:'Vegetable broth',s:'Pantry',u:'cup',z:4,l:'32 oz carton',p:1.59},
+  tikka:{n:'Tikka masala simmer sauce',s:'Pantry',u:'oz',z:15,l:'15 oz jar',p:2.79},
+  alfredo:{n:'Alfredo sauce',s:'Pantry',u:'oz',z:15,l:'15 oz jar',p:1.95},
+  pesto:{n:'Basil pesto',s:'Pantry',u:'tbsp',z:12,l:'6.7 oz jar',p:2.49},
+  bbq:{n:'BBQ sauce',s:'Pantry',u:'tbsp',z:28,l:'18 oz bottle',p:1.39,k:1},
+  chili:{n:'Chili powder',s:'Pantry',u:'tsp',z:40,l:'jar',p:.99,k:1},
+  italian:{n:'Italian seasoning',s:'Pantry',u:'tsp',z:40,l:'jar',p:.99,k:1},
+  hummus:{n:'Hummus',s:'Dairy & eggs',u:'oz',z:10,l:'10 oz tub',p:2.29},
+  sourcr:{n:'Sour cream',s:'Dairy & eggs',u:'tbsp',z:32,l:'16 oz tub',p:1.89},
+  parm:{n:'Grated parmesan',s:'Dairy & eggs',u:'tbsp',z:40,l:'8 oz canister',p:2.99,k:1},
+  feta:{n:'Crumbled feta',s:'Dairy & eggs',u:'oz',z:4,l:'4 oz tub',p:1.99},
+  yogurt:{n:'Plain Greek yogurt',s:'Dairy & eggs',u:'cup',z:4,l:'32 oz tub',p:3.79},
+  pepper:{n:'Bell peppers',s:'Produce',u:'pepper',z:3,l:'3-pack',p:2.79},
+  limes:{n:'Limes',s:'Produce',u:'lime',z:1,l:'each',p:.25},
+  lemon:{n:'Lemons',s:'Produce',u:'lemon',z:1,l:'each',p:.59},
+  garlic:{n:'Garlic',s:'Produce',u:'clove',z:30,l:'3-bulb pack',p:1.49,k:1},
+  zucchini:{n:'Zucchini',s:'Produce',u:'zucchini',z:1,l:'each',p:.89},
+  sweetp:{n:'Sweet potatoes',s:'Produce',u:'lb',z:3,l:'3 lb bag',p:2.99,k:1},
+  carrots:{n:'Carrots',s:'Produce',u:'lb',z:2,l:'2 lb bag',p:1.49},
+  slaw:{n:'Coleslaw mix',s:'Produce',u:'oz',z:14,l:'14 oz bag',p:1.79},
+  lettuce:{n:'Romaine hearts',s:'Produce',u:'heart',z:3,l:'3 ct',p:2.49},
+  tomato:{n:'Roma tomatoes',s:'Produce',u:'tomato',z:6,l:'about 1.5 lb',p:1.49},
+  mush:{n:'Mushrooms',s:'Produce',u:'oz',z:8,l:'8 oz pack',p:1.49},
+  spinach:{n:'Frozen spinach',s:'Frozen',u:'oz',z:12,l:'12 oz bag',p:1.29},
+  stirfry:{n:'Frozen stir-fry vegetables',s:'Frozen',u:'oz',z:16,l:'16 oz bag',p:1.89}
+});
+/* what each new item contains, for avoid lists and diets */
+[['dairy',['sourcr','parm','feta','yogurt','alfredo','pesto','tikka','naan']],['beef',[]],['pork',['porkch','gpork','isausage','ksausage']],
+ ['poultry',['thighs','gturkey']],['fish',['tilapia','tuna']],['gluten',['eggnood','ench']],['nuts',['pesto']],
+ ['legumes',['pinto','refried','kidney','wbeans','hummus']],['tomato',['salsa','ench','tomato','tikka']],['onions',[]]]
+ .forEach(([c,ks])=>{const row=CATS.find(x=>x[0]===c);ks.forEach(k=>{if(!row[2].includes(k))row[2].push(k)})});
+
+/* New original recipes. i = amount per adult serving, m = main ingredients (first protein listed is the main protein), x = mixed in.
+   tt = about how many minutes start to finish; mt = cooking method. These are the app's own simple home-style versions. */
+Object.assign(BR,{
+  /* ---- Mexican ---- */
+  mxench:{n:'Chicken enchiladas',t:'d',c:'mexican',tt:45,mt:'oven',i:{chicken:.25,tort:2,ench:3,cheddar:1,onion:.1},m:['chicken','tort'],x:['ench','onion']},
+  mxverde:{n:'Salsa verde chicken enchiladas',t:'d',c:'mexican',tt:45,mt:'oven',i:{chicken:.25,ctort:3,verde:3,sourcr:1,cheddar:.75},m:['chicken','ctort'],x:['verde','sourcr']},
+  mxfajita:{n:'Chicken fajitas',t:'d',c:'mexican',tt:30,mt:'skillet',i:{chicken:.3,pepper:.5,onion:.25,tort:2,taco:.25,sourcr:1},m:['chicken','tort'],x:['taco']},
+  mxtinga:{n:'Chicken tinga tacos',t:'d',c:'mexican',tt:40,mt:'stovetop',i:{chicken:.3,ctom:.3,onion:.2,ctort:3,chili:.5,sourcr:1},m:['chicken','ctort'],x:['ctom','onion','chili']},
+  mxtsoup:{n:'Chicken tortilla soup',t:'d',c:'mexican',tt:40,mt:'one pot',i:{chicken:.25,broth:1,ctom:.25,bbeans:.2,corn:2,onion:.15,ctort:1,limes:.25},m:['chicken'],x:['broth','ctom','onion']},
+  mxcbowl:{n:'Chicken burrito bowls',t:'d',c:'mexican',tt:35,mt:'stovetop',i:{chicken:.3,rice:.5,bbeans:.25,corn:2,salsa:2,taco:.25},m:['chicken','rice'],x:['taco']},
+  mxcskil:{n:'Cheesy chicken taco rice skillet',t:'d',c:'mexican',tt:35,mt:'one pot',i:{chicken:.25,rice:.4,salsa:2,cheddar:1,pepper:.25,broth:.5},m:['chicken','rice'],x:['salsa','broth']},
+  mxnachos:{n:'Sheet pan chicken nachos',t:'d',c:'mexican',tt:25,mt:'oven',i:{chicken:.2,chips:2,cheddar:1.5,refried:.2,salsa:2},m:['chicken','chips','cheddar']},
+  mxarroz:{n:'Arroz con pollo',t:'d',c:'mexican',tt:50,mt:'one pot',i:{thighs:.33,rice:.5,ctom:.2,peas:2,pepper:.25,onion:.15,broth:.5},m:['thighs','rice'],x:['ctom','onion','broth']},
+  mxctost:{n:'Chicken tostadas',t:'d',c:'mexican',tt:25,mt:'oven',i:{chicken:.25,ctort:2,refried:.25,lettuce:.2,salsa:2,cheddar:.5},m:['chicken','ctort']},
+  mxtaquito:{n:'Baked chicken taquitos',t:'d',c:'mexican',tt:35,mt:'oven',i:{chicken:.25,ctort:3,cheddar:1,salsa:1,sourcr:1},m:['chicken','ctort'],x:['salsa']},
+  mxpollo:{n:'Pollo asado with rice & pinto beans',t:'d',c:'mexican',tt:40,mt:'grill',i:{thighs:.33,limes:.5,garlic:1,rice:.5,pinto:.25},m:['thighs'],x:['limes','garlic']},
+  mxbtaco:{n:'Ground beef tacos',t:'d',c:'mexican',tt:25,mt:'skillet',i:{beef:.25,ctort:3,taco:.25,lettuce:.2,cheddar:.75,tomato:.3},m:['beef','ctort'],x:['taco']},
+  mxbench:{n:'Beef enchiladas',t:'d',c:'mexican',tt:45,mt:'oven',i:{beef:.25,tort:2,ench:3,cheddar:1,onion:.1},m:['beef','tort'],x:['ench','onion']},
+  mxbburr:{n:'Beef & bean burritos',t:'d',c:'mexican',tt:30,mt:'skillet',i:{beef:.2,refried:.25,tort:2,rice:.25,cheddar:.75,salsa:1},m:['beef','tort']},
+  mxbskil:{n:'Beef taco skillet with rice',t:'d',c:'mexican',tt:30,mt:'one pot',i:{beef:.25,rice:.4,bbeans:.2,corn:2,salsa:2,cheddar:.5},m:['beef','rice'],x:['salsa']},
+  mxpicad:{n:'Picadillo with rice',t:'d',c:'mexican',tt:40,mt:'skillet',i:{beef:.25,potatoes:.25,carrots:.1,ctom:.25,onion:.15,rice:.4},m:['beef'],x:['ctom','onion']},
+  mxverdep:{n:'Pork chile verde with rice',t:'d',c:'mexican',tt:60,mt:'stovetop',i:{porkch:.33,verde:3,onion:.15,rice:.5},m:['porkch'],x:['verde','onion']},
+  mxcarn:{n:'Carnitas-style pork tacos',t:'d',c:'mexican',tt:60,mt:'oven',i:{porkch:.33,limes:.25,onion:.15,ctort:3,salsa:2},m:['porkch','ctort'],x:['limes','onion']},
+  mxpbowl:{n:'Pork & pinto bean burrito bowls',t:'d',c:'mexican',tt:30,mt:'skillet',i:{gpork:.25,pinto:.25,rice:.5,corn:2,salsa:2,chili:.5},m:['gpork','rice'],x:['chili']},
+  mxchoriz:{n:'Chorizo-style pork & potato tacos',t:'d',c:'mexican',tt:35,mt:'skillet',i:{gpork:.25,chili:1,potatoes:.3,ctort:3,onion:.1},m:['gpork','potatoes','ctort'],x:['chili','onion']},
+  mxfish:{n:'Fish tacos with lime slaw',t:'d',c:'mexican',tt:25,mt:'oven',i:{tilapia:1,slaw:2,ctort:3,limes:.25,sourcr:1,chili:.5},m:['tilapia','ctort'],x:['chili']},
+  mxshtaco:{n:'Shrimp tacos with slaw',t:'d',c:'mexican',tt:20,mt:'skillet',i:{shrimp:4,slaw:2,ctort:3,limes:.25,chili:.5},m:['shrimp','ctort'],x:['chili']},
+  mxshfaj:{n:'Shrimp fajitas',t:'d',c:'mexican',tt:25,mt:'skillet',i:{shrimp:4,pepper:.5,onion:.25,tort:2,taco:.25},m:['shrimp','tort'],x:['taco']},
+  mxshrice:{n:'Mexican shrimp & rice skillet',t:'d',c:'mexican',tt:30,mt:'one pot',i:{shrimp:4,rice:.5,ctom:.25,corn:2,pepper:.25,broth:.5},m:['shrimp','rice'],x:['ctom','broth']},
+  mxtunat:{n:'Lime tuna tostadas',t:'d',c:'mexican',tt:15,mt:'no cook',i:{tuna:.5,ctort:2,limes:.25,cucumber:.25,sourcr:1,tomato:.3},m:['tuna','ctort']},
+  mxcheen:{n:'Cheese enchiladas',t:'d',c:'mexican',tt:40,mt:'oven',i:{tort:2,ench:3,cheddar:2,onion:.1},m:['cheddar','tort'],x:['ench','onion']},
+  mxbbench:{n:'Black bean & corn enchiladas',t:'d',c:'mexican',tt:40,mt:'oven',i:{bbeans:.3,corn:2,tort:2,ench:3,cheddar:1},m:['bbeans','tort'],x:['ench']},
+  mxbtost:{n:'Refried bean tostadas',t:'d',c:'mexican',tt:20,mt:'oven',i:{refried:.3,ctort:2,lettuce:.2,tomato:.3,cheddar:.5,salsa:1},m:['refried','ctort']},
+  mxvfaj:{n:'Veggie & black bean fajitas',t:'d',c:'mexican',tt:25,mt:'skillet',i:{pepper:.5,onion:.25,bbeans:.25,tort:2,taco:.25},m:['bbeans','pepper','tort'],x:['taco']},
+  mxsptaco:{n:'Sweet potato & pinto bean tacos',t:'d',c:'mexican',tt:35,mt:'oven',i:{sweetp:.35,pinto:.25,ctort:3,onion:.1,chili:.5,limes:.25},m:['sweetp','pinto','ctort'],x:['chili']},
+  mxbbsoup:{n:'Black bean soup with tortilla strips',t:'d',c:'mexican',tt:30,mt:'one pot',i:{bbeans:.4,vbroth:.5,onion:.15,salsa:2,ctort:1},m:['bbeans'],x:['vbroth','onion','salsa']},
+  mxhuevos:{n:'Huevos rancheros',t:'d',c:'mexican',tt:20,mt:'skillet',i:{eggs:2,ctort:2,refried:.25,salsa:3,cheddar:.5},m:['eggs','ctort']},
+  mxrbeans:{n:'Mexican rice & pinto beans',t:'d',c:'mexican',tt:35,mt:'one pot',i:{rice:.5,pinto:.3,ctom:.2,onion:.15,corn:2},m:['pinto','rice'],x:['ctom','onion']},
+  mxcalab:{n:'Calabacitas tacos (zucchini & corn)',t:'d',c:'mexican',tt:25,mt:'skillet',i:{zucchini:.4,corn:3,tomato:.3,ctort:3,cheddar:.5},m:['zucchini','corn','ctort']},
+  /* ---- American & Southern ---- */
+  amsbbq:{n:'BBQ chicken, baked potatoes & corn',t:'d',c:'american',tt:50,mt:'oven',i:{chicken:.33,bbq:2,potatoes:.4,corn:3},m:['chicken'],x:['bbq']},
+  amcsoup:{n:'Chicken noodle soup with bread',t:'d',c:'american',tt:40,mt:'one pot',i:{chicken:.25,carrots:.15,onion:.15,broth:1,eggnood:1.5,bread:1},m:['chicken'],x:['broth','onion','carrots']},
+  amburg:{n:'Cheeseburgers & oven fries',t:'d',c:'american',tt:30,mt:'skillet',i:{beef:.25,buns:1,slices:1,fries:5,lettuce:.1},m:['beef','buns']},
+  amchili:{n:'Beef & bean chili',t:'d',c:'american',tt:45,mt:'one pot',i:{beef:.25,kidney:.3,ctom:.3,onion:.2,chili:1,cheddar:.5},m:['beef','kidney'],x:['ctom','onion','chili']},
+  ammloaf:{n:'Mini meatloaves, mashed potatoes & green beans',t:'d',c:'american',tt:50,mt:'oven',i:{beef:.25,crumbs:.1,eggs:.2,potatoes:.4,butter:.5,milk:.1,gbeans:3},m:['beef'],x:['crumbs','eggs','milk']},
+  amchop:{n:'Pork chops with roasted potatoes & apples',t:'d',c:'american',tt:40,mt:'oven',i:{porkch:.3,potatoes:.4,apples:.5,gbeans:3},m:['porkch']},
+  amppork:{n:'BBQ pulled pork sandwiches & slaw',t:'d',c:'american',tt:240,mt:'slow cooker',i:{porkch:.3,bbq:2,buns:1,slaw:2},m:['porkch','buns'],x:['bbq']},
+  amsaus:{n:'Smoked sausage, peppers & potatoes sheet pan',t:'d',c:'american',tt:40,mt:'oven',i:{ksausage:3,pepper:.33,onion:.2,potatoes:.4},m:['ksausage','potatoes']},
+  amjamb:{n:'Sausage & chicken jambalaya',t:'d',c:'american',tt:45,mt:'one pot',i:{ksausage:2.5,chicken:.15,rice:.5,ctom:.25,pepper:.25,onion:.15,broth:.5},m:['ksausage','chicken','rice'],x:['ctom','onion','broth']},
+  amfsand:{n:'Crispy fish sandwiches & slaw',t:'d',c:'american',tt:30,mt:'oven',i:{tilapia:1,crumbs:.15,eggs:.2,buns:1,slaw:2},m:['tilapia','buns'],x:['crumbs','eggs']},
+  amtmelt:{n:'Tuna melts & tomato soup',t:'d',c:'american',tt:20,mt:'skillet',i:{tuna:.5,bread:2,slices:1,ctom:.3,milk:.2},m:['tuna','bread'],x:['milk']},
+  amboil:{n:'Shrimp & sausage boil',t:'d',c:'american',tt:35,mt:'one pot',i:{shrimp:4,ksausage:1.5,potatoes:.3,corn:3,butter:.5},m:['shrimp','potatoes']},
+  amtilap:{n:'Lemon garlic tilapia, rice & broccoli',t:'d',c:'american',tt:25,mt:'oven',i:{tilapia:1,lemon:.25,garlic:1,butter:.5,rice:.5,broc:3},m:['tilapia'],x:['lemon','garlic','butter']},
+  amtcass:{n:'Tuna noodle casserole',t:'d',c:'american',tt:40,mt:'oven',i:{tuna:.5,eggnood:3,peas:3,milk:.3,cheddar:.5},m:['tuna','eggnood'],x:['milk']},
+  amvchili:{n:'Three-bean veggie chili',t:'d',c:'american',tt:40,mt:'one pot',i:{kidney:.2,bbeans:.2,pinto:.15,ctom:.3,onion:.2,pepper:.25,chili:1,corn:2},m:['kidney','bbeans'],x:['ctom','onion','chili']},
+  amhash:{n:'Sweet potato & black bean hash',t:'d',c:'american',tt:30,mt:'skillet',i:{sweetp:.4,bbeans:.25,onion:.15,pepper:.25,chili:.5},m:['sweetp','bbeans']},
+  amgcsoup:{n:'Grilled cheese & tomato soup',t:'d',c:'american',tt:20,mt:'skillet',i:{bread:2,slices:1.5,butter:.5,ctom:.4,milk:.2},m:['bread','slices'],x:['butter','milk']},
+  amrbeans:{n:'Red beans & rice',t:'d',c:'american',tt:40,mt:'one pot',i:{kidney:.35,rice:.5,pepper:.25,onion:.15,chili:.5},m:['kidney','rice'],x:['onion','chili']},
+  ambbqcp:{n:'BBQ chickpea sandwiches & slaw',t:'d',c:'american',tt:20,mt:'skillet',i:{chickpeas:.35,bbq:2,buns:1,slaw:2},m:['chickpeas','buns'],x:['bbq']},
+  amchpot:{n:'Chili-topped baked potatoes',t:'d',c:'american',tt:50,mt:'oven',i:{potatoes:.5,kidney:.3,ctom:.25,chili:1,onion:.1},m:['potatoes','kidney'],x:['ctom','chili','onion']},
+  /* ---- Italian ---- */
+  itparm:{n:'Chicken parmesan with spaghetti',t:'d',c:'italian',tt:45,mt:'oven',i:{chicken:.3,crumbs:.15,eggs:.2,parm:1,mozz:1,pasta:3,psauce:3},m:['chicken','pasta'],x:['crumbs','eggs','parm','psauce']},
+  italf:{n:'Chicken & broccoli alfredo',t:'d',c:'italian',tt:25,mt:'stovetop',i:{chicken:.25,pasta:3,alfredo:3,broc:3},m:['chicken','pasta'],x:['alfredo']},
+  itpesto:{n:'Pesto chicken pasta with tomatoes',t:'d',c:'italian',tt:25,mt:'stovetop',i:{chicken:.25,pasta:3,pesto:1.5,tomato:.3},m:['chicken','pasta'],x:['pesto']},
+  itcacc:{n:'Chicken cacciatore with pasta',t:'d',c:'italian',tt:50,mt:'stovetop',i:{thighs:.33,ctom:.3,pepper:.25,onion:.15,mush:1.5,pasta:3},m:['thighs','pasta'],x:['ctom','onion']},
+  itcpizza:{n:'Chicken & spinach flatbread pizza',t:'d',c:'italian',tt:20,mt:'oven',i:{chicken:.15,naan:1,pizza:2,mozz:1.25,spinach:1},m:['chicken','naan','mozz'],x:['pizza']},
+  itlasag:{n:'Skillet lasagna',t:'d',c:'italian',tt:35,mt:'one pot',i:{beef:.2,pasta:3,psauce:4,mozz:1,parm:.5},m:['beef','pasta'],x:['psauce']},
+  itmball:{n:'Meatball subs',t:'d',c:'italian',tt:40,mt:'oven',i:{beef:.25,crumbs:.1,eggs:.15,buns:1,psauce:3,mozz:1},m:['beef','buns'],x:['crumbs','eggs','psauce']},
+  itziti:{n:'Baked ziti with beef',t:'d',c:'italian',tt:45,mt:'oven',i:{beef:.2,pasta:3,psauce:4,mozz:1.25},m:['beef','pasta'],x:['psauce']},
+  itspep:{n:'Italian stuffed peppers',t:'d',c:'italian',tt:50,mt:'oven',i:{beef:.2,pepper:.5,rice:.25,psauce:2,mozz:.75},m:['beef','pepper'],x:['rice','psauce']},
+  itsausp:{n:'Italian sausage, peppers & pasta',t:'d',c:'italian',tt:30,mt:'skillet',i:{isausage:.25,pepper:.4,onion:.2,pasta:3,psauce:2},m:['isausage','pasta'],x:['onion','psauce']},
+  itzuppa:{n:'Sausage, potato & spinach soup',t:'d',c:'italian',tt:40,mt:'one pot',i:{isausage:.2,potatoes:.3,spinach:1.5,broth:1,milk:.25},m:['isausage','potatoes'],x:['broth','milk']},
+  itsbean:{n:'Sausage & white bean skillet with bread',t:'d',c:'italian',tt:25,mt:'skillet',i:{isausage:.25,wbeans:.3,spinach:1.5,ctom:.25,bread:1},m:['isausage','wbeans'],x:['ctom']},
+  itpicc:{n:'Pork piccata with pasta & broccoli',t:'d',c:'italian',tt:30,mt:'skillet',i:{porkch:.3,lemon:.25,butter:1,pasta:3,broc:2},m:['porkch','pasta'],x:['lemon','butter']},
+  itspizza:{n:'Sausage & mushroom flatbread pizza',t:'d',c:'italian',tt:25,mt:'oven',i:{isausage:.12,naan:1,pizza:2,mozz:1.25,mush:1},m:['isausage','naan','mozz'],x:['pizza']},
+  ittuna:{n:'Tuna & tomato pasta',t:'d',c:'italian',tt:20,mt:'stovetop',i:{tuna:.5,pasta:3,ctom:.3,garlic:1,parm:.5},m:['tuna','pasta'],x:['ctom','garlic']},
+  itsalm:{n:'Lemon salmon with pasta & spinach',t:'d',c:'italian',tt:25,mt:'oven',i:{salmon:1,pasta:2.5,lemon:.25,spinach:1.5,butter:.5},m:['salmon','pasta'],x:['lemon','butter']},
+  ittilp:{n:'Pesto baked tilapia with potatoes',t:'d',c:'italian',tt:35,mt:'oven',i:{tilapia:1,pesto:1,potatoes:.4,gbeans:3},m:['tilapia','potatoes'],x:['pesto']},
+  itshmar:{n:'Shrimp marinara with spaghetti',t:'d',c:'italian',tt:25,mt:'stovetop',i:{shrimp:4,pasta:3,psauce:4,garlic:1},m:['shrimp','pasta'],x:['psauce','garlic']},
+  itshrisk:{n:'Lemon shrimp & spinach risotto',t:'d',c:'italian',tt:40,mt:'stovetop',i:{shrimp:3.5,rice:.5,spinach:1,lemon:.25,parm:1,broth:1},m:['shrimp','rice'],x:['broth','parm','lemon']},
+  itsziti:{n:'Spinach & cheese baked ziti',t:'d',c:'italian',tt:45,mt:'oven',i:{pasta:3,psauce:4,mozz:1.25,spinach:1.5,parm:.5},m:['mozz','pasta'],x:['psauce']},
+  itmine:{n:'Minestrone soup with bread',t:'d',c:'italian',tt:40,mt:'one pot',i:{kidney:.2,wbeans:.15,pasta:1.5,ctom:.3,carrots:.1,zucchini:.2,onion:.15,vbroth:1,bread:1},m:['kidney','wbeans'],x:['ctom','onion','vbroth']},
+  itfagi:{n:'Pasta e fagioli',t:'d',c:'italian',tt:35,mt:'one pot',i:{wbeans:.3,pasta:2,ctom:.3,carrots:.1,onion:.15,vbroth:.75},m:['wbeans','pasta'],x:['ctom','onion','vbroth']},
+  itpestop:{n:'Pesto pasta with peas',t:'d',c:'italian',tt:15,mt:'stovetop',i:{pasta:3,pesto:1.5,peas:3,parm:.5},m:['pasta'],x:['pesto']},
+  itmrisot:{n:'Mushroom & spinach risotto',t:'d',c:'italian',tt:40,mt:'stovetop',i:{rice:.5,mush:2,spinach:1,parm:1.5,vbroth:1,onion:.15},m:['rice','mush','parm'],x:['vbroth','onion']},
+  itwbg:{n:'White beans & greens with garlic bread',t:'d',c:'italian',tt:20,mt:'skillet',i:{wbeans:.4,spinach:2,garlic:1,ctom:.2,bread:2},m:['wbeans','bread'],x:['garlic','ctom']},
+  itvegp:{n:'Roasted vegetable pasta',t:'d',c:'italian',tt:35,mt:'oven',i:{pasta:3,zucchini:.3,pepper:.3,psauce:3,italian:.5},m:['pasta','zucchini'],x:['psauce','italian']},
+  /* ---- Asian ---- */
+  aslomein:{n:'Chicken lo mein',t:'d',c:'asian',tt:25,mt:'stovetop',i:{chicken:.25,pasta:3,stirfry:3,soy:1.5},m:['chicken','pasta'],x:['soy']},
+  asstir:{n:'Chicken & vegetable stir-fry with rice',t:'d',c:'asian',tt:25,mt:'stovetop',i:{chicken:.3,stirfry:4,soy:1,garlic:1,rice:.5},m:['chicken'],x:['soy','garlic']},
+  ascurry:{n:'Thai-style coconut chicken curry',t:'d',c:'asian',tt:30,mt:'stovetop',i:{chicken:.3,coco:.25,curry:1,pepper:.25,rice:.5},m:['chicken'],x:['coco','curry']},
+  asbbroc:{n:'Beef & broccoli with rice',t:'d',c:'asian',tt:25,mt:'stovetop',i:{beef:.25,broc:3,soy:1.5,garlic:1,rice:.5},m:['beef'],x:['soy','garlic']},
+  askbowl:{n:'Korean-style beef bowls',t:'d',c:'asian',tt:20,mt:'skillet',i:{beef:.25,soy:1.5,garlic:1,rice:.5,cucumber:.3,carrots:.1},m:['beef','rice'],x:['soy','garlic']},
+  asblm:{n:'Beef lo mein',t:'d',c:'asian',tt:25,mt:'stovetop',i:{beef:.25,pasta:3,stirfry:3,soy:1.5},m:['beef','pasta'],x:['soy']},
+  asbpep:{n:'Teriyaki beef & pepper stir-fry',t:'d',c:'asian',tt:20,mt:'skillet',i:{beef:.25,pepper:.4,onion:.2,teri:2,rice:.5},m:['beef'],x:['teri']},
+  aspfr:{n:'Pork fried rice',t:'d',c:'asian',tt:25,mt:'skillet',i:{gpork:.2,rice:.5,peas:3,eggs:.5,soy:1},m:['gpork','rice'],x:['eggs','soy']},
+  aseroll:{n:'Pork egg roll in a bowl',t:'d',c:'asian',tt:20,mt:'skillet',i:{gpork:.25,slaw:3,soy:1.5,garlic:1,rice:.4},m:['gpork','slaw'],x:['soy','garlic']},
+  aspgb:{n:'Pork & green bean stir-fry',t:'d',c:'asian',tt:20,mt:'skillet',i:{gpork:.25,gbeans:3,soy:1.5,rice:.5},m:['gpork'],x:['soy']},
+  astpork:{n:'Teriyaki pork chops, rice & broccoli',t:'d',c:'asian',tt:30,mt:'skillet',i:{porkch:.3,teri:2,rice:.5,broc:3},m:['porkch'],x:['teri']},
+  aspsoup:{n:'Pork & cabbage noodle soup',t:'d',c:'asian',tt:25,mt:'one pot',i:{gpork:.2,slaw:2,rnoodles:2,broth:1,soy:1},m:['gpork','rnoodles'],x:['broth','soy']},
+  asshfr:{n:'Shrimp fried rice',t:'d',c:'asian',tt:25,mt:'skillet',i:{shrimp:3.5,rice:.5,peas:3,eggs:.5,soy:1},m:['shrimp','rice'],x:['eggs','soy']},
+  astsalm:{n:'Teriyaki salmon, rice & broccoli',t:'d',c:'asian',tt:25,mt:'oven',i:{salmon:1,teri:2,rice:.5,broc:3},m:['salmon'],x:['teri']},
+  asshstir:{n:'Shrimp & vegetable stir-fry',t:'d',c:'asian',tt:20,mt:'skillet',i:{shrimp:4,stirfry:4,soy:1,rice:.5},m:['shrimp'],x:['soy']},
+  asshpn:{n:'Peanut shrimp rice noodles',t:'d',c:'asian',tt:25,mt:'stovetop',i:{shrimp:4,rnoodles:3,pb:1,soy:1,carrots:.1},m:['shrimp','rnoodles'],x:['pb','soy']},
+  astilap:{n:'Soy-glazed tilapia, rice & green beans',t:'d',c:'asian',tt:25,mt:'oven',i:{tilapia:1,soy:1.5,rice:.5,gbeans:3},m:['tilapia'],x:['soy']},
+  aststir:{n:'Teriyaki tofu stir-fry',t:'d',c:'asian',tt:30,mt:'skillet',i:{tofu:3.5,stirfry:4,teri:2,rice:.5},m:['tofu'],x:['teri']},
+  asvlm:{n:'Vegetable lo mein',t:'d',c:'asian',tt:20,mt:'stovetop',i:{pasta:3,stirfry:4,soy:1.5},m:['pasta','stirfry'],x:['soy']},
+  aspnood:{n:'Peanut noodles with cucumber',t:'d',c:'asian',tt:20,mt:'stovetop',i:{rnoodles:3,pb:1.5,soy:1,cucumber:.3,carrots:.1},m:['rnoodles'],x:['pb','soy']},
+  asefr:{n:'Egg & vegetable fried rice',t:'d',c:'asian',tt:20,mt:'skillet',i:{eggs:1,rice:.5,peas:3,soy:1,onion:.1},m:['eggs','rice'],x:['soy','onion']},
+  astcur:{n:'Coconut tofu curry',t:'d',c:'asian',tt:30,mt:'stovetop',i:{tofu:3.5,coco:.25,curry:1,pepper:.25,rice:.5},m:['tofu'],x:['coco','curry']},
+  /* ---- Indian ---- */
+  intikka:{n:'Chicken tikka masala with rice',t:'d',c:'indian',tt:30,mt:'stovetop',i:{chicken:.3,tikka:3.5,rice:.5},m:['chicken'],x:['tikka']},
+  intand:{n:'Yogurt-spiced chicken, rice & cucumber',t:'d',c:'indian',tt:40,mt:'oven',i:{thighs:.33,yogurt:.25,curry:1,rice:.5,cucumber:.3},m:['thighs'],x:['yogurt','curry']},
+  incpot:{n:'Chicken & potato curry',t:'d',c:'indian',tt:40,mt:'stovetop',i:{chicken:.25,potatoes:.25,ctom:.25,curry:1.5,onion:.2,rice:.4},m:['chicken','potatoes'],x:['ctom','curry','onion']},
+  inbiry:{n:'Chicken biryani-style rice',t:'d',c:'indian',tt:45,mt:'one pot',i:{chicken:.25,rice:.5,yogurt:.15,onion:.25,curry:1,peas:2},m:['chicken','rice'],x:['yogurt','onion','curry']},
+  insaag:{n:'Chicken & spinach curry (saag)',t:'d',c:'indian',tt:35,mt:'stovetop',i:{chicken:.3,spinach:2,yogurt:.15,curry:1,onion:.15,rice:.5},m:['chicken'],x:['yogurt','curry','onion']},
+  inkeema:{n:'Keema (beef & pea curry) with rice',t:'d',c:'indian',tt:30,mt:'skillet',i:{beef:.25,peas:3,onion:.2,ctom:.2,curry:1.5,rice:.5},m:['beef'],x:['onion','ctom','curry']},
+  inbcur:{n:'Beef & potato coconut curry',t:'d',c:'indian',tt:40,mt:'stovetop',i:{beef:.25,potatoes:.3,coco:.2,curry:1.5,rice:.4},m:['beef','potatoes'],x:['coco','curry']},
+  inknaan:{n:'Spiced beef naan wraps',t:'d',c:'indian',tt:25,mt:'skillet',i:{beef:.2,naan:1,onion:.15,curry:1,peas:2,yogurt:.1},m:['beef','naan'],x:['onion','curry']},
+  inpulao:{n:'Beef & vegetable pulao (spiced rice)',t:'d',c:'indian',tt:40,mt:'one pot',i:{beef:.2,rice:.5,onion:.2,curry:1,carrots:.1,peas:2},m:['beef','rice'],x:['onion','curry']},
+  inbdal:{n:'Beef & lentil curry',t:'d',c:'indian',tt:45,mt:'one pot',i:{beef:.15,lentils:.15,ctom:.25,curry:1.5,rice:.4},m:['beef','lentils'],x:['ctom','curry']},
+  invind:{n:'Pork vindaloo-style curry',t:'d',c:'indian',tt:50,mt:'stovetop',i:{porkch:.3,ctom:.25,onion:.2,curry:2,rice:.5},m:['porkch'],x:['ctom','onion','curry']},
+  inpkeem:{n:'Pork & pea keema with rice',t:'d',c:'indian',tt:30,mt:'skillet',i:{gpork:.25,peas:3,curry:1.5,onion:.2,rice:.5},m:['gpork'],x:['curry','onion']},
+  inptik:{n:'Pork tikka masala with rice',t:'d',c:'indian',tt:30,mt:'stovetop',i:{porkch:.3,tikka:3,rice:.5},m:['porkch'],x:['tikka']},
+  inpcoco:{n:'Coconut pork curry',t:'d',c:'indian',tt:40,mt:'stovetop',i:{porkch:.3,coco:.25,curry:1.5,rice:.5},m:['porkch'],x:['coco','curry']},
+  inppot:{n:'Pork & potato curry with naan',t:'d',c:'indian',tt:40,mt:'stovetop',i:{gpork:.2,potatoes:.3,ctom:.25,curry:1.5,naan:.5},m:['gpork','potatoes'],x:['ctom','curry']},
+  inshcur:{n:'Coconut shrimp curry',t:'d',c:'indian',tt:25,mt:'stovetop',i:{shrimp:4,coco:.25,curry:1.5,rice:.5},m:['shrimp'],x:['coco','curry']},
+  infcur:{n:'Tilapia curry with rice',t:'d',c:'indian',tt:30,mt:'stovetop',i:{tilapia:1,ctom:.25,coco:.2,curry:1.5,rice:.5},m:['tilapia'],x:['ctom','coco','curry']},
+  instik:{n:'Salmon tikka with rice',t:'d',c:'indian',tt:30,mt:'oven',i:{salmon:1,tikka:2.5,rice:.5},m:['salmon'],x:['tikka']},
+  inshbir:{n:'Shrimp biryani-style rice',t:'d',c:'indian',tt:40,mt:'one pot',i:{shrimp:3.5,rice:.5,onion:.2,yogurt:.15,curry:1},m:['shrimp','rice'],x:['onion','yogurt','curry']},
+  intcake:{n:'Spiced tuna & potato cakes with cucumber',t:'d',c:'indian',tt:35,mt:'skillet',i:{tuna:.5,potatoes:.3,eggs:.2,curry:1,crumbs:.1,cucumber:.3},m:['tuna','potatoes'],x:['eggs','curry','crumbs']},
+  indal:{n:'Red lentil dal with rice',t:'d',c:'indian',tt:35,mt:'one pot',i:{lentils:.3,ctom:.2,onion:.15,curry:1.5,rice:.5},m:['lentils'],x:['ctom','onion','curry']},
+  inchana:{n:'Chana masala with rice',t:'d',c:'indian',tt:30,mt:'stovetop',i:{chickpeas:.35,ctom:.3,onion:.2,curry:1.5,rice:.5},m:['chickpeas'],x:['ctom','onion','curry']},
+  inaloo:{n:'Aloo matar (potato & pea curry)',t:'d',c:'indian',tt:35,mt:'stovetop',i:{potatoes:.35,peas:3,ctom:.25,curry:1.5,rice:.5},m:['potatoes','peas'],x:['ctom','curry']},
+  inchsaag:{n:'Chickpea & spinach coconut curry',t:'d',c:'indian',tt:25,mt:'stovetop',i:{chickpeas:.3,spinach:2,coco:.2,curry:1,rice:.5},m:['chickpeas'],x:['coco','curry']},
+  inegg:{n:'Egg curry with rice',t:'d',c:'indian',tt:30,mt:'stovetop',i:{eggs:2,ctom:.3,onion:.2,curry:1.5,rice:.5},m:['eggs'],x:['ctom','onion','curry']},
+  inttik:{n:'Tofu tikka masala with rice',t:'d',c:'indian',tt:30,mt:'stovetop',i:{tofu:3.5,tikka:3,rice:.5},m:['tofu'],x:['tikka']},
+  /* ---- Mediterranean ---- */
+  mekofta:{n:'Beef kofta, rice & cucumber yogurt',t:'d',c:'med',tt:35,mt:'oven',i:{beef:.25,onion:.1,rice:.5,cucumber:.3,yogurt:.15},m:['beef'],x:['onion']},
+  megyro:{n:'Ground beef gyro wraps',t:'d',c:'med',tt:25,mt:'skillet',i:{beef:.25,naan:1,cucumber:.3,yogurt:.15,tomato:.3},m:['beef','naan']},
+  mespep:{n:'Greek stuffed peppers with feta',t:'d',c:'med',tt:50,mt:'oven',i:{beef:.2,rice:.25,pepper:.5,ctom:.2,feta:.5},m:['beef','pepper'],x:['rice','ctom']},
+  memous:{n:'Greek beef & potato bake',t:'d',c:'med',tt:60,mt:'oven',i:{beef:.25,potatoes:.4,ctom:.25,onion:.15,milk:.2,parm:.5},m:['beef','potatoes'],x:['ctom','onion','milk']},
+  meblen:{n:'Beef & lentil stew',t:'d',c:'med',tt:50,mt:'one pot',i:{beef:.15,lentils:.2,ctom:.25,carrots:.1,onion:.15},m:['beef','lentils'],x:['ctom','onion']},
+  mesouv:{n:'Pork souvlaki with rice & cucumber',t:'d',c:'med',tt:35,mt:'grill',i:{porkch:.33,lemon:.25,rice:.5,cucumber:.3,yogurt:.15},m:['porkch'],x:['lemon']},
+  mepgyro:{n:'Pork gyro wraps',t:'d',c:'med',tt:30,mt:'skillet',i:{porkch:.3,naan:1,tomato:.3,yogurt:.15,cucumber:.2},m:['porkch','naan']},
+  mesbst:{n:'Sausage & white bean stew',t:'d',c:'med',tt:35,mt:'one pot',i:{isausage:.2,wbeans:.3,ctom:.3,spinach:1,bread:1},m:['isausage','wbeans'],x:['ctom']},
+  meplem:{n:'Lemon pork with pasta & spinach',t:'d',c:'med',tt:30,mt:'skillet',i:{porkch:.3,pasta:2.5,lemon:.25,spinach:1.5},m:['porkch','pasta'],x:['lemon']},
+  mepsheet:{n:'Pork & vegetable sheet pan with potatoes',t:'d',c:'med',tt:40,mt:'oven',i:{porkch:.3,zucchini:.3,pepper:.25,potatoes:.3,lemon:.25},m:['porkch','potatoes'],x:['lemon']},
+  mesalm:{n:'Greek lemon salmon with potatoes',t:'d',c:'med',tt:35,mt:'oven',i:{salmon:1,potatoes:.4,lemon:.25,gbeans:3},m:['salmon','potatoes'],x:['lemon']},
+  meshfeta:{n:'Shrimp with tomatoes & feta over rice',t:'d',c:'med',tt:25,mt:'skillet',i:{shrimp:4,ctom:.3,feta:.75,rice:.5},m:['shrimp'],x:['ctom']},
+  metuna:{n:'Tuna & white bean salad with bread',t:'d',c:'med',tt:15,mt:'no cook',i:{tuna:.5,wbeans:.2,cucumber:.3,tomato:.3,lemon:.25,bread:1},m:['tuna','wbeans']},
+  metilap:{n:'Baked tilapia with tomatoes & rice',t:'d',c:'med',tt:25,mt:'oven',i:{tilapia:1,tomato:.4,lemon:.25,rice:.5},m:['tilapia'],x:['lemon']},
+  meshpas:{n:'Shrimp, spinach & lemon pasta with feta',t:'d',c:'med',tt:20,mt:'stovetop',i:{shrimp:4,pasta:3,spinach:1.5,lemon:.25,feta:.5},m:['shrimp','pasta'],x:['lemon']},
+  mepsal:{n:'Greek pasta salad with chickpeas',t:'d',c:'med',tt:20,mt:'no cook',i:{pasta:2.5,chickpeas:.25,cucumber:.3,tomato:.3,feta:.75},m:['chickpeas','pasta']},
+  mespan:{n:'Spinach & feta rice',t:'d',c:'med',tt:30,mt:'stovetop',i:{rice:.5,spinach:2,feta:.75,lemon:.25,onion:.15},m:['rice','feta'],x:['lemon','onion']},
+  meshak:{n:'Shakshuka with bread',t:'d',c:'med',tt:25,mt:'skillet',i:{eggs:2,ctom:.4,pepper:.25,onion:.15,bread:1},m:['eggs'],x:['ctom','onion']},
+  mefasol:{n:'Greek white bean soup with bread',t:'d',c:'med',tt:40,mt:'one pot',i:{wbeans:.4,carrots:.15,ctom:.25,onion:.15,bread:1},m:['wbeans'],x:['ctom','onion']},
+  mecpst:{n:'Chickpea, potato & spinach stew',t:'d',c:'med',tt:35,mt:'one pot',i:{chickpeas:.3,potatoes:.3,spinach:1.5,ctom:.25},m:['chickpeas','potatoes'],x:['ctom']},
+  memuj:{n:'Lentils & rice with caramelized onions',t:'d',c:'med',tt:45,mt:'one pot',i:{lentils:.25,rice:.35,onion:.35},m:['lentils','rice']},
+  mehbowl:{n:'Roasted vegetable & hummus bowls',t:'d',c:'med',tt:35,mt:'oven',i:{hummus:2,zucchini:.3,pepper:.3,rice:.5,chickpeas:.2},m:['chickpeas','rice'],x:['hummus']},
+  /* ---- Other cuisines ---- */
+  otshep:{n:'Shepherd\'s pie',t:'d',c:'other',tt:60,mt:'oven',i:{beef:.25,potatoes:.4,peas:3,onion:.15,broth:.25,butter:.5,milk:.1},m:['beef','potatoes'],x:['onion','broth','butter','milk']},
+  otswed:{n:'Swedish meatballs over egg noodles',t:'d',c:'other',tt:40,mt:'stovetop',i:{beef:.25,crumbs:.1,eggs:.15,eggnood:3,broth:.3,sourcr:1},m:['beef','eggnood'],x:['crumbs','eggs','broth','sourcr']},
+  otstrog:{n:'Beef stroganoff',t:'d',c:'other',tt:30,mt:'stovetop',i:{beef:.25,mush:2,sourcr:1.5,eggnood:3,onion:.15},m:['beef','eggnood'],x:['sourcr','onion']},
+  otjcur:{n:'Caribbean-style curry chicken & rice',t:'d',c:'other',tt:45,mt:'stovetop',i:{chicken:.3,potatoes:.25,curry:1.5,rice:.5,onion:.15},m:['chicken'],x:['curry','onion']},
+  otcabb:{n:'Smoked sausage with cabbage & potatoes',t:'d',c:'other',tt:35,mt:'skillet',i:{ksausage:3,slaw:3,potatoes:.35,onion:.15},m:['ksausage','potatoes']},
+  otmojo:{n:'Cuban-style mojo pork, rice & black beans',t:'d',c:'other',tt:45,mt:'oven',i:{porkch:.33,limes:.25,garlic:1,rice:.5,bbeans:.25},m:['porkch'],x:['limes','garlic']},
+  otfish:{n:'Oven fish & chips with peas',t:'d',c:'other',tt:35,mt:'oven',i:{tilapia:1,crumbs:.15,eggs:.2,fries:5,peas:3},m:['tilapia','fries'],x:['crumbs','eggs']},
+  otfeij:{n:'Brazilian-style black bean & sweet potato stew',t:'d',c:'other',tt:40,mt:'one pot',i:{bbeans:.4,sweetp:.3,pepper:.25,onion:.15,rice:.5},m:['bbeans','sweetp'],x:['onion']},
+  /* ---- Asian, gluten-free (no soy sauce or teriyaki) ---- */
+  asgshc:{n:'Thai-style coconut shrimp & vegetable curry',t:'d',c:'asian',tt:25,mt:'stovetop',i:{shrimp:4,coco:.25,curry:1,stirfry:3,rice:.5},m:['shrimp'],x:['coco','curry']},
+  asgpnc:{n:'Thai-style peanut chicken & rice',t:'d',c:'asian',tt:30,mt:'skillet',i:{chicken:.3,pb:1.5,coco:.15,limes:.25,rice:.5,broc:2},m:['chicken'],x:['pb','coco','limes']},
+  asgvpb:{n:'Vietnamese-style pork rice noodle bowls',t:'d',c:'asian',tt:30,mt:'skillet',i:{gpork:.25,rnoodles:2.5,cucumber:.3,carrots:.1,limes:.25,garlic:1},m:['gpork','rnoodles'],x:['limes','garlic']},
+  asgbcr:{n:'Coconut beef & vegetable curry with rice',t:'d',c:'asian',tt:30,mt:'stovetop',i:{beef:.25,coco:.2,curry:1,stirfry:3,rice:.5},m:['beef'],x:['coco','curry']},
+  /* ---- Other cuisines, more ---- */
+  otperu:{n:'Peruvian-style lime garlic chicken & green rice',t:'d',c:'other',tt:45,mt:'oven',i:{thighs:.33,limes:.25,garlic:1,rice:.5,spinach:1},m:['thighs'],x:['limes','garlic']},
+  otpapr:{n:'Chicken paprikash with egg noodles',t:'d',c:'other',tt:40,mt:'stovetop',i:{chicken:.3,sourcr:1.5,onion:.2,pepper:.25,eggnood:3,chili:.5},m:['chicken','eggnood'],x:['sourcr','onion','chili']},
+  otmoroc:{n:'Moroccan-style chicken & chickpea stew',t:'d',c:'other',tt:45,mt:'one pot',i:{thighs:.3,chickpeas:.2,ctom:.25,carrots:.1,onion:.15,rice:.4},m:['thighs','chickpeas'],x:['ctom','onion']},
+  otgoul:{n:'Hungarian-style beef goulash with potatoes',t:'d',c:'other',tt:60,mt:'one pot',i:{beef:.25,potatoes:.35,pepper:.25,ctom:.25,onion:.2,chili:.5},m:['beef','potatoes'],x:['ctom','onion','chili']},
+  otginil:{n:'Filipino-style beef & potato giniling with rice',t:'d',c:'other',tt:35,mt:'skillet',i:{beef:.25,potatoes:.2,carrots:.1,peas:2,ctom:.2,rice:.5},m:['beef'],x:['ctom']},
+  otadobo:{n:'Filipino-style pork adobo with rice',t:'d',c:'other',tt:50,mt:'stovetop',i:{porkch:.33,soy:2,garlic:2,rice:.5,gbeans:3},m:['porkch'],x:['soy','garlic']},
+  otschn:{n:'Pork schnitzel with potatoes & slaw',t:'d',c:'other',tt:35,mt:'skillet',i:{porkch:.3,crumbs:.15,eggs:.2,potatoes:.4,slaw:2},m:['porkch','potatoes'],x:['crumbs','eggs']},
+  otcfish:{n:'Caribbean coconut fish stew with rice',t:'d',c:'other',tt:30,mt:'one pot',i:{tilapia:1,coco:.2,pepper:.25,onion:.15,ctom:.2,rice:.5},m:['tilapia'],x:['coco','onion','ctom']},
+  otjfish:{n:'Jerk-style tilapia with rice & beans',t:'d',c:'other',tt:30,mt:'oven',i:{tilapia:1,limes:.25,chili:.5,kidney:.25,rice:.5},m:['tilapia'],x:['limes','chili']},
+  otgshr:{n:'Spanish-style garlic shrimp with potatoes',t:'d',c:'other',tt:30,mt:'skillet',i:{shrimp:4,garlic:2,potatoes:.4,peas:2,lemon:.25},m:['shrimp','potatoes'],x:['garlic','lemon']},
+  otpnut:{n:'West African-style peanut & sweet potato stew',t:'d',c:'other',tt:40,mt:'one pot',i:{sweetp:.35,chickpeas:.25,pb:1.5,ctom:.25,onion:.15,rice:.4},m:['chickpeas','sweetp'],x:['pb','ctom','onion']},
+  otmisir:{n:'Ethiopian-style red lentil stew with rice',t:'d',c:'other',tt:40,mt:'one pot',i:{lentils:.3,ctom:.25,onion:.25,chili:1,rice:.4},m:['lentils'],x:['ctom','onion','chili']},
+  otrpeas:{n:'Caribbean rice & peas with sweet potato',t:'d',c:'other',tt:40,mt:'one pot',i:{kidney:.3,rice:.5,coco:.2,sweetp:.3,onion:.1},m:['kidney','rice'],x:['coco','onion']},
+  otpshr:{n:'Portuguese-style shrimp & tomato rice',t:'d',c:'other',tt:35,mt:'one pot',i:{shrimp:4,ctom:.3,pepper:.25,onion:.15,rice:.5,broth:.5},m:['shrimp','rice'],x:['ctom','onion','broth']},
+  /* ---- breakfasts and lunches ---- */
+  bburr:{n:'Egg & potato breakfast burritos',t:'b',i:{eggs:1.5,tort:1,potatoes:.2,cheddar:.5,salsa:1},m:['eggs','tort']},
+  byog:{n:'Greek yogurt with banana & oats',t:'b',i:{yogurt:.5,bananas:.5,oats:.25},m:['yogurt']},
+  bpbo:{n:'Peanut butter overnight oats (made with water)',t:'b',i:{oats:.5,pb:1,bananas:.5},m:['oats']},
+  btofu:{n:'Tofu scramble & toast',t:'b',i:{tofu:3,spinach:1,bread:1},m:['tofu','bread']},
+  bveg:{n:'Veggie egg scramble & toast',t:'b',i:{eggs:2,pepper:.15,spinach:1,bread:1,butter:.5},m:['eggs','bread']},
+  lturkey:{n:'Turkey & cheese sandwich and apple',t:'l',i:{turkey:2,bread:2,slices:1,apples:.5},m:['turkey','bread']},
+  ltuna:{n:'Tuna salad sandwich and cucumber',t:'l',i:{tuna:.5,bread:2,cucumber:.25},m:['tuna','bread']},
+  lhummus:{n:'Hummus & veggie wraps',t:'l',i:{hummus:2,tort:1,cucumber:.3,carrots:.1},m:['hummus','tort']},
+  lbean:{n:'Bean & cheese burrito and fruit',t:'l',i:{refried:.25,tort:1,cheddar:.75,clems:1},m:['refried','tort']},
+  lcsoup:{n:'Black bean soup cup & chips',t:'l',i:{bbeans:.3,salsa:2,chips:1},m:['bbeans']}
+});
+/* times and methods for the original recipes that existed before, the app's own estimates */
+[['tenders',40,'oven'],['potbar',60,'oven'],['bfd',25,'stovetop'],['bake',50,'oven'],['joes',30,'skillet'],['salmon',25,'oven'],['mac',25,'stovetop'],['bowls',25,'skillet'],['quesa',20,'skillet'],['burrito',25,'stovetop'],['tacos',35,'oven'],['spag',30,'stovetop'],['pizzad',20,'oven'],['marinara',20,'stovetop'],['shrimp',20,'stovetop'],['friedrice',25,'skillet'],['tofurice',25,'skillet'],['teriyaki',25,'stovetop'],['chcurry',35,'stovetop'],['bchicken',35,'stovetop'],['grchick',35,'oven'],['lentil',40,'one pot'],['chpita',15,'no cook']]
+  .forEach(([id,tt,mt])=>{if(BR[id]){BR[id].tt=tt;BR[id].mt=mt}});
+
+
 const LV=[[3,'Avoid completely'],[1,'Not as the main ingredient (fine as a side or mixed in)'],[2,'Only when mixed in (batter, breading, sauce)']];
 const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const PORTS=[[1,'Regular'],[1.25,'Hearty'],[1.5,'Extra']];
@@ -720,16 +981,24 @@ const catsOf=k=>{const out=CATS.filter(c=>c[2].includes(k)).map(c=>c[0]);const i
 function why(rid,L){
   const r=Rx(rid);if(!r)return 'deleted';
   if(r.t==='d'&&S.cui.length&&!S.cui.includes(r.c||'other'))return 'other cuisine';
-  if(isLinkOnly(r)){
-    const checks=[[PROT_CAT[r.protein],'main']].concat((r.has||[]).map(c=>[c,'side']));
-    for(const [c,role] of checks){if(!c)continue;const l=L.cat[c]||0;
-      if(l===3||(l===2&&role!=='mix')||(l===1&&role==='main'))return 'has '+CATS.find(x=>x[0]===c)[1].toLowerCase()}
-    return '';
-  }
+  if(isLinkOnly(r))return linkWhy(r,L);
   for(const k in r.i){
     const role=(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side';
     for(const c of catsOf(k)){const l=L.cat[c]||0;
       if(l===3||(l===2&&role!=='mix')||(l===1&&role==='main'))return 'has '+CATS.find(x=>x[0]===c)[1].toLowerCase()}
+  }
+  return '';
+}
+/* Linked recipes have no ingredient list in the app, so: protein from the recipe card, ingredients named in the title, and a diet only when the source labels it */
+function linkWhy(r,L){
+  const checks=[[PROT_CAT[r.protein],'main']].concat((r.has||[]).map(c=>[c,'side'])).concat((r.key||[]).flatMap(k=>catsOf(k).map(c=>[c,'side'])));
+  for(const [c,role] of checks){if(!c)continue;const l=L.cat[c]||0;
+    if(l===3||(l===2&&role!=='mix')||(l===1&&role==='main'))return 'has '+CATS.find(x=>x[0]===c)[1].toLowerCase()}
+  const stated=r.diet||[];
+  for(const d of S.diet){
+    if(stated.includes(d)||(d==='vegetarian'&&stated.includes('vegan')))continue;
+    if(d==='pescatarian'&&(['fish','shellfish'].includes(r.protein)||stated.includes('vegetarian')||stated.includes('vegan')))continue;
+    return 'not labeled '+((DIETS.find(x=>x[0]===d)||['',d])[1]).toLowerCase()+' by the source';
   }
   return '';
 }
@@ -1222,7 +1491,7 @@ function saveRecipe(){
   const id=ED.id||'u_'+Date.now().toString(36);
   const src=String(ED.src).trim();
   const prev=S.custom.recipes[id]||{},LK=ED.kind==='linked';
-  S.custom.recipes[id]={kind:LK?'linked':'imported',catalogId:prev.catalogId||ED.catalogId||null,srcName:LK?(prev.srcName||ED.srcName||''):'',protein:prev.protein||'',has:prev.has||[],method:prev.method||'',diet:prev.diet||[],total:prev.total||null,
+  S.custom.recipes[id]={kind:LK?'linked':'imported',catalogId:prev.catalogId||ED.catalogId||null,srcName:LK?(prev.srcName||ED.srcName||''):'',protein:prev.protein||'',has:prev.has||[],key:prev.key||[],method:prev.method||'',diet:prev.diet||[],total:prev.total||null,
     n:String(ED.n).trim(),t:ED.t,c:ED.c,serves,prep:String(ED.prep).trim().slice(0,30),cook:String(ED.cook).trim().slice(0,30),i,m,x,steps:LK?'':String(ED.steps).trim(),src:/^https:\/\//.test(src)?src:'',pending,incomplete:warns.map(w=>w.msg)};
   gcItems();closeDlg();renderAll();
 }
@@ -1655,24 +1924,100 @@ const CATALOG=[
   {id:'ll-curry-lentil-soup',s:'ll',n:'Curry Lentil Soup',url:'https://www.loveandlemons.com/curry-lentil-soup/',meal:'dinner',c:'indian',protein:'lentils',method:'one pot',diet:['vegetarian','vegan']},
   {id:'ll-lentil-sweet-potato-stew',s:'ll',n:'Curried Red Lentil Sweet Potato Stew',url:'https://www.loveandlemons.com/curried-red-lentil-sweet-potato-stew/',meal:'dinner',c:'indian',protein:'lentils',method:'one pot',diet:['vegetarian','vegan','gf']}
 ];
+/* linked recipes added Dec 2026: servings, times and main protein are as shown on each recipe card when checked; key = main ingredients named in the recipe's title */
+const L2=(s,slug,n,meal,c,protein,serves,prep,cook,method,key,diet)=>({id:s+'-'+slug,s,n,url:(s==='bb'?'https://www.budgetbytes.com/':s==='rte'?'https://www.recipetineats.com/':'https://www.loveandlemons.com/')+slug+'/',meal,c,protein,serves,prep,cook,method,key,diet:diet||[],checked:'2026-12-05'});
+CATALOG.push(
+  L2('bb','chicken-enchiladas','Chicken Enchiladas','dinner','mexican','chicken',4,20,30,'oven',['chicken','tort','ench']),
+  L2('bb','green-chile-chicken-enchiladas','Green Chile Chicken Enchiladas','dinner','mexican','chicken',6,25,45,'oven',['chicken','tort']),
+  L2('bb','oven-fajitas','Sheet Pan Chicken Fajitas','dinner','mexican','chicken',4,15,40,'oven',['chicken','pepper','tort']),
+  L2('bb','chipotle-chicken-tacos','Chipotle Chicken Tacos','dinner','mexican','chicken',6,10,40,'stovetop',['chicken','tort']),
+  L2('bb','chicken-nachos','Chicken Nachos','dinner','mexican','chicken',8,10,20,'oven',['chicken','chips','cheddar']),
+  L2('bb','chicken-enchilada-soup','Chicken Enchilada Soup','dinner','mexican','chicken',6,10,60,'stovetop',['chicken']),
+  L2('bb','chipotle-lime-chicken-and-rice','Chipotle Lime Chicken and Rice','dinner','mexican','chicken',4,10,30,'one pot',['chicken','rice','limes']),
+  L2('bb','taco-chicken-bowls','Slow Cooker Chicken Taco Bowls','dinner','mexican','chicken',6,10,480,'slow cooker',['chicken']),
+  L2('bb','baked-chicken-chimichangas','Baked Chicken Chimichangas','dinner','mexican','chicken',4,15,30,'oven',['chicken','tort']),
+  L2('bb','slow-cooker-chicken-tortilla-soup','Slow Cooker Chicken Tortilla Soup','dinner','mexican','chicken',6,10,240,'slow cooker',['chicken','ctort']),
+  L2('rte','mexican-shredded-chicken','Mexican Shredded Chicken','dinner','mexican','chicken','5-6',10,240,'slow cooker',['chicken']),
+  L2('rte','one-pot-mexican-chicken-rice','One Pot Mexican Chicken and Rice','dinner','mexican','chicken',5,15,50,'oven',['chicken','rice']),
+  L2('rte','chicken-enchiladas','Chicken Enchiladas','dinner','mexican','chicken',8,20,45,'oven',['chicken','tort','ench']),
+  L2('rte','mexican-grilled-chicken-tacos','Mexican Grilled Chicken Tacos','dinner','mexican','chicken','4-5',5,10,'grill',['chicken','tort']),
+  L2('bb','beef-enchiladas','Beef Enchiladas','dinner','mexican','beef',6,10,50,'oven',['beef','tort','ench']),
+  L2('bb','ground-beef-fajitas','Ground Beef Fajitas','dinner','mexican','beef',4,12,18,'skillet',['beef','pepper','tort']),
+  L2('bb','baked-beef-black-bean-tacos','Crispy Baked Beef Tacos','dinner','mexican','beef',5,15,20,'oven',['beef','tort']),
+  L2('bb','taco-casserole','Taco Casserole','dinner','mexican','beef',8,15,30,'oven',['beef']),
+  L2('bb','birria-tacos','Birria Tacos','dinner','mexican','beef',8,15,480,'slow cooker',['beef','tort']),
+  L2('bb','slow-cooker-carnitas','Slow Cooker Carnitas','dinner','mexican','pork',8,15,315,'slow cooker',['porkch']),
+  L2('bb','chorizo-sweet-potato-skillet','Chorizo Sweet Potato Skillet','dinner','mexican','pork',6,10,45,'skillet',['sweetp']),
+  L2('bb','chili-rubbed-pulled-pork','Slow Cooker Chili Rubbed Pulled Pork','dinner','mexican','pork',6,10,240,'slow cooker',['porkch']),
+  L2('bb','fish-tacos-with-slaw','Fish Tacos with Slaw','dinner','mexican','fish',4,10,20,'skillet',['slaw','tort']),
+  L2('bb','tajin-shrimp-tacos','Tajín Shrimp Tacos','dinner','mexican','shellfish',null,null,null,'skillet',['shrimp','tort']),
+  L2('bb','blackened-shrimp-tacos','Blackened Shrimp Tacos','dinner','mexican','shellfish','6 tacos',30,10,'skillet',['shrimp','tort']),
+  L2('bb','cheese-enchiladas','Easy Cheese Enchiladas','dinner','mexican','cheese',4,15,30,'oven',['cheddar','tort','ench'],['vegetarian']),
+  L2('bb','black-bean-avocado-enchiladas','Black Bean and Avocado Enchiladas','dinner','mexican','beans',5,20,30,'oven',['bbeans','tort'],['vegetarian','vegan']),
+  L2('bb','chipotle-portobello-oven-fajitas','Sheet Pan Portobello Fajitas','dinner','mexican','none',4,15,40,'oven',['mush','pepper','tort'],['vegetarian','vegan']),
+  L2('bb','spiced-chickpea-tostadas','Spiced Chickpea Tostadas','dinner','mexican','chickpeas','6 tostadas',15,5,'skillet',['chickpeas','ctort']),
+  L2('ll','enchiladas-verdes','Enchiladas Verdes','dinner','mexican','beans',4,null,null,'oven',['tort'],['vegetarian']),
+  L2('ll','vegetarian-enchiladas','Vegetarian Black Bean Enchiladas','dinner','mexican','beans','3-4',15,50,'oven',['bbeans','tort'],['vegetarian']),
+  L2('bb','easy-orange-chicken','Easy Orange Chicken','dinner','asian','chicken',4,10,15,'skillet',['chicken']),
+  L2('bb','beef-cabbage-stir-fry','Beef and Cabbage Stir Fry','dinner','asian','beef',4,15,15,'stovetop',['beef','slaw']),
+  L2('bb','egg-roll-in-a-bowl','Egg Roll in a Bowl','dinner','asian','chicken',4,5,25,'skillet',['gturkey','slaw']),
+  L2('bb','lime-shrimp-dragon-noodles','Lime Shrimp Dragon Noodles','dinner','asian','shellfish','2-4',10,20,'stovetop',['shrimp','limes']),
+  L2('bb','peanut-tofu-noodle-bowls','Peanut Tofu Noodle Bowls','dinner','asian','tofu',4,40,15,'stovetop',['tofu','pb'],['vegetarian']),
+  L2('bb','chicken-cacciatore','Chicken Cacciatore','dinner','italian','chicken',6,20,40,'stovetop',['chicken']),
+  L2('bb','bolognese','Bolognese','dinner','italian','beef','8 cups',10,225,'stovetop',['beef']),
+  L2('bb','zuppa-toscana','Zuppa Toscana','dinner','italian','pork',8,15,30,'one pot',['isausage']),
+  L2('bb','tuscan-salmon-skillet','Tuscan Salmon Skillet','dinner','italian','fish',5,10,20,'skillet',['salmon']),
+  L2('bb','eggplant-parmesan','Eggplant Parmesan','dinner','italian','cheese',9,70,60,'oven',['parm'],['vegetarian']),
+  L2('bb','lentil-bolognese','Lentil Bolognese','dinner','italian','lentils',4,10,45,'stovetop',['lentils'],['vegetarian','vegan']),
+  L2('bb','butter-chicken','Butter Chicken','dinner','indian','chicken',4,10,25,'skillet',['chicken','butter']),
+  L2('bb','tofu-spinach-and-green-pea-curry','Tofu, Spinach, and Green Pea Curry','dinner','indian','tofu',5,25,18,'stovetop',['tofu','spinach','peas']),
+  L2('bb','creamy-coconut-curry-lentils-with-spinach','Creamy Coconut Curry Lentils with Spinach','dinner','indian','lentils',4,5,40,'stovetop',['lentils','coco','spinach'],['vegetarian','vegan']),
+  L2('bb','curried-chickpeas-spinach','Curried Chickpeas with Spinach','dinner','indian','chickpeas',4,5,20,'skillet',['chickpeas','spinach'],['vegetarian','vegan']),
+  L2('bb','greek-chicken-and-orzo','Greek Chicken and Orzo','dinner','med','chicken',4,15,30,'skillet',['chicken']),
+  L2('bb','chicken-shawarma','Chicken Shawarma','dinner','med','chicken',4,10,15,'grill',['chicken']),
+  L2('bb','sheet-pan-doner-kebab','Sheet Pan Doner Kebab','dinner','med','beef',4,15,18,'oven',['beef']),
+  L2('bb','falafel','Easy Homemade Falafel','dinner','med','chickpeas','19 falafel',90,10,'skillet',['chickpeas']),
+  L2('bb','mediterranean-tuna-salad','Mediterranean Tuna Salad','lunch','med','fish',6,20,0,'no cook',['tuna']),
+  L2('bb','classic-homemade-meatloaf','Classic Homemade Meatloaf','dinner','american','beef','7 slices',15,50,'oven',['beef']),
+  L2('bb','smothered-pork-chops','Smothered Pork Chops','dinner','american','pork',4,15,20,'skillet',['porkch']),
+  L2('bb','slow-cooker-pulled-pork','Slow Cooker Pulled Pork','dinner','american','pork',8,15,240,'slow cooker',['porkch']),
+  L2('bb','tuna-noodle-casserole','Tuna Noodle Casserole','dinner','american','fish',6,10,55,'oven',['tuna','eggnood']),
+  L2('bb','garlic-butter-baked-cod','Easy Garlic Butter Baked Cod','dinner','american','fish',4,10,20,'oven',['garlic','butter']),
+  L2('bb','shrimp-boil','Shrimp Boil','dinner','american','shellfish',6,10,15,'one pot',['shrimp']),
+  L2('bb','black-bean-burgers','Black Bean Burgers','dinner','american','beans',6,30,15,'skillet',['bbeans'],['vegetarian']),
+  L2('bb','smoky-potato-chickpea-stew','Smoky Potato Chickpea Stew','dinner','american','chickpeas',6,10,60,'stovetop',['potatoes','chickpeas'],['vegetarian','vegan']),
+  L2('bb','chuletas-guisadas','Chuletas Guisadas (Puerto Rican Stewed Pork Chops)','dinner','other','pork',4,5,20,'stovetop',['porkch']),
+  L2('bb','african-peanut-stew-vegan','Vegan Peanut Stew','dinner','other','none',6,10,45,'stovetop',['pb'],['vegetarian','vegan'])
+);
+/* main ingredients named in the titles of the linked recipes added earlier */
+const KEY0={'bb-roast-chicken-veg':['chicken'],'bb-black-beans-rice':['bbeans','rice'],'bb-bean-cheese-burritos':['bbeans','cheddar','tort'],'bb-vegan-red-beans':['kidney','rice'],'bb-bbq-beef-beans':['beef','bbq'],'bb-burrito-bowls':['bbeans','rice'],'bb-pr-rice-beans':['rice','pinto'],'bb-tomato-herb-rice':['rice','wbeans','spinach'],'bb-greek-chicken-stew':['chicken'],'bb-artichoke-chicken':['chicken'],'bb-buffalo-chicken-pizza':['chicken'],
+  'rte-thai-peanut-noodles':['chicken','pb'],'rte-med-baked-chicken':['chicken'],'rte-lemon-garlic-potato-bake':['chicken','lemon','garlic','potatoes'],'rte-chicken-stroganoff':['chicken'],'rte-gravy-baked-chicken':['chicken'],'rte-chili-mac':['beef','cheddar'],'rte-asian-beef-bowls':['beef','rice'],'rte-lemon-pepper-chicken':['chicken','lemon'],
+  'll-black-bean-burger':['bbeans','buns'],'ll-chickpea-curry':['chickpeas'],'ll-curry-lentil-soup':['lentils'],'ll-lentil-sweet-potato-stew':['lentils','sweetp']};
+CATALOG.forEach(c=>{if(!c.key)c.key=KEY0[c.id]||[]});
+
 const MEALS=[['dinner','Dinner','d'],['lunch','Lunch','l'],['breakfast','Breakfast','b'],['side','Side','s'],['snack','Snack','n']];
 const mealOfT=t=>(MEALS.find(m=>m[2]===t)||MEALS[0])[0];
 const PROTEINS=[['chicken','Chicken & turkey'],['beef','Beef'],['pork','Pork'],['fish','Fish'],['shellfish','Shellfish'],['eggs','Eggs'],['beans','Beans'],['lentils','Lentils'],['chickpeas','Chickpeas'],['tofu','Tofu'],['cheese','Cheese'],['none','Other / none']];
 const METHODS=['oven','stovetop','skillet','one pot','slow cooker','grill'];
 const PROT_CAT={chicken:'poultry',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',eggs:'eggs',beans:'legumes',lentils:'legumes',chickpeas:'legumes',tofu:'soy',cheese:'dairy'};
-const PROT_KEYS={chicken:['chicken','turkey'],beef:['beef'],pork:['sausage'],fish:['salmon'],shellfish:['shrimp'],eggs:['eggs'],beans:['bbeans'],lentils:['lentils'],chickpeas:['chickpeas'],tofu:['tofu'],cheese:['cheddar','mozz','slices']};
+const PROT_KEYS={chicken:['chicken','turkey','thighs','gturkey'],beef:['beef'],pork:['sausage','porkch','gpork','isausage','ksausage'],fish:['salmon','tilapia','tuna'],shellfish:['shrimp'],tofu:['tofu'],beans:['bbeans','pinto','refried','kidney','wbeans'],lentils:['lentils'],chickpeas:['chickpeas','hummus'],eggs:['eggs'],cheese:['cheddar','mozz','slices','feta','parm','yogurt']};
+const PROT_OF=k=>{for(const [p,ks] of Object.entries(PROT_KEYS))if(ks.includes(k))return p;const it=S.custom.items[k];if(it&&it.cat){const m={poultry:'chicken',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',legumes:'beans',eggs:'eggs',soy:'tofu'}[it.cat];if(m)return m}return null};
 const DIETS_D=[['vegetarian','Vegetarian'],['vegan','Vegan'],['gf','Gluten-free'],['df','Dairy-free']];
 const kindOf=id=>BR[id]?'original':(S.custom.recipes[id]&&S.custom.recipes[id].kind==='linked')?'linked':'imported';
 const isLinkOnly=r=>r&&r.kind==='linked'&&!Object.keys(r.i||{}).length;
+/* main protein: the first protein among the main ingredients; if none is main, the strongest protein that isn't only mixed in (like egg in batter), in the order of PROT_KEYS. Linked recipes without ingredients use the protein on the recipe card. */
 function proteinOf(r){
-  if(r.protein)return r.protein;
-  for(const k of (r.m||[]).concat(Object.keys(r.i||{}))){for(const [p,ks] of Object.entries(PROT_KEYS))if(ks.includes(k))return p}
+  const keys=Object.keys(r.i||{});
+  if(!keys.length)return r.protein||(r.key||[]).map(PROT_OF).find(Boolean)||'none';
+  for(const k of (r.m||[]))if(PROT_OF(k))return PROT_OF(k);
+  const rest=keys.filter(k=>!(r.x||[]).includes(k)).map(PROT_OF).filter(Boolean);
+  for(const p of Object.keys(PROT_KEYS))if(rest.includes(p))return p;
   return 'none';
 }
 /* diet worked out from ingredients when we have them; otherwise only what the source states */
 function dietOf(r){
   const keys=Object.keys(r.i||{});
-  if(!keys.length)return r.diet||[];
+  if(!keys.length){const d=(r.diet||[]).slice();if(d.includes('vegan')&&!d.includes('vegetarian'))d.push('vegetarian');return d}
   const cats=new Set(keys.flatMap(k=>catsOf(k)));
   const meat=['beef','pork','poultry','fish','shellfish'].some(c=>cats.has(c));
   const out=[];
@@ -1696,7 +2041,7 @@ function srcLine(r){
 function saveCatalog(cid){
   const c=CATALOG.find(x=>x.id===cid);if(!c)return null;
   const id='x_'+cid;
-  if(!S.custom.recipes[id])S.custom.recipes[id]={kind:'linked',catalogId:cid,n:c.n,t:(MEALS.find(m=>m[0]===c.meal)||MEALS[0])[2],c:c.c,srcName:SRC[c.s].name,src:c.url,serves:c.serves||'',prep:c.prep?c.prep+' min':'',cook:c.cook?c.cook+' min':'',total:c.total||null,protein:c.protein,has:c.has||[],method:c.method||'',diet:c.diet||[],i:{},m:[],x:[],steps:'',pending:[],incomplete:[]};
+  if(!S.custom.recipes[id])S.custom.recipes[id]={kind:'linked',catalogId:cid,n:c.n,t:(MEALS.find(m=>m[0]===c.meal)||MEALS[0])[2],c:c.c,srcName:SRC[c.s].name,src:c.url,serves:c.serves||'',prep:c.prep?c.prep+' min':'',cook:c.cook?c.cook+' min':'',total:c.total||null,protein:c.protein,has:c.has||[],key:c.key||[],method:c.method||'',diet:c.diet||[],i:{},m:[],x:[],steps:'',pending:[],incomplete:[]};
   return id;
 }
 
@@ -1709,16 +2054,17 @@ function discoverItems(){
   const push=(o)=>{
     const keys=o.keys||[];
     if(keys.length){o.shared=keys.filter(k=>onList.has(k));o.pantry=keys.filter(k=>have.has(k));o.score=o.shared.length+o.pantry.length}
-    else{const pk=(PROT_KEYS[o.protein]||[]).filter(k=>onList.has(k)||have.has(k));o.shared=[];o.pantry=[];o.protHit=pk.length?pk:null;o.score=pk.length?0.5:0}
+    else{const tk=(o.tkey||[]).concat(PROT_KEYS[o.protein]||[]);o.shared=[];o.pantry=[];const hit=[...new Set(tk.filter(k=>onList.has(k)||have.has(k)))];o.protHit=hit.length?hit:null;o.score=hit.length?hit.length*0.5:0}
     out.push(o)};
   Object.entries(BR).forEach(([id,r])=>{if(r.t==='*'||id==='leftl')return;
-    push({id,kind:'original',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:'',total:null,diet:dietOf(r),keys:Object.keys(r.i),src:null})});
+    push({id,kind:'original',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.mt||'',total:r.tt||null,approx:true,diet:dietOf(r),keys:Object.keys(r.i),src:null})});
   Object.entries(S.custom.recipes).forEach(([id,r])=>{
-    push({id,kind:r.kind==='linked'?'linked':'imported',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.method||'',total:r.total||(minsOf(r.prep)+minsOf(r.cook))||null,diet:dietOf(r),keys:Object.keys(r.i||{}),r,srcName:r.srcName||'',src:r.src||'',linkOnly:isLinkOnly(r),saved:true})});
+    push({id,kind:r.kind==='linked'?'linked':'imported',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.method||'',total:r.total||(minsOf(r.prep)+minsOf(r.cook))||null,diet:dietOf(r),keys:Object.keys(r.i||{}),tkey:isLinkOnly(r)?(r.key||[]):[],serves:r.serves,r,srcName:r.srcName||'',src:r.src||'',linkOnly:isLinkOnly(r),saved:true})});
   CATALOG.forEach(c=>{if(saved.has(c.id))return;
-    push({id:'cat:'+c.id,cid:c.id,kind:'linked',n:c.n,meal:c.meal,c:c.c,protein:c.protein,method:c.method||'',total:c.total||((c.prep||0)+(c.cook||0))||null,serves:c.serves,diet:c.diet||[],keys:[],srcName:SRC[c.s].name,src:c.url,linkOnly:true,saved:false,catalog:c})});
+    push({id:'cat:'+c.id,cid:c.id,kind:'linked',n:c.n,meal:c.meal,c:c.c,protein:c.protein,method:c.method||'',total:c.total||((c.prep||0)+(c.cook||0))||null,serves:c.serves,diet:dietOf({diet:c.diet}),keys:[],tkey:c.key||[],srcName:SRC[c.s].name,src:c.url,linkOnly:true,saved:false,catalog:c})});
   return out;
 }
+const DLIM=150;
 function renderDiscover(){
   const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked};
   const L=levels();
@@ -1730,23 +2076,24 @@ function renderDiscover(){
     if(f.m&&o.method!==f.m)return false;
     if(f.d&&!o.diet.includes(f.d))return false;
     if(f.k){if(f.k.startsWith('src:')){const sid=o.catalog?o.catalog.s:o.r&&o.r.catalogId?(CATALOG.find(c=>c.id===o.r.catalogId)||{}).s:null;if(sid!==f.k.slice(4))return false}else if(o.kind!==f.k)return false}
-    if(f.ing){const names=o.keys.map(k=>I(k)?I(k).n.toLowerCase():'');const hay=(o.n+' '+o.protein+' '+names.join(' ')).toLowerCase();if(!f.ing.split(/[,\s]+/).filter(Boolean).every(w=>hay.includes(w)))return false}
+    if(f.ing){const names=o.keys.concat(o.tkey||[]).map(k=>I(k)?I(k).n.toLowerCase():'');const hay=(o.n+' '+o.protein+' '+names.join(' ')).toLowerCase();if(!f.ing.split(/[,\s]+/).filter(Boolean).every(w=>hay.includes(w)))return false}
     return true});
   if(f.best)items.sort((a,b)=>b.score-a.score||a.n.localeCompare(b.n));else items.sort((a,b)=>a.kind.localeCompare(b.kind)||a.n.localeCompare(b.n));
   const KN={original:'Original',linked:'Linked',imported:'Imported'};
   const days=S.days.map((d,i)=>[i,DAYN[i]]);
-  $('dfCount').textContent=`${items.length} recipe${items.length===1?'':'s'}`;
-  $('dfList').innerHTML=items.length?items.slice(0,80).map((o,ix)=>{
+  $('dfCount').textContent=`${items.length} recipe${items.length===1?'':'s'}${items.length>DLIM?` · showing the first ${DLIM}, narrow the filters to see others`:''}`;
+  $('dfList').innerHTML=items.length?items.slice(0,DLIM).map((o,ix)=>{
     const cn=(CUIS.find(c=>c[0]===o.c)||['', 'Other'])[1],pn=(PROTEINS.find(p=>p[0]===o.protein)||['',''])[1];
     const t=o.meal==='dinner'?'d':o.meal==='lunch'?'l':o.meal==='breakfast'?'b':'';
-    const block=!o.catalog&&why(o.id,L);
-    const ov=o.shared.length||o.pantry.length?`<div class="q okline">Uses ${o.shared.length} item${o.shared.length===1?'':'s'} already on your list${o.shared.length?' ('+esc(o.shared.slice(0,4).map(k=>I(k).n).join(', '))+')':''}${o.pantry.length?` and ${o.pantry.length} you already have`:''}.</div>`:o.protHit?`<div class="q okline">Uses ${esc(pn.toLowerCase())}, which is already on your list. Exact ingredients are on the original page.</div>`:'';
+    const block=o.catalog?linkWhy(o.catalog,L):why(o.id,L);
+    const ov=o.shared.length||o.pantry.length?`<div class="q okline">Uses ${o.shared.length} item${o.shared.length===1?'':'s'} already on your list${o.shared.length?' ('+esc(o.shared.slice(0,4).map(k=>I(k).n).join(', '))+')':''}${o.pantry.length?` and ${o.pantry.length} you already have`:''}.</div>`:o.protHit?`<div class="q okline">Shares ${esc(o.protHit.map(k=>I(k).n.toLowerCase()).join(', '))} with your list. Check the original for the full ingredient list.</div>`:'';
     const cost=o.keys.length?` · $${perServing(o.id).toFixed(2)}/serving`:'';
     return `<article class="dcard">
       <div class="dtop"><span class="pill k-${o.kind}">${KN[o.kind]}</span>${o.srcName?`<span class="srcname">${esc(o.srcName)}</span>`:o.kind==='original'?'<span class="srcname">Written for this app</span>':''}</div>
       <h4>${esc(o.n)}</h4>
-      <div class="q">${esc([MEALS.find(m=>m[0]===o.meal)[1],cn,pn,o.method,o.total?o.total+' min':'time not listed',o.serves?'serves '+o.serves:''].filter(Boolean).join(' · '))}${cost}${o.diet.length?' · '+esc(o.diet.map(d=>(DIETS_D.find(x=>x[0]===d)||['',d])[1]).join(', '))+(o.keys.length?'':' (as stated by the source)'):''}</div>
+      <div class="q">${esc([MEALS.find(m=>m[0]===o.meal)[1],cn,pn,o.method,o.total?(o.approx?'about ':'')+o.total+' min':'time not listed',o.serves?(/^[0-9.\-–]+$/.test(String(o.serves))?'serves '+o.serves:'makes '+o.serves):(o.kind==='linked'?'servings on the original':'')].filter(Boolean).join(' · '))}${cost}${o.diet.length?' · '+esc(o.diet.map(d=>(DIETS_D.find(x=>x[0]===d)||['',d])[1]).join(', '))+(o.keys.length?'':' (as stated by the source)'):''}</div>
       ${ov}
+      ${o.tkey&&o.tkey.length?`<div class="q">In the name: ${esc(o.tkey.map(k=>I(k)?I(k).n.toLowerCase():k).join(', '))}</div>`:''}
       ${o.linkOnly?`<div class="q">Instructions and ingredients stay on ${esc(o.srcName)}. ${o.saved?'Add the ingredients yourself to put it on your grocery list.':'Save it, then add its ingredients to plan with it.'}</div>`:''}
       ${block?`<div class="q flagtxt">${esc(block==='other cuisine'?'Not in your chosen cuisines.':block[0].toUpperCase()+block.slice(1)+', which you asked to limit.')}</div>`:''}
       <div class="acts">${o.src?`<a class="btn sm orig" href="${esc(o.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}

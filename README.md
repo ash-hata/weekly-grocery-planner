@@ -87,6 +87,36 @@ AI prices are never marked Verified automatically. Prices more than 14 days old,
 
 The app reads package sizes (oz, lb, g, kg, fl oz, gallons, quarts, pints, ml, liters, counts and dozens) and compares stores by price per ounce, fluid ounce or item, not by package price. Each store's total uses that store's own package size, so a 32 oz bag is bought once instead of two 16 oz bags. When sizes can't be compared (for example "each" against ounces), the price is used per package and flagged. A simple word check flags products whose names don't match the list item.
 
+## Recipe library
+
+304 recipes in total: 220 original (written for this app, with full ingredients) and 84 linked, with no duplicates by recipe or link. 282 are dinners.
+
+Every cuisine has at least 5 dinners for each of chicken, beef, pork and seafood, and at least 5 for each diet (vegetarian, vegan, gluten-free and dairy-free). Counts are of original and linked recipes together:
+
+| Dinners | Chicken | Beef | Pork | Seafood | Meatless | Vegetarian | Vegan | Gluten-free | Dairy-free |
+|---|---|---|---|---|---|---|---|---|---|
+| American & Southern | 8 | 7 | 7 | 9 | 12 | 12 | 7 | 14 | 14 |
+| Mexican | 27 | 11 | 7 | 8 | 19 | 16 | 7 | 28 | 17 |
+| Italian | 6 | 6 | 6 | 7 | 11 | 11 | 6 | 5 | 10 |
+| Asian | 9 | 7 | 6 | 7 | 7 | 7 | 5 | 6 | 29 |
+| Indian | 7 | 5 | 5 | 5 | 13 | 12 | 10 | 26 | 17 |
+| Mediterranean | 7 | 6 | 5 | 5 | 11 | 9 | 5 | 14 | 14 |
+| Other | 5 | 5 | 5 | 5 | 6 | 5 | 5 | 15 | 17 |
+
+**Mexican dinners: 72** (39 original, 33 linked). By protein: chicken 27 (13 original, 14 linked), beef 11, pork 7, seafood 8. Vegetarian: 16 (11 original, 5 linked), of which 7 are vegan. Three meatless linked recipes aren't counted as vegetarian because their sources don't label them that way. Chicken enchiladas appear 3 times (this app's own, Budget Bytes and RecipeTin Eats) and beef enchiladas twice. These are different recipes, but if you count by dish name there are 69 different Mexican dinners.
+
+How recipes are classified:
+
+- **Main protein:** for recipes with ingredients, this is the first protein among the main ingredients. If no main ingredient is a protein, it's the strongest protein that isn't only mixed in, so egg in pancake batter doesn't count but sausage on the side does. For linked recipes, it's the protein shown on the source's recipe card.
+- **Diet:** for recipes with ingredients, this is worked out from the ingredients. For linked recipes, a diet label appears only where the source states it. When you set a diet, linked recipes the source doesn't label that way are left out of your meal menus.
+- **Time and method:** original recipes show the app's own estimate ("about 35 min"). Linked recipes show the times on the source's recipe card.
+
+The 61 linked recipes added in December 2026 were each checked on the source's recipe card: servings, prep and cook time, and main protein. That check caught two cases where the title alone would have misled: Egg Roll in a Bowl uses turkey, and the Doner Kebab uses beef. One recipe (Tajín Shrimp Tacos) lists no servings or times, so the app says so.
+
+Linked recipes don't include the source's ingredient list or instructions, because the sites ask that these not be republished. Instead, each shows the main ingredients named in its title, so it can match your grocery list and avoid lists. Use **Add ingredients** to put one on your grocery list.
+
+New ingredients added for these recipes include corn tortillas, salsa, enchilada sauce, peppers, pork, tilapia and others, 45 in all. Their starting prices are typical discount-grocer estimates that weren't checked at a store, and they show as Estimated until you or an AI check them.
+
 ## Recipe discovery and outside sources
 
 Tap **Discover recipes** (in the week section and above My recipes) to browse three kinds of recipes:
@@ -117,7 +147,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 64 of 64 checks passed:
+Run in a headless Chromium browser with no Claude features available. 67 of 67 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -128,10 +158,11 @@ Run in a headless Chromium browser with no Claude features available. 64 of 64 c
 - Older saved data (recipes, meal plan, stores, prices) loads unchanged after the upgrade.
 - The budget planner, price request and recipe import all work without Claude.
 - **Discovery:** 14 new checks. Discover opens with all sources, and the three recipe types are labeled. Every View Original Recipe link opens the source in a new tab. Protein, diet, time and source filters work, and there are search buttons for all five sites. Adding a linked recipe to Saturday saves its link and source but no instructions, ingredients or images. Its day card keeps "From RecipeTin Eats" and the original link. The editor hides steps for linked recipes. Pasted ingredients are merged in, the link is kept, and pasted steps are dropped.
+- **Library coverage:** 3 checks through the Discover filters. Mexican dinners number at least 20, with at least 10 chicken. Every cuisine has 5+ dinners for chicken, beef, pork and each diet. Protein is worked out from ingredients (for example, sausage in Breakfast for dinner).
 
 ## Limitations
 
-- Linked recipes are a fixed list of 23 that ships with the app. Finding more uses web search; the app can't fetch new ones by itself.
+- Linked recipes are a fixed list of 84 that ships with the app. Finding more uses web search; the app can't fetch new ones by itself.
 - Linked recipe links can break if a site moves a page. Sides and snacks can be saved but not yet planned on a day.
 - **No automatic price lookups.** Browsers don't let a web page read other websites (CORS), and grocery sites block automated access. Prices come from you or from an AI you run yourself. Automatic lookups would need a server and usually a paid data service; none is included.
 - **The app can't check an AI's sources.** It can't open links, so "AI-researched" means an AI said so and gave a link. Only you can mark a price Verified.
