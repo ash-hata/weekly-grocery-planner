@@ -183,11 +183,11 @@ body.over .mini .mt{background:#6B2E22}
   <div class="cols">
     <section class="mealcol" aria-label="This week's meals">
       <div class="colh"><h2>This week's meals</h2><span class="meta" id="cookCount"></span></div>
-      <div class="acts"><button class="btn pri" id="planBtn">Plan my week to fit my budget</button><button class="btn" id="shuffleBtn">Shuffle dinners</button><button class="btn" id="fixBtn">Replace meals that don't fit</button><button class="btn" id="addRecBtn">+ Add a recipe</button></div>
+      <div class="acts"><button class="btn pri" id="planBtn">Plan my week to fit my budget</button><button class="btn" id="shuffleBtn">Shuffle dinners</button><button class="btn" id="fixBtn">Replace meals that don't fit</button><button class="btn" id="addRecBtn">+ Add a recipe</button><button class="btn" id="discBtn">Discover recipes</button></div>
       <div id="fitMsg" role="status" hidden></div>
       <div id="days" style="display:flex;flex-direction:column;gap:14px"></div>
       <section class="card mine" aria-label="My recipes">
-        <div class="colh" style="margin-bottom:6px"><h3 style="font-size:20px">My recipes</h3><button class="btn" id="addRecBtn2">+ Add a recipe</button></div>
+        <div class="colh" style="margin-bottom:6px"><h3 style="font-size:20px">My recipes <span class="meta" id="mineCount" style="font-family:Inter,sans-serif;font-weight:500"></span></h3><div class="acts"><button class="btn" id="discBtn2">Discover recipes</button><button class="btn" id="addRecBtn2">+ Add a recipe</button></div></div>
         <div id="mineList"></div>
         <p class="hint" id="syncMsg" hidden></p>
       </section>
@@ -375,6 +375,54 @@ dialog::backdrop{background:rgba(22,32,22,.55)}
 .datamsg.good{color:var(--herb-ink);font-weight:600}
 .datamsg.bad{color:var(--warn);font-weight:600}
 </style>
+
+<style>
+.pill.k-original{background:var(--tag-bg);color:var(--tag-text)}
+.pill.k-linked{background:#E5EEF8;color:#1F4466}
+.pill.k-imported{background:var(--herb-tint);color:var(--herb-ink)}
+:root[data-mode=dark] .pill.k-linked{background:#1E2C3A;color:#A9C8E8}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .pill.k-linked{background:#1E2C3A;color:#A9C8E8}}
+.btn.orig{display:inline-flex;align-items:center;text-decoration:none;color:var(--herb-ink);border-color:var(--herb)}
+.attrib{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--text-muted);padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.attrib>span{flex:1 1 220px}
+.linkban{border:1px solid var(--border);border-left:4px solid #3A6EA5;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface-2)}
+#discDlg{width:min(980px,calc(100vw - 24px))}
+.dfil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:760px){.dfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
+.dcard{border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.dcard h4{margin:0;font:600 17px Inter,sans-serif}
+.dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.srcname{font-size:13px;font-weight:600;color:var(--text-muted)}
+.okline{color:var(--herb-ink)!important;font-weight:600}
+.addplan{display:inline-flex;gap:6px;align-items:center}
+.addplan .sel{width:auto;min-height:40px}
+.dsrc{margin:0;padding-left:18px;font-size:14px;color:var(--text-muted)}
+.dsrc li{margin:4px 0}
+</style>
+<dialog id="discDlg" aria-labelledby="discTitle">
+  <div class="dh2"><h2 id="discTitle">Discover recipes</h2><button class="x" id="closeDisc" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dbody">
+    <p class="hint" style="margin:0"><b>Original</b> recipes are written for this app. <b>Linked</b> recipes come from free recipe sites and open on those sites; the app keeps only the title, the link and its own labels, never their instructions or photos. <b>Imported</b> recipes are ones you added.</p>
+    <div class="dfil">
+      <label class="fld"><span class="lbl">Meal</span><select class="sel" id="dfMeal"></select></label>
+      <label class="fld"><span class="lbl">Cuisine</span><select class="sel" id="dfCui"></select></label>
+      <label class="fld"><span class="lbl">Main protein</span><select class="sel" id="dfProt"></select></label>
+      <label class="fld"><span class="lbl">Total time</span><select class="sel" id="dfTime"></select></label>
+      <label class="fld"><span class="lbl">Cooking method</span><select class="sel" id="dfMethod"></select></label>
+      <label class="fld"><span class="lbl">Diet</span><select class="sel" id="dfDiet"></select></label>
+      <label class="fld"><span class="lbl">Recipes</span><select class="sel" id="dfKind"></select></label>
+      <label class="fld"><span class="lbl">Ingredient or keyword</span><input class="txt" id="dfIng" placeholder="chicken, rice…"></label>
+    </div>
+    <div class="colh" style="margin:0"><label class="ck"><input type="checkbox" id="dfBest" checked>Best match for this week's list first</label><span class="meta" id="dfCount"></span></div>
+    <p class="hint" id="dfMsg" role="status" style="margin:0;color:var(--herb-ink);font-weight:600"></p>
+    <div class="dlist" id="dfList"></div>
+    <div><p class="hint" style="margin:0 0 6px">Look for more on these sites (opens a web search):</p><div class="acts" id="dfMore"></div></div>
+    <details><summary class="hint" style="cursor:pointer;min-height:44px;display:flex;align-items:center">How these sources are used</summary>
+      <ul class="dsrc" id="dfSources"></ul>
+      <p class="hint" style="margin:6px 0 0">Times, servings and diet labels on linked recipes are what each site publishes; diet labels are shown only when the site itself states them. Time and method filters skip recipes where these aren't listed.</p></details>
+  </div>
+</dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <div class="dh2"><h2 id="dlgTitle">Add a recipe</h2><button class="x" id="closeDlg" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="dbody">
@@ -672,6 +720,12 @@ const catsOf=k=>{const out=CATS.filter(c=>c[2].includes(k)).map(c=>c[0]);const i
 function why(rid,L){
   const r=Rx(rid);if(!r)return 'deleted';
   if(r.t==='d'&&S.cui.length&&!S.cui.includes(r.c||'other'))return 'other cuisine';
+  if(isLinkOnly(r)){
+    const checks=[[PROT_CAT[r.protein],'main']].concat((r.has||[]).map(c=>[c,'side']));
+    for(const [c,role] of checks){if(!c)continue;const l=L.cat[c]||0;
+      if(l===3||(l===2&&role!=='mix')||(l===1&&role==='main'))return 'has '+CATS.find(x=>x[0]===c)[1].toLowerCase()}
+    return '';
+  }
   for(const k in r.i){
     const role=(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side';
     for(const c of catsOf(k)){const l=L.cat[c]||0;
@@ -684,7 +738,7 @@ function opts(t,sel,L){
   const ok=allR().filter(id=>(Rx(id).t===t||Rx(id).t==='*')&&!why(id,L));
   let h='';
   if(sel&&!ok.includes(sel)&&Rx(sel))h+=`<option value="${esc(sel)}" selected>${esc(Rx(sel).n)} (${why(sel,L)})</option>`;
-  return h+ok.map(id=>`<option value="${esc(id)}"${id===sel?' selected':''}>${esc(Rx(id).n)}${S.custom.recipes[id]?' ★':''}${S.custom.recipes[id]&&(S.custom.recipes[id].pending||[]).length?' (incomplete)':''}${Object.keys(Rx(id).i).length?' · $'+perServing(id).toFixed(2)+'/serving':''}</option>`).join('');
+  return h+ok.map(id=>`<option value="${esc(id)}"${id===sel?' selected':''}>${kindOf(id)==='linked'?'↗ ':kindOf(id)==='imported'?'★ ':''}${esc(Rx(id).n)}${S.custom.recipes[id]&&S.custom.recipes[id].srcName?' ('+esc(S.custom.recipes[id].srcName)+')':''}${isLinkOnly(Rx(id))?' (ingredients not added)':S.custom.recipes[id]&&(S.custom.recipes[id].pending||[]).length?' (incomplete)':''}${Object.keys(Rx(id).i).length?' · $'+perServing(id).toFixed(2)+'/serving':''}</option>`).join('');
 }
 function boxItems(L){
   const ok=k=>!catsOf(k).some(c=>L.cat[c]);
@@ -772,7 +826,7 @@ function renderDays(){
         <label class="fld"><span class="lbl">Breakfast</span><select class="sel" id="b${i}" data-act="meal" data-f="b" data-i="${i}">${opts('b',d.b,L)}</select></label>
         ${lunch}
         <label class="fld"><span class="lbl">Dinner</span><select class="sel" id="d${i}" data-act="meal" data-f="d" data-i="${i}">${opts('d',d.d,L)}</select></label>
-      </div>${fails.length?`<p class="warnline">${ICON.warn}<span>${fails.map(([m,id])=>`${esc(Rx(id)?Rx(id).n:m)} (${m.toLowerCase()}) ${why(id,L)==='other cuisine'?'isn\'t in your chosen cuisines':why(id,L)==='deleted'?'was deleted':why(id,L)+', which you asked to limit'}.`).join(' ')}</span></p>`:''}
+      </div>${[['Breakfast',d.b],['Lunch',home?d.l:null],['Dinner',d.d]].filter(([,id])=>id&&S.custom.recipes[id]&&(S.custom.recipes[id].src||S.custom.recipes[id].srcName)).map(([m,id])=>{const r=S.custom.recipes[id];return `<div class="attrib"><span>${m}: ${srcLine(r)}${isLinkOnly(r)?' · <span class="flagtxt">ingredients not added, so it isn\'t on your grocery list</span>':''}</span>${srcLink(r)}${isLinkOnly(r)?`<button class="btn sm" data-act="editRec" data-v="${esc(id)}">Add ingredients</button>`:''}</div>`}).join('')}${fails.length?`<p class="warnline">${ICON.warn}<span>${fails.map(([m,id])=>`${esc(Rx(id)?Rx(id).n:m)} (${m.toLowerCase()}) ${why(id,L)==='other cuisine'?'isn\'t in your chosen cuisines':why(id,L)==='deleted'?'was deleted':why(id,L)+', which you asked to limit'}.`).join(' ')}</span></p>`:''}
     </article>`;
   }).join('');
   const nd=okList('d',L).length;
@@ -783,13 +837,17 @@ function renderDays(){
 
 function renderMine(){
   const ids=Object.keys(S.custom.recipes);
-  const tn=Object.fromEntries(TYPES),cn=Object.fromEntries(CUIS);
-  $('mineList').innerHTML=ids.length?ids.map(id=>{const r=S.custom.recipes[id];
-    const src=r.src&&/^https:\/\//.test(r.src)?` · <a href="${esc(r.src)}" target="_blank" rel="noopener">source</a>`:'';
-    return `<div class="mrow"><div class="mname"><div class="b">★ ${esc(r.n)}</div><div class="meta">${tn[r.t]||''} · ${cn[r.c]||'Other'} · serves ${r.serves||'?'}${r.prep||r.cook?' · '+esc([r.prep&&'prep '+r.prep,r.cook&&'cook '+r.cook].filter(Boolean).join(', ')):''} · ${Object.keys(r.i).length} ingredients${src}</div>${(r.pending||[]).length||(r.incomplete||[]).length?`<div class="meta flagtxt">Incomplete: ${(r.pending||[]).length?esc((r.pending||[]).map(p=>p.name).join(', '))+' not on the list yet (no quantity or package size)':esc(r.incomplete[0])}. Tap Edit to finish it.</div>`:''}</div>
-      <span class="num b">$${perServing(id).toFixed(2)}/serving</span>
-      <button class="btn" id="ed-${esc(id)}" data-act="editRec" data-v="${esc(id)}">Edit</button><button class="btn${DELARM===id?' danger':''}" id="del-${esc(id)}" data-act="delRec" data-v="${esc(id)}">${DELARM===id?'Tap again to delete':'Delete'}</button></div>`}).join('')
-    :'<p class="hint" style="margin:0">Recipes you add show up here and in the meal menus, marked ★.</p>';
+  const tn=Object.fromEntries(TYPES.concat([['s','Side'],['n','Snack']])),cn=Object.fromEntries(CUIS);
+  const nl=ids.filter(id=>S.custom.recipes[id].kind==='linked').length;
+  $('mineCount').textContent=ids.length?`${nl} linked · ${ids.length-nl} imported`:'';
+  $('mineList').innerHTML=ids.length?ids.map(id=>{const r=S.custom.recipes[id],linked=r.kind==='linked',lo=isLinkOnly(r);
+    return `<div class="mrow"><div class="mname"><div class="b"><span class="pill k-${linked?'linked':'imported'}">${linked?'Linked':'Imported'}</span> ${esc(r.n)}</div>
+      <div class="meta">${srcLine(r)?srcLine(r)+' · ':''}${tn[r.t]||''} · ${cn[r.c]||'Other'} · serves ${r.serves||'?'}${r.prep||r.cook?' · '+esc([r.prep&&'prep '+r.prep,r.cook&&'cook '+r.cook].filter(Boolean).join(', ')):''} · ${lo?'ingredients not added':Object.keys(r.i).length+' ingredients'}${linked?' · instructions on the original site (needs internet)':''}</div>
+      ${!lo&&((r.pending||[]).length||(r.incomplete||[]).length)?`<div class="meta flagtxt">Incomplete: ${(r.pending||[]).length?esc((r.pending||[]).map(p=>p.name).join(', '))+' not on the list yet (no quantity or package size)':esc(r.incomplete[0])}. Tap Edit to finish it.</div>`:''}</div>
+      ${lo?'':`<span class="num b">$${perServing(id).toFixed(2)}/serving</span>`}
+      ${srcLink(r)}
+      <button class="btn" id="ed-${esc(id)}" data-act="editRec" data-v="${esc(id)}">${lo?'Add ingredients':'Edit'}</button><button class="btn${DELARM===id?' danger':''}" id="del-${esc(id)}" data-act="delRec" data-v="${esc(id)}">${DELARM===id?'Tap again to delete':'Delete'}</button></div>`}).join('')
+    :'<p class="hint" style="margin:0">Recipes you save from Discover (linked, marked ↗) or add yourself (imported, marked ★) show up here and in the meal menus.</p>';
 }
 let DELARM=null;
 
@@ -1053,7 +1111,7 @@ function validateED(){
       if(!(num(g.nw.p,0)>0))add('np'+j,'warn',`${nm}: no package price, so it counts as $0 until you add one.`);
     }
   });
-  if(!String(ED.steps).trim())add('rSteps','warn','No instructions. Add the steps, or save without them.');
+  if(ED.kind!=='linked'&&!String(ED.steps).trim())add('rSteps','warn','No instructions. Add the steps, or save without them.');
   if(!String(ED.prep).trim()&&!String(ED.cook).trim())add('rPrep','info','Prep and cook times weren\'t given (optional).');
   return out;
 }
@@ -1070,7 +1128,11 @@ function renderEditor(){
   const box=$('editor');
   if(!ED){box.innerHTML='';return}
   const sel=(arr,v)=>arr.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+  const LK=ED.kind==='linked';
   box.innerHTML=`<div class="ed">
+    ${LK?`<div class="linkban"><p style="margin:0"><b>Linked recipe from ${esc(ED.srcName||'another site')}.</b> The instructions stay on the original site. Add the ingredients and amounts so this meal can go on your grocery list. They're saved only in this browser, for your own planning.</p>
+      <div class="acts">${ED.src?`<a class="btn sm orig" href="${esc(ED.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}<button class="btn sm" data-ed="linkprompt">Copy ingredient prompt for any AI</button></div>
+      <p class="hint" style="margin:0">Or type them in while reading the original. To use the prompt, paste the AI's RECIPE reply on the Paste text tab.</p></div>`:''}
     <div class="edtop">
       <label class="fld nm2"><span class="lab">Recipe name</span><input class="txt" id="rName" data-ed="top" data-f="n" value="${esc(ED.n)}"></label>
       <label class="fld"><span class="lab">Meal</span><select id="rType" data-ed="top" data-f="t">${sel(TYPES,ED.t)}</select></label>
@@ -1078,7 +1140,7 @@ function renderEditor(){
       <label class="fld"><span class="lab">Recipe serves</span><input class="txt" id="rServes" data-ed="top" data-f="serves" type="number" min="1" step="1" inputmode="numeric" value="${esc(ED.serves)}"></label>
       <label class="fld"><span class="lab">Prep time</span><input class="txt" id="rPrep" data-ed="top" data-f="prep" value="${esc(ED.prep)}" placeholder="15 min"></label>
       <label class="fld"><span class="lab">Cook time</span><input class="txt" id="rCook" data-ed="top" data-f="cook" value="${esc(ED.cook)}" placeholder="30 min"></label>
-      <label class="fld wide2"><span class="lab">Source link (optional)</span><input class="txt" id="rSrc" data-ed="top" data-f="src" type="url" value="${esc(ED.src)}" placeholder="https://"></label>
+      <label class="fld wide2"><span class="lab">${LK?'Original recipe':'Source link (optional)'}</span><input class="txt" id="rSrc" data-ed="top" data-f="src" type="url" value="${esc(ED.src)}" placeholder="https://"${LK?' readonly':''}></label>
     </div>
     <h3 class="edh">Ingredients <span class="note">amounts for the whole recipe</span></h3>
     <div>${ED.ings.map((g,j)=>{
@@ -1102,7 +1164,7 @@ function renderEditor(){
       </div>`}).join('')}</div>
     <div><button class="btn" id="addIng" data-ed="add">Add ingredient</button></div>
     ${ED.skip&&ED.skip.length?`<p class="note">Left off the shopping list as pantry basics: ${esc(ED.skip.join(', '))}</p>`:''}
-    <label class="fld"><span class="lab">Steps or notes</span><textarea id="rSteps" data-ed="top" data-f="steps">${esc(ED.steps)}</textarea></label>
+    ${LK?'':`<label class="fld"><span class="lab">Steps or notes</span><textarea id="rSteps" data-ed="top" data-f="steps">${esc(ED.steps)}</textarea></label>`}
     <div id="edIssues" role="alert" hidden></div>
     <div class="acts"><button class="btn pri" id="saveRec" data-ed="save">${ED.ack?'Save anyway':'Save recipe'}</button><button class="btn" id="cancelRec" data-ed="cancel">Cancel</button></div>
   </div>`;
@@ -1125,6 +1187,10 @@ dlg.addEventListener('change',e=>{
 });
 dlg.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed==='linkprompt'&&ED){copyText(`I'm planning groceries for my own family. Open this recipe: ${ED.src}
+Give me only its ingredient amounts, servings and times in the block below, for my personal shopping list. Don't copy the instructions, story or photos.
+
+`+recipePrompt().replace(/STEPS\n1\. <step in your own words>\n/,'').replace('Turn the recipe I give you (text, a link\'s contents, a video caption or screenshots) into the block below so I can paste it into my grocery app. Reply with only the block.','Reply with only this block:'),'Prompt copied. Paste it into any AI that can open web pages, then paste its RECIPE reply on the Paste text tab.',$('pasteTxt'),t=>aiMsg(t));return}
   if(b.dataset.tab){TAB=b.dataset.tab;if(TAB==='manual'&&!ED)ED=blankED();renderTabs();renderEditor();return}
   const a=b.dataset.ed;if(!a||!ED)return;
   if(a==='rm'){ED.ings.splice(+b.dataset.j,1);if(!ED.ings.length)ED.ings.push(newIng());ED.issues=null;renderEditor()}
@@ -1155,7 +1221,9 @@ function saveRecipe(){
   });
   const id=ED.id||'u_'+Date.now().toString(36);
   const src=String(ED.src).trim();
-  S.custom.recipes[id]={n:String(ED.n).trim(),t:ED.t,c:ED.c,serves,prep:String(ED.prep).trim().slice(0,30),cook:String(ED.cook).trim().slice(0,30),i,m,x,steps:String(ED.steps).trim(),src:/^https:\/\//.test(src)?src:'',pending,incomplete:warns.map(w=>w.msg)};
+  const prev=S.custom.recipes[id]||{},LK=ED.kind==='linked';
+  S.custom.recipes[id]={kind:LK?'linked':'imported',catalogId:prev.catalogId||ED.catalogId||null,srcName:LK?(prev.srcName||ED.srcName||''):'',protein:prev.protein||'',has:prev.has||[],method:prev.method||'',diet:prev.diet||[],total:prev.total||null,
+    n:String(ED.n).trim(),t:ED.t,c:ED.c,serves,prep:String(ED.prep).trim().slice(0,30),cook:String(ED.cook).trim().slice(0,30),i,m,x,steps:LK?'':String(ED.steps).trim(),src:/^https:\/\//.test(src)?src:'',pending,incomplete:warns.map(w=>w.msg)};
   gcItems();closeDlg();renderAll();
 }
 function gcItems(){
@@ -1163,10 +1231,11 @@ function gcItems(){
   Object.keys(S.custom.items).forEach(k=>{if(!used.has(k))delete S.custom.items[k]});
 }
 function edFrom(id){
-  const r=S.custom.recipes[id],sv=r.serves||4;
+  const r=S.custom.recipes[id],sv=num(r.serves,0)||4;
   const ings=Object.keys(r.i).map(k=>({key:k,amt:+(r.i[k]*sv).toFixed(3),role:(r.m||[]).includes(k)?'main':(r.x||[]).includes(k)?'mix':'side',orig:'',nw:newIng().nw}));
   (r.pending||[]).forEach(p=>ings.push({key:p.key||'__new',amt:p.amt||'',role:p.role||'side',orig:p.orig||'',nw:p.nw?Object.assign(newIng().nw,p.nw):newIng().nw}));
-  return {id,n:r.n,t:r.t,c:r.c||'other',serves:sv,prep:r.prep||'',cook:r.cook||'',src:r.src||'',steps:r.steps||'',skip:[],ings,ack:false,issues:null};
+  if(!ings.length)ings.push(newIng(),newIng(),newIng());
+  return {id,kind:r.kind||'imported',srcName:r.srcName||'',catalogId:r.catalogId||null,n:r.n,t:r.t,c:r.c||'other',serves:r.serves||'',prep:r.prep||'',cook:r.cook||'',src:r.src||'',steps:r.steps||'',skip:[],ings,ack:false,issues:null};
 }
 
 /* ---------- RECIPE block: the app reads it itself, so any AI works ---------- */
@@ -1312,6 +1381,10 @@ $('readPaste').addEventListener('click',()=>{
   const t=$('pasteTxt').value.trim();
   if(!t){aiMsg('Paste a recipe or a RECIPE block first.');return}
   const ed=parseRecipeBlock(t);
+  if(ed&&ED&&ED.kind==='linked'){
+    const keep=ED;keep.ings=ed.ings;['serves','prep','cook'].forEach(f=>{if(ed[f]!==''&&ed[f]!=null)keep[f]=ed[f]});keep.ack=false;
+    ED=keep;TAB='manual';ED.issues=validateED();renderTabs();renderEditor();$('pasteTxt').value='';
+    aiMsg(`Added ${ed.ings.filter(g=>g.key).length} ingredients. The link to ${keep.srcName||'the original'} is kept, and instructions stay there. Check the highlighted fields, then save.`);return}
   if(ed){loadED(ed,'Read the RECIPE block.');return}
   if(SAMPLE){if(t.length<20){aiMsg('Paste the whole recipe first.');return}readWithClaude(t.slice(0,20000),null);return}
   aiMsg('That doesn\'t look like a RECIPE block. Tap "Copy prompt for any AI", run it in your AI with the recipe, and paste the block it sends back (it starts with RECIPE).');
@@ -1545,6 +1618,181 @@ $('copyBtn').addEventListener('click',()=>{
   const head=S.ps?'Shopping at '+stName(S.ps)+'\n\n':'';
   try{navigator.clipboard.writeText(head+txt).then(()=>done('List copied. Paste it into a note or a store app.'),()=>done('Your browser blocked copying. Select the list and copy it by hand.'))}catch(err){done('Your browser blocked copying. Select the list and copy it by hand.')}
 });
+/* ---------- linked recipes from outside sources: links and our own labels only ----------
+   No ingredients, instructions, photos or descriptions from these sites are stored in the app.
+   Titles, links, and the prep/cook times and servings each site publishes in search listings are facts used to point people to the original. */
+const SOURCES=[
+  {id:'bb',name:'Budget Bytes',domain:'budgetbytes.com',home:'https://www.budgetbytes.com/',policy:'Asks for permission before its recipes or photos are used on other websites.',policyUrl:'https://www.budgetbytes.com/terms-conditions/'},
+  {id:'rte',name:'RecipeTin Eats',domain:'recipetineats.com',home:'https://www.recipetineats.com/',policy:'Allows one photo with a link back, but not sharing ingredients or directions, and no commercial use.',policyUrl:'https://www.recipetineats.com/policy-use-of-recipes-images/'},
+  {id:'sr',name:'Simply Recipes',domain:'simplyrecipes.com',home:'https://www.simplyrecipes.com/',policy:'Part of People Inc. (formerly Dotdash Meredith). The site blocks automated readers, so this app only links to searches there.',policyUrl:'https://www.simplyrecipes.com/'},
+  {id:'ll',name:'Love & Lemons',domain:'loveandlemons.com',home:'https://www.loveandlemons.com/',policy:'All recipes are vegetarian. Its app terms don\'t allow republishing content without permission.',policyUrl:'https://www.loveandlemons.com/chatgpt-app-terms-of-service/'},
+  {id:'se',name:'Serious Eats',domain:'seriouseats.com',home:'https://www.seriouseats.com/',policy:'Part of People Inc. (formerly Dotdash Meredith). The site blocks automated readers, so this app only links to searches there.',policyUrl:'https://www.seriouseats.com/'}
+];
+const SRC=Object.fromEntries(SOURCES.map(s=>[s.id,s]));
+/* meal: dinner, lunch, breakfast, side, snack · total: minutes when published · diet: only what the source itself states */
+const CATALOG=[
+  {id:'bb-roast-chicken-veg',s:'bb',n:'Roasted Chicken and Vegetables',url:'https://budgetbytes.com/roasted-chicken-and-vegetables',meal:'dinner',c:'american',protein:'chicken',method:'oven',prep:20,cook:60,serves:4},
+  {id:'bb-black-beans-rice',s:'bb',n:'Black Beans and Rice',url:'https://www.budgetbytes.com/black-beans-and-rice/',meal:'side',c:'other',protein:'beans',method:'stovetop',prep:10,cook:27,serves:4},
+  {id:'bb-bean-cheese-burritos',s:'bb',n:'Bean and Cheese Burritos',url:'https://www.budgetbytes.com/bean-and-cheese-burritos/',meal:'dinner',c:'mexican',protein:'beans',method:'stovetop'},
+  {id:'bb-vegan-red-beans',s:'bb',n:'Vegan Red Beans and Rice',url:'https://www.budgetbytes.com/vegan-red-beans-rice/',meal:'dinner',c:'american',protein:'beans',method:'stovetop',diet:['vegetarian','vegan']},
+  {id:'bb-bbq-beef-beans',s:'bb',n:'BBQ Beef and Beans',url:'https://www.budgetbytes.com/bbq-beef-and-beans/',meal:'dinner',c:'american',protein:'beef',method:'skillet'},
+  {id:'bb-burrito-bowls',s:'bb',n:'Poor Man\'s Burrito Bowls',url:'https://www.budgetbytes.com/2015/09/poor-mans-burrito-bowls/',meal:'dinner',c:'mexican',protein:'beans',method:'stovetop'},
+  {id:'bb-pr-rice-beans',s:'bb',n:'Puerto Rican Rice and Beans',url:'https://www.budgetbytes.com/puerto-rican-rice-and-beans/',meal:'dinner',c:'other',protein:'beans',has:['pork'],method:'stovetop',prep:15,cook:40,serves:12},
+  {id:'bb-tomato-herb-rice',s:'bb',n:'Tomato Herb Rice with White Beans and Spinach',url:'https://www.budgetbytes.com/2016/10/tomato-herb-rice-with-white-beans-and-spinach/',meal:'dinner',c:'med',protein:'beans',method:'stovetop'},
+  {id:'bb-greek-chicken-stew',s:'bb',n:'Greek Chicken Stew',url:'https://www.budgetbytes.com/greek-chicken-stew/',meal:'dinner',c:'med',protein:'chicken',method:'stovetop'},
+  {id:'bb-artichoke-chicken',s:'bb',n:'Artichoke Chicken Skillet',url:'https://www.budgetbytes.com/artichoke-chicken-skillet',meal:'dinner',c:'med',protein:'chicken',method:'skillet'},
+  {id:'bb-buffalo-chicken-pizza',s:'bb',n:'Buffalo Chicken Pizza',url:'https://www.budgetbytes.com/buffalo-chicken-pizza',meal:'dinner',c:'american',protein:'chicken',method:'oven'},
+  {id:'rte-thai-peanut-noodles',s:'rte',n:'Thai Chicken Peanut Noodles',url:'https://www.recipetineats.com/thai-chicken-peanut-noodles-mince/',meal:'dinner',c:'asian',protein:'chicken',method:'stovetop',total:15},
+  {id:'rte-med-baked-chicken',s:'rte',n:'Mediterranean Baked Chicken Dinner',url:'https://www.recipetineats.com/mediterranean-baked-chicken-dinner/',meal:'dinner',c:'med',protein:'chicken',method:'oven'},
+  {id:'rte-lemon-garlic-potato-bake',s:'rte',n:'One Pan Lemon Garlic Chicken and Potato Bake',url:'https://www.recipetineats.com/one-pan-lemon-garlic-chicken-potato-bake/',meal:'dinner',c:'med',protein:'chicken',method:'oven'},
+  {id:'rte-chicken-stroganoff',s:'rte',n:'Chicken Stroganoff',url:'https://recipetineats.com/chicken-stroganoff',meal:'dinner',c:'other',protein:'chicken',method:'stovetop',total:20},
+  {id:'rte-gravy-baked-chicken',s:'rte',n:'Gravy Baked Chicken (thighs and drumsticks)',url:'https://www.recipetineats.com/gravy-baked-chicken-thighs-and-drumsticks/',meal:'dinner',c:'american',protein:'chicken',method:'oven',prep:5},
+  {id:'rte-chili-mac',s:'rte',n:'One Pot Chili Mac and Cheese',url:'https://www.recipetineats.com/one-pot-chili-mac-and-cheese/',meal:'dinner',c:'american',protein:'beef',method:'one pot',total:25},
+  {id:'rte-asian-beef-bowls',s:'rte',n:'Asian Beef Bowls',url:'https://www.recipetineats.com/asian-beef-bowls/',meal:'dinner',c:'asian',protein:'beef',method:'stovetop'},
+  {id:'rte-lemon-pepper-chicken',s:'rte',n:'Homemade Lemon Pepper Chicken',url:'https://www.recipetineats.com/homemade-lemon-pepper-chicken/',meal:'dinner',c:'american',protein:'chicken',method:'skillet'},
+  {id:'ll-black-bean-burger',s:'ll',n:'Easy Black Bean Burger',url:'https://www.loveandlemons.com/black-bean-burger-recipe/',meal:'dinner',c:'american',protein:'beans',method:'skillet',prep:10,cook:12,serves:6,diet:['vegetarian']},
+  {id:'ll-chickpea-curry',s:'ll',n:'Chickpea Curry',url:'https://loveandlemons.com/chickpea-curry',meal:'dinner',c:'indian',protein:'chickpeas',method:'one pot',diet:['vegetarian','vegan']},
+  {id:'ll-curry-lentil-soup',s:'ll',n:'Curry Lentil Soup',url:'https://www.loveandlemons.com/curry-lentil-soup/',meal:'dinner',c:'indian',protein:'lentils',method:'one pot',diet:['vegetarian','vegan']},
+  {id:'ll-lentil-sweet-potato-stew',s:'ll',n:'Curried Red Lentil Sweet Potato Stew',url:'https://www.loveandlemons.com/curried-red-lentil-sweet-potato-stew/',meal:'dinner',c:'indian',protein:'lentils',method:'one pot',diet:['vegetarian','vegan','gf']}
+];
+const MEALS=[['dinner','Dinner','d'],['lunch','Lunch','l'],['breakfast','Breakfast','b'],['side','Side','s'],['snack','Snack','n']];
+const mealOfT=t=>(MEALS.find(m=>m[2]===t)||MEALS[0])[0];
+const PROTEINS=[['chicken','Chicken & turkey'],['beef','Beef'],['pork','Pork'],['fish','Fish'],['shellfish','Shellfish'],['eggs','Eggs'],['beans','Beans'],['lentils','Lentils'],['chickpeas','Chickpeas'],['tofu','Tofu'],['cheese','Cheese'],['none','Other / none']];
+const METHODS=['oven','stovetop','skillet','one pot','slow cooker','grill'];
+const PROT_CAT={chicken:'poultry',beef:'beef',pork:'pork',fish:'fish',shellfish:'shellfish',eggs:'eggs',beans:'legumes',lentils:'legumes',chickpeas:'legumes',tofu:'soy',cheese:'dairy'};
+const PROT_KEYS={chicken:['chicken','turkey'],beef:['beef'],pork:['sausage'],fish:['salmon'],shellfish:['shrimp'],eggs:['eggs'],beans:['bbeans'],lentils:['lentils'],chickpeas:['chickpeas'],tofu:['tofu'],cheese:['cheddar','mozz','slices']};
+const DIETS_D=[['vegetarian','Vegetarian'],['vegan','Vegan'],['gf','Gluten-free'],['df','Dairy-free']];
+const kindOf=id=>BR[id]?'original':(S.custom.recipes[id]&&S.custom.recipes[id].kind==='linked')?'linked':'imported';
+const isLinkOnly=r=>r&&r.kind==='linked'&&!Object.keys(r.i||{}).length;
+function proteinOf(r){
+  if(r.protein)return r.protein;
+  for(const k of (r.m||[]).concat(Object.keys(r.i||{}))){for(const [p,ks] of Object.entries(PROT_KEYS))if(ks.includes(k))return p}
+  return 'none';
+}
+/* diet worked out from ingredients when we have them; otherwise only what the source states */
+function dietOf(r){
+  const keys=Object.keys(r.i||{});
+  if(!keys.length)return r.diet||[];
+  const cats=new Set(keys.flatMap(k=>catsOf(k)));
+  const meat=['beef','pork','poultry','fish','shellfish'].some(c=>cats.has(c));
+  const out=[];
+  if(!meat)out.push('vegetarian');
+  if(!meat&&!cats.has('eggs')&&!cats.has('dairy'))out.push('vegan');
+  if(!cats.has('gluten'))out.push('gf');
+  if(!cats.has('dairy'))out.push('df');
+  return out;
+}
+const minsOf=v=>{const n=parseInt(String(v||'').replace(/[^0-9]/g,''));return n>0?n*(/h/i.test(String(v))&&!/min/i.test(String(v))?60:1):0};
+function srcLink(r){
+  if(!r||!r.src||!/^https:\/\//.test(r.src))return '';
+  return `<a class="btn sm orig" href="${esc(r.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`;
+}
+function srcLine(r){
+  if(!r||!(r.srcName||r.src))return '';
+  let host='';try{host=new URL(r.src).hostname.replace(/^www\./,'')}catch(e){}
+  return `From <b>${esc(r.srcName||host)}</b>`;
+}
+/* a catalog entry saved into My recipes: link and labels only, no ingredients yet */
+function saveCatalog(cid){
+  const c=CATALOG.find(x=>x.id===cid);if(!c)return null;
+  const id='x_'+cid;
+  if(!S.custom.recipes[id])S.custom.recipes[id]={kind:'linked',catalogId:cid,n:c.n,t:(MEALS.find(m=>m[0]===c.meal)||MEALS[0])[2],c:c.c,srcName:SRC[c.s].name,src:c.url,serves:c.serves||'',prep:c.prep?c.prep+' min':'',cook:c.cook?c.cook+' min':'',total:c.total||null,protein:c.protein,has:c.has||[],method:c.method||'',diet:c.diet||[],i:{},m:[],x:[],steps:'',pending:[],incomplete:[]};
+  return id;
+}
+
+/* ---------- Discover dialog ---------- */
+const dd=$('discDlg');
+function discoverItems(){
+  const saved=new Set(Object.values(S.custom.recipes).map(r=>r.catalogId).filter(Boolean));
+  const L=calc(),onList=new Set(L.filter(x=>!x.have).map(x=>x.k)),have=new Set(Object.keys(S.have).filter(k=>S.have[k]));
+  const out=[];
+  const push=(o)=>{
+    const keys=o.keys||[];
+    if(keys.length){o.shared=keys.filter(k=>onList.has(k));o.pantry=keys.filter(k=>have.has(k));o.score=o.shared.length+o.pantry.length}
+    else{const pk=(PROT_KEYS[o.protein]||[]).filter(k=>onList.has(k)||have.has(k));o.shared=[];o.pantry=[];o.protHit=pk.length?pk:null;o.score=pk.length?0.5:0}
+    out.push(o)};
+  Object.entries(BR).forEach(([id,r])=>{if(r.t==='*'||id==='leftl')return;
+    push({id,kind:'original',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:'',total:null,diet:dietOf(r),keys:Object.keys(r.i),src:null})});
+  Object.entries(S.custom.recipes).forEach(([id,r])=>{
+    push({id,kind:r.kind==='linked'?'linked':'imported',n:r.n,meal:mealOfT(r.t),c:r.c||'other',protein:proteinOf(r),method:r.method||'',total:r.total||(minsOf(r.prep)+minsOf(r.cook))||null,diet:dietOf(r),keys:Object.keys(r.i||{}),r,srcName:r.srcName||'',src:r.src||'',linkOnly:isLinkOnly(r),saved:true})});
+  CATALOG.forEach(c=>{if(saved.has(c.id))return;
+    push({id:'cat:'+c.id,cid:c.id,kind:'linked',n:c.n,meal:c.meal,c:c.c,protein:c.protein,method:c.method||'',total:c.total||((c.prep||0)+(c.cook||0))||null,serves:c.serves,diet:c.diet||[],keys:[],srcName:SRC[c.s].name,src:c.url,linkOnly:true,saved:false,catalog:c})});
+  return out;
+}
+function renderDiscover(){
+  const f={meal:$('dfMeal').value,c:$('dfCui').value,p:$('dfProt').value,t:+$('dfTime').value||0,m:$('dfMethod').value,d:$('dfDiet').value,k:$('dfKind').value,ing:$('dfIng').value.trim().toLowerCase(),best:$('dfBest').checked};
+  const L=levels();
+  let items=discoverItems().filter(o=>{
+    if(f.meal&&o.meal!==f.meal)return false;
+    if(f.c&&o.c!==f.c)return false;
+    if(f.p&&o.protein!==f.p)return false;
+    if(f.t&&!(o.total&&o.total<=f.t))return false;
+    if(f.m&&o.method!==f.m)return false;
+    if(f.d&&!o.diet.includes(f.d))return false;
+    if(f.k){if(f.k.startsWith('src:')){const sid=o.catalog?o.catalog.s:o.r&&o.r.catalogId?(CATALOG.find(c=>c.id===o.r.catalogId)||{}).s:null;if(sid!==f.k.slice(4))return false}else if(o.kind!==f.k)return false}
+    if(f.ing){const names=o.keys.map(k=>I(k)?I(k).n.toLowerCase():'');const hay=(o.n+' '+o.protein+' '+names.join(' ')).toLowerCase();if(!f.ing.split(/[,\s]+/).filter(Boolean).every(w=>hay.includes(w)))return false}
+    return true});
+  if(f.best)items.sort((a,b)=>b.score-a.score||a.n.localeCompare(b.n));else items.sort((a,b)=>a.kind.localeCompare(b.kind)||a.n.localeCompare(b.n));
+  const KN={original:'Original',linked:'Linked',imported:'Imported'};
+  const days=S.days.map((d,i)=>[i,DAYN[i]]);
+  $('dfCount').textContent=`${items.length} recipe${items.length===1?'':'s'}`;
+  $('dfList').innerHTML=items.length?items.slice(0,80).map((o,ix)=>{
+    const cn=(CUIS.find(c=>c[0]===o.c)||['', 'Other'])[1],pn=(PROTEINS.find(p=>p[0]===o.protein)||['',''])[1];
+    const t=o.meal==='dinner'?'d':o.meal==='lunch'?'l':o.meal==='breakfast'?'b':'';
+    const block=!o.catalog&&why(o.id,L);
+    const ov=o.shared.length||o.pantry.length?`<div class="q okline">Uses ${o.shared.length} item${o.shared.length===1?'':'s'} already on your list${o.shared.length?' ('+esc(o.shared.slice(0,4).map(k=>I(k).n).join(', '))+')':''}${o.pantry.length?` and ${o.pantry.length} you already have`:''}.</div>`:o.protHit?`<div class="q okline">Uses ${esc(pn.toLowerCase())}, which is already on your list. Exact ingredients are on the original page.</div>`:'';
+    const cost=o.keys.length?` · $${perServing(o.id).toFixed(2)}/serving`:'';
+    return `<article class="dcard">
+      <div class="dtop"><span class="pill k-${o.kind}">${KN[o.kind]}</span>${o.srcName?`<span class="srcname">${esc(o.srcName)}</span>`:o.kind==='original'?'<span class="srcname">Written for this app</span>':''}</div>
+      <h4>${esc(o.n)}</h4>
+      <div class="q">${esc([MEALS.find(m=>m[0]===o.meal)[1],cn,pn,o.method,o.total?o.total+' min':'time not listed',o.serves?'serves '+o.serves:''].filter(Boolean).join(' · '))}${cost}${o.diet.length?' · '+esc(o.diet.map(d=>(DIETS_D.find(x=>x[0]===d)||['',d])[1]).join(', '))+(o.keys.length?'':' (as stated by the source)'):''}</div>
+      ${ov}
+      ${o.linkOnly?`<div class="q">Instructions and ingredients stay on ${esc(o.srcName)}. ${o.saved?'Add the ingredients yourself to put it on your grocery list.':'Save it, then add its ingredients to plan with it.'}</div>`:''}
+      ${block?`<div class="q flagtxt">${esc(block==='other cuisine'?'Not in your chosen cuisines.':block[0].toUpperCase()+block.slice(1)+', which you asked to limit.')}</div>`:''}
+      <div class="acts">${o.src?`<a class="btn sm orig" href="${esc(o.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}
+        ${!o.saved&&o.catalog?`<button class="btn sm" data-dx="save" data-c="${esc(o.cid)}">Save to My recipes</button>`:''}
+        ${o.saved&&o.linkOnly?`<button class="btn sm" data-dx="ing" data-id="${esc(o.id)}">Add ingredients</button>`:''}
+        ${t?`<span class="addplan"><select class="sel" id="dfDay${ix}" aria-label="Day for ${esc(o.n)}">${days.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select><button class="btn sm pri" data-dx="plan" data-ix="${ix}" data-id="${esc(o.id)}" data-c="${esc(o.cid||'')}" data-t="${t}">Add to ${o.meal}</button></span>`:'<span class="hint" style="align-self:center">Sides and snacks can be saved but not planned yet.</span>'}
+      </div></article>`}).join(''):'<p class="hint">No recipes match. Try fewer filters, or search the sites below.</p>';
+  const q=f.ing||(f.p?(PROTEINS.find(p=>p[0]===f.p)||['',''])[1].split(' ')[0]:'')||f.meal||'easy dinner';
+  $('dfMore').innerHTML=SOURCES.map(s=>`<a class="btn sm" href="https://duckduckgo.com/?q=${encodeURIComponent('site:'+s.domain+' '+q+' recipe')}" target="_blank" rel="noopener">Search ${esc(s.name)} ↗</a>`).join('');
+}
+function openDiscover(){
+  if(!$('dfCui').options.length){
+    const opt=(arr,first)=>`<option value="">${first}</option>`+arr.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+    $('dfMeal').innerHTML=opt(MEALS.map(m=>[m[0],m[1]]),'Any meal');
+    $('dfCui').innerHTML=opt(CUIS,'Any cuisine');
+    $('dfProt').innerHTML=opt(PROTEINS,'Any protein');
+    $('dfTime').innerHTML='<option value="">Any time</option><option value="20">20 min or less</option><option value="30">30 min or less</option><option value="45">45 min or less</option><option value="60">1 hour or less</option>';
+    $('dfMethod').innerHTML=opt(METHODS.map(m=>[m,m[0].toUpperCase()+m.slice(1)]),'Any method');
+    $('dfDiet').innerHTML=opt(DIETS_D,'Any diet');
+    $('dfKind').innerHTML='<option value="">All recipes</option><option value="original">Original (in the app)</option><option value="linked">Linked (outside sites)</option><option value="imported">Imported by you</option>'+SOURCES.map(s=>`<option value="src:${s.id}">${esc(s.name)} only</option>`).join('');
+    $('dfSources').innerHTML=SOURCES.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.policy)} <a href="${esc(s.policyUrl)}" target="_blank" rel="noopener">Policy ↗</a></li>`).join('');
+  }
+  $('dfMsg').textContent='';
+  renderDiscover();
+  try{dd.showModal()}catch(e){dd.setAttribute('open','')}
+}
+['dfMeal','dfCui','dfProt','dfTime','dfMethod','dfDiet','dfKind','dfBest'].forEach(id=>$(id).addEventListener('change',renderDiscover));
+$('dfIng').addEventListener('input',renderDiscover);
+$('closeDisc').addEventListener('click',()=>{try{dd.close()}catch(e){dd.removeAttribute('open')}});
+$('dfList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-dx]');if(!b)return;
+  const a=b.dataset.dx,msg=t=>{$('dfMsg').textContent=t};
+  if(a==='save'){const id=saveCatalog(b.dataset.c);renderAll();renderDiscover();msg(`Saved "${S.custom.recipes[id].n}" to My recipes, with its link to ${S.custom.recipes[id].srcName}.`);return}
+  if(a==='ing'){try{dd.close()}catch(err){}openDlg(edFrom(b.dataset.id));return}
+  if(a==='plan'){
+    let id=b.dataset.id;if(b.dataset.c)id=saveCatalog(b.dataset.c);
+    const di=+$('dfDay'+b.dataset.ix).value,d=S.days[di],t=b.dataset.t,wk=di>=1&&di<=5;
+    if(t==='l'&&wk&&!d.h){msg(`${DAYN[di]} is a school day with packed lunches. Pick a weekend day, or tick "Home all day" on ${DAYN[di]} first.`);return}
+    d.c=1;d[t]=id;renderAll();renderDiscover();
+    const r=Rx(id);
+    msg(`Added "${r.n}" to ${DAYN[di]}.${isLinkOnly(r)?' Its ingredients aren\'t on your grocery list until you add them (Add ingredients).':''}`);
+  }
+});
+$('discBtn').addEventListener('click',openDiscover);
+$('discBtn2').addEventListener('click',openDiscover);
+
 /* ---------- your data: local saving, backup and restore ---------- */
 const BACKUP_APP='weekly-grocery-planner',BACKUP_VERSION=1,APP_BUILD='2026-12-05';
 let STORE_OK=true,LAST_SAVED=null,PENDING=null,UNDO=null;
@@ -1658,6 +1906,7 @@ renderAll(true);
 saveLocal();
 initDB();
 }
+
 
 
 

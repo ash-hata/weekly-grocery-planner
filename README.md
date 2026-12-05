@@ -6,8 +6,8 @@ A single-file web app that plans a week of meals, turns them into one grocery li
 
 | File | What it is |
 |---|---|
-| `index.html` | The complete app. One file, no build step. |
-| `grocery-planner-prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
+| `Weekly Grocery Planner.html` | The complete app. One file, no build step. |
+| `Weekly Grocery Planner Prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
 | `README.md` | This guide. |
 
 ## Put it online (free)
@@ -87,9 +87,37 @@ AI prices are never marked Verified automatically. Prices more than 14 days old,
 
 The app reads package sizes (oz, lb, g, kg, fl oz, gallons, quarts, pints, ml, liters, counts and dozens) and compares stores by price per ounce, fluid ounce or item, not by package price. Each store's total uses that store's own package size, so a 32 oz bag is bought once instead of two 16 oz bags. When sizes can't be compared (for example "each" against ounces), the price is used per package and flagged. A simple word check flags products whose names don't match the list item.
 
+## Recipe discovery and outside sources
+
+Tap **Discover recipes** (in the week section and above My recipes) to browse three kinds of recipes:
+
+| Type | What it is | What the app stores |
+|---|---|---|
+| **Original** | Recipes written for this app | Everything, including ingredients |
+| **Linked** (↗) | Recipes on Budget Bytes, RecipeTin Eats or Love & Lemons | Title, source name, link, and the app's own labels (meal, cuisine, main protein, cooking method). Prep and cook time and servings only where the site lists them. Diet labels only where the site states them. **No ingredients, instructions, descriptions or photos.** |
+| **Imported** (★) | Recipes you add yourself | What you enter, saved only in your browser |
+
+Filters cover meal (breakfast, lunch, dinner, sides, snacks), cuisine, main protein, total time, cooking method, diet, recipe type or source, and ingredient or keyword. "Best match" sorts recipes that use items already on this week's list, or ones you've marked "Have it", to the top.
+
+Every linked recipe has a **View Original Recipe** button and its source name. Both stay with it in My recipes and on the day it's planned for. A linked recipe can go in the plan right away. Its ingredients aren't on the grocery list until you add them through **Add ingredients**, where you type them while reading the original or paste a RECIPE block from any AI. Instructions are never kept for linked recipes; the editor hides that field. Opening the instructions always needs internet.
+
+Simply Recipes and Serious Eats appear only as search buttons. They block automated readers, so no pages from them were checked or listed.
+
+### What was checked (December 2026)
+
+| Source | robots.txt / API / feed | Policy | How the app uses it |
+|---|---|---|---|
+| Budget Bytes | Blocks AI training crawlers; no public API | Permission needed to use recipes or photos on other sites | Links and our own labels |
+| RecipeTin Eats | No public API | One photo with a link back is allowed; sharing ingredients or directions is not; no commercial use | Links and our own labels, no photo |
+| Love & Lemons | Open; has its own app for ChatGPT and Claude | That app's terms don't allow republishing | Links and our own labels |
+| Simply Recipes | Blocks automated access (People Inc.) | Not reviewed (blocked) | Search link only |
+| Serious Eats | Blocks automated access (People Inc.) | Not reviewed (blocked) | Search link only |
+
+None of these sites offer a free API that a static web page can call. Their RSS feeds can't be read from a GitHub Pages site because browsers block reading other sites' pages (CORS); a server or proxy would be needed for that, which adds hosting work and isn't included. So the catalog is a fixed list bundled in the app, and new linked recipes are found through the search buttons. Bare ingredient lists are generally not protected by US copyright, but these sites' own terms still ask people not to republish them. That's why the app doesn't ship them, and leaves adding them to each user for their own planning.
+
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 50 of 50 checks passed:
+Run in a headless Chromium browser with no Claude features available. 64 of 64 checks passed:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -99,9 +127,12 @@ Run in a headless Chromium browser with no Claude features available. 50 of 50 c
 - A 30-day-old price shows "checked 30 days ago" in the list, the totals and the store comparison.
 - Older saved data (recipes, meal plan, stores, prices) loads unchanged after the upgrade.
 - The budget planner, price request and recipe import all work without Claude.
+- **Discovery:** 14 new checks. Discover opens with all sources, and the three recipe types are labeled. Every View Original Recipe link opens the source in a new tab. Protein, diet, time and source filters work, and there are search buttons for all five sites. Adding a linked recipe to Saturday saves its link and source but no instructions, ingredients or images. Its day card keeps "From RecipeTin Eats" and the original link. The editor hides steps for linked recipes. Pasted ingredients are merged in, the link is kept, and pasted steps are dropped.
 
 ## Limitations
 
+- Linked recipes are a fixed list of 23 that ships with the app. Finding more uses web search; the app can't fetch new ones by itself.
+- Linked recipe links can break if a site moves a page. Sides and snacks can be saved but not yet planned on a day.
 - **No automatic price lookups.** Browsers don't let a web page read other websites (CORS), and grocery sites block automated access. Prices come from you or from an AI you run yourself. Automatic lookups would need a server and usually a paid data service; none is included.
 - **The app can't check an AI's sources.** It can't open links, so "AI-researched" means an AI said so and gave a link. Only you can mark a price Verified.
 - **No sync across devices** without a backup file. Real sync would need an account and a server.
