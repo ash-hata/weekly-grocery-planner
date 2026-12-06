@@ -8,7 +8,7 @@
     "updateDate": "2026-12-12",
     "updateTime": "8:00 PM Central",
     "message": "Pantry Buddy will be updated on {date}. We're making improvements and fixing a few things! Your saved information is expected to remain intact, but we recommend exporting a backup before the update as a precaution.",
-    "showFrom": "2026-12-08",
+    "showFrom": "2026-12-05",
     "expires": "2026-12-13",
     "endsWithVersion": "1.4.0",
     "exportReminder": true,
