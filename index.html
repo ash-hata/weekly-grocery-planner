@@ -122,11 +122,21 @@ body.over .mini .mt{background:#6B2E22}
       <p class="num" id="budgetLine" role="status"></p>
       <p class="m num" id="monthLine"></p>
     </section>
-    <div class="topbtns"><button class="themebtn infobtn" id="infoBtn" type="button" aria-label="Cookshire Information &amp; Tutorial" title="Cookshire Information &amp; Tutorial" aria-haspopup="dialog" aria-controls="introDlg"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 10.5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.5" fill="#fff"/></svg></button><button class="themebtn" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu" title="Light or dark mode"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="#fff"/></svg></button></div>
+    <div class="topbtns"><button class="themebtn infobtn" id="infoBtn" type="button" aria-label="Help, updates and tutorials" title="Help, updates and tutorials" aria-haspopup="menu" aria-expanded="false" aria-controls="helpMenu"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 10.5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.5" fill="#fff"/></svg></button><button class="themebtn" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu" title="Light or dark mode"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="#fff"/></svg></button></div>
     <div class="menu" id="themeMenu" role="menu" aria-label="Appearance" hidden>
       <div class="mh">Appearance</div>
       <div id="themeItems"></div>
       <p>Match device follows your phone or computer's light or dark setting.</p>
+    </div>
+    <div class="menu helpmenu" id="helpMenu" role="menu" aria-label="Help and developer" hidden>
+      <div class="mh">Help</div>
+      <button role="menuitem" class="mi" data-help="welcome"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>Welcome &amp; tutorial video</span></button>
+      <button role="menuitem" class="mi" data-help="guides"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M9 11h6 M9 15h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>How-to guides</span></button>
+      <div class="mh">Developer</div>
+      <button role="menuitem" class="mi" data-help="updates"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Updates &amp; dev notes</span></button>
+      <button role="menuitem" class="mi" data-help="source"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Make your own Cookshire</span></button>
+      <button role="menuitem" class="mi" data-help="bug"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z M12 9v9 M4 12h4 M16 12h4 M5 7l3 2 M19 7l-3 2 M5 18l3-2 M19 18l-3-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Report a bug</span></button>
+      <p id="helpVer"></p>
     </div>
   </div>
 </header>
@@ -245,13 +255,13 @@ body.over .mini .mt{background:#6B2E22}
 .introdlg.mobile .introbar{padding:10px 10px 10px 16px}
 .introdlg.mobile .introbar h2{font-size:19px}
 .introdlg.mobile .introbody{padding:12px 14px 22px}
-.introdlg.mobile .introvid{border-radius:10px}
+.introdlg.mobile .introvid{border-radius:10px;aspect-ratio:9/16;height:min(calc(100dvh - 96px),calc((100vw - 28px)*16/9));width:auto;max-width:100%;margin:0 auto}
 .introdlg.mobile .introic{width:48px;height:48px}
-/* phones turned sideways when the browser can't lock orientation: video fills the height, text scrolls below */
+/* phones get the vertical video: it fills the height, and the text scrolls below */
 @media (orientation:landscape) and (max-height:520px){
   .introdlg.mobile .introbar{padding:6px 8px 6px 14px}
   .introdlg.mobile .introbody{padding:8px 12px 16px}
-  .introdlg.mobile .introvid{aspect-ratio:auto;height:calc(100dvh - 76px);width:auto;max-width:100%;margin:0 auto}
+  .introdlg.mobile .introvid{height:calc(100dvh - 76px)}
 }
 /* searchable recipe picker */
 .rpick{position:relative;display:flex;align-items:stretch;min-width:240px;max-width:100%;flex:1}
@@ -305,6 +315,35 @@ body.over .mini .mt{background:#6B2E22}
 .newsnow{background:var(--herb-tint);border-radius:12px;padding:10px 14px}.newsnow p{margin:4px 0 8px}
 .newsdet{border-top:1px solid var(--border);padding-top:8px}.newsdet summary{cursor:pointer;font-weight:600;min-height:32px}
 .newsdet .newsrel{border-top:0;padding-top:4px}
+</style>
+<style>
+.helpmenu{right:84px;width:280px}
+.helpmenu .mh:not(:first-child){border-top:1px solid var(--border);margin-top:6px;padding-top:10px}
+.mi[role=menuitem]:hover,.mi[role=menuitem]:focus-visible{background:var(--surface-2)}
+.helpdlg{width:min(820px,calc(100vw - 32px))}
+.helpdlg .introbody{overflow:auto;padding:0 22px 22px;display:flex;flex-direction:column;gap:14px}
+.helptabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px;position:sticky;top:0;background:var(--surface);z-index:1}
+.helptabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--input-border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer}
+.helptabs button[aria-selected=true]{background:var(--herb);border-color:var(--herb);color:var(--on-herb)}
+.helppane{display:flex;flex-direction:column;gap:12px;line-height:1.5}
+.helppane h3{font-size:19px;margin:6px 0 0}
+.helppane p{margin:0}
+.helppane ol,.helppane ul{margin:0;padding-left:22px}.helppane li{margin:3px 0}
+.helpbox{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:14px;padding:12px 16px}
+.helpbox.warnbox{background:var(--miss-bg);border-color:var(--miss-border);color:var(--text)}
+.guide{border:1px solid var(--border);border-radius:14px;padding:0 16px}
+.guide summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;gap:10px}
+.guide summary .meta{font-weight:400}
+.guide[open]{padding-bottom:12px}
+.devnote{border-left:3px solid var(--herb);padding:2px 0 2px 12px}
+.helpacts{display:flex;flex-wrap:wrap;gap:8px}
+.helpacts a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.bugform{display:flex;flex-direction:column;gap:10px}
+.bugform textarea{width:100%;min-height:76px;border:1px solid var(--input-border);border-radius:12px;padding:10px 12px;background:var(--input-bg);color:var(--text);font:inherit;resize:vertical}
+.bugform #bugPreview{min-height:150px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.helpacts .helpmsg{flex-basis:100%;min-height:0;margin:0}
+.helpmsg{min-height:20px;font-size:14px;color:var(--herb-ink);font-weight:600}
+@media(max-width:700px){.helpmenu{right:12px}.helpdlg .introbody{padding:0 14px 18px}}
 </style>
 <style>
 @media(max-width:700px){.topbtns{position:absolute;top:20px;right:16px;gap:6px}.topbtns .themebtn{position:static;width:40px;height:40px}.brand{padding-right:92px}}
@@ -1256,7 +1295,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-const APP_VERSION='1.3.1';window.PB_APP_VERSION=APP_VERSION;
+const APP_VERSION='1.4.1';window.PB_APP_VERSION=APP_VERSION;
 let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
 try{S=JSON.parse(RAW)}catch(e){S=null}
 if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
@@ -3857,10 +3896,22 @@ renderAll(true);
     const fe=document.fullscreenElement||document.webkitFullscreenElement;
     if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
   }
+  // two recordings of the same tutorial: sideways for computers, vertical (9:16) for phones. Same narration and captions.
+  const VIDS={desk:{src:'media/cookshire-tutorial.mp4',poster:'media/cookshire-tutorial-poster.jpg'},
+              phone:{src:'media/pantry-buddy-tutorial-mobile.mp4',poster:'media/pantry-buddy-tutorial-mobile-poster.jpg'}};
+  let vidKind='desk';
+  function pickVideo(kind){
+    if(kind===vidKind)return;
+    const v=VIDS[kind],s=vid.querySelector('source');if(!s)return;
+    vidKind=kind;vid.poster=v.poster;s.src=v.src;
+    document.getElementById('introFallback').hidden=true;vid.hidden=false;wrap.style.aspectRatio='';
+    try{vid.load()}catch(e){}
+  }
   function openIntro(){
     if(dlg.open)return;
     lastFocus=document.activeElement;
     dlg.classList.toggle('mobile',isPhone());
+    pickVideo(dlg.classList.contains('mobile')?'phone':'desk');
     if(dlg.classList.contains('mobile')){dlg.classList.remove('big');expand.setAttribute('aria-pressed','false')}
     try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
     title.focus({preventScroll:true});
@@ -3881,16 +3932,9 @@ renderAll(true);
   dlg.addEventListener('click',e=>{if(e.target===dlg)closeIntro()});     // click on the dimmed area
   expand.addEventListener('click',()=>{const on=!dlg.classList.contains('big');dlg.classList.toggle('big',on);expand.setAttribute('aria-pressed',String(on));
     expand.setAttribute('aria-label',on?'Show a smaller view':'Show a larger view');expand.title=on?'Show a smaller view':'Show a larger view'});
-  // phones: when the video starts, go full screen and turn it sideways where the browser allows it
-  vid.addEventListener('play',()=>{
-    if(!dlg.classList.contains('mobile')||document.fullscreenElement||document.webkitFullscreenElement)return;
-    const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
-    if(req){
-      Promise.resolve(req.call(wrap,{navigationUI:'hide'})).then(()=>{wentFull=true;
-        try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}
-      }).catch(()=>{});
-    }else if(vid.webkitEnterFullscreen){try{vid.webkitEnterFullscreen();wentFull=true}catch(e){}}
-  });
+  // phones play the vertical video right in the popup: no forced full screen or turning sideways,
+  // so it stays large even in in-app browsers (Facebook, Instagram…) that block both.
+  // wentFull stays false unless something sets it, so a viewer's own full-screen tap doesn't close the popup.
   const onFsChange=()=>{if(wentFull&&!(document.fullscreenElement||document.webkitFullscreenElement)){wentFull=false;closeIntro()}};
   document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
   vid.addEventListener('webkitendfullscreen',()=>{if(wentFull){wentFull=false;closeIntro()}});   // iPhone's own video player
@@ -3898,7 +3942,7 @@ renderAll(true);
   const src=vid.querySelector('source');
   const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
-  const btn=document.getElementById('infoBtn');if(btn)btn.addEventListener('click',openIntro);
+  window.PB_OPEN_INTRO=openIntro;   // the ⓘ menu's "Welcome & tutorial video" calls this
   if(!seen())setTimeout(()=>{if(!seen())openIntro()},350);
 })();
 
@@ -3922,9 +3966,13 @@ renderAll(true);
     const t=new Date(s);return isNaN(t)?null:t}
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
-    {version:'1.3.1',date:'2026-12-06',title:'Pantry Buddy is now Cookshire',
-      new:['A new name: Pantry Buddy is now Cookshire. Same app, same logo.'],
-      improved:['Everything you saved is still here: recipes, meal plans, stores, prices and settings. There\'s nothing you need to do.']},
+    {version:'1.4.1',date:'2026-12-06',title:'Pantry Buddy is now Cookshire',
+      new:['A new name: Pantry Buddy is now Cookshire. Same app, same logo, and everything you saved is still here.','A new welcome video with the Cookshire name.']},
+    {version:'1.4.0',date:'2026-12-12',title:'Help, updates and make-your-own, all under the ⓘ button',
+      new:['The ⓘ button now opens a menu: the welcome video, how-to guides, updates and dev notes, making your own copy, and bug reports.',
+           'How-to guides for planning a week, adding recipes, checking prices, using what you already have, and backing up.',
+           'Make your own Cookshire: download the app file, the AI meal-planner prompt, or everything at once, plus a prompt for customizing it with any AI.',
+           'Report a bug through a short form. You choose what to write and send, with tips on what to leave out, and screenshots are welcome.']},
     {version:'1.3.0',date:'2026-12-05',title:'Easier recipe picking, store finder and smarter shopping lists',
       new:['Type to search when choosing a meal on Recipes. Your own recipes and the whole recipe library are included.',
            'Find stores near your ZIP code: copy a request for your AI, paste its answer, and pick the stores to add.',
@@ -3940,7 +3988,7 @@ renderAll(true);
       improved:['Plan, swap and set your week from Recipes; Meal plan shows the week at a glance.'],
       fixed:[]}
   ];
-  const state={notice:null,preview:false,releases:RELEASES.slice(),configOk:false,queue:[],showing:false};
+  const state={notice:null,preview:false,releases:RELEASES.slice(),configOk:false,cfg:null,queue:[],showing:false};
   const firstVisit=get(K.intro)!=='1';
   const params=new URLSearchParams(location.search);
   state.preview=params.has('notice-preview');
@@ -4078,7 +4126,7 @@ renderAll(true);
   }
   async function start(){
     const cfg=await loadConfig();
-    if(cfg&&typeof cfg==='object'){state.configOk=true;mergeReleases(cfg.releases);
+    if(cfg&&typeof cfg==='object'){state.configOk=true;state.cfg=cfg;mergeReleases(cfg.releases);
       state.notice=state.preview?(cfg.previewNotice||cfg.notice||null):(cfg.notice||null)}
     renderSettings();renderBanner();
     if(window.PB_DATA_RECOVERED){const m=document.getElementById('fitMsg');if(m){m.hidden=false;m.className='status warn';m.textContent='Some saved information couldn\'t be read, so the original was set aside in this browser instead of being thrown away. You can download it from Settings → What\'s new.'}}
@@ -4089,9 +4137,267 @@ renderAll(true);
     if(un.length)state.queue.push(notesItem(un));else if(get(K.ver)!==VERSION)set(K.ver,VERSION);
     next();
   }
-  window.PB_NEWS={state,open,unseenReleases,VERSION};
+  window.PB_NEWS={state,open,unseenReleases,VERSION,releaseHtml,hasContent,cmp,noticeActive,noticeText,fmtDate};
   const go=()=>setTimeout(start,450);
   if(document.readyState==='complete')go();else window.addEventListener('load',go);
+})();
+</script>
+<dialog id="helpDlg" class="introdlg newsdlg helpdlg" aria-labelledby="helpTitle">
+  <div class="introbar">
+    <h2 id="helpTitle" tabindex="-1">Help</h2>
+    <div class="introtools"><button type="button" class="introic introx" id="helpClose" aria-label="Close" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  </div>
+  <div class="introbody">
+    <div class="helptabs" role="tablist" aria-label="Help and developer sections" id="helpTabs"></div>
+    <div class="helppane" id="helpPane" role="tabpanel" aria-labelledby="helpTitle"></div>
+  </div>
+</dialog>
+<script>
+/* ---------- Help & developer menu (the ⓘ button) ----------
+   A small menu with five places: the welcome video, how-to guides, updates and dev notes,
+   making your own copy, and bug reports. Nothing here sends anything anywhere: bug reports are built
+   on this device and only leave it if the person copies, saves or sends them themselves.
+   Maintainers can add guides, dev notes and a bug-report form link in notices.json without
+   touching this file (see README → Help & developer menu). */
+(function(){
+  const REPO='ash-hata/weekly-grocery-planner',GH='https://github.com/'+REPO;
+  const LINKS={repo:GH,zip:GH+'/archive/refs/heads/main.zip',issues:GH+'/issues/new',
+    rawApp:'https://raw.githubusercontent.com/'+REPO+'/main/index.html',rawPrompt:'https://raw.githubusercontent.com/'+REPO+'/main/grocery-planner-prompt.md',
+    pagesHelp:'https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site'};
+  const VERSION=window.PB_APP_VERSION||'';
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const $h=id=>document.getElementById(id);
+
+  /* how-to guides built into the app. notices.json → "guides" can add more (same shape: title, minutes, steps or text). */
+  const GUIDES=[
+    {id:'first-week',title:'Plan your first week',minutes:3,steps:[
+      'Open <b>Settings</b> and set your household, portion size, weekly budget and food preferences.',
+      'Go to <b>Recipes</b> and tap <b>Plan my week to fit my budget</b>. Use <b>Shuffle dinners</b> or swap single meals until the week looks right.',
+      'For each day, choose whether you\'re cooking, whether it\'s a home-all-day day, and whether you have dinner guests.',
+      'When it looks right, tap <b>Set this week\'s plan</b>. The meals lock so nothing changes by accident. <b>Change plan</b> unlocks them.',
+      'Open <b>Shopping</b> for the grocery list, already combined and rounded to real package sizes.']},
+    {id:'add-recipe',title:'Add your own recipes',minutes:2,steps:[
+      'Open <b>Import</b>.',
+      'Paste the recipe text, upload a file or photo, use a link, or type it in. Files and photos are read in your browser and never uploaded.',
+      'Optional: tap <b>Copy prompt for any AI</b>, paste it into any AI with the recipe, then paste its <b>RECIPE</b> reply back and tap <b>Read recipe</b>.',
+      'Check the form. Anything missing or uncertain is highlighted, and nothing is guessed for you. Then save it.']},
+    {id:'prices',title:'Check store prices with any AI',minutes:3,steps:[
+      'Add your stores under <b>Settings → Your grocery stores</b>. You can copy a store-finder request for your AI there too.',
+      'On <b>Shopping</b>, under <b>Check store prices</b>, tap <b>Copy price-check request</b> and paste it into an AI that can browse websites.',
+      'Paste its <b>PRICES</b> reply and tap <b>Review prices</b>. Every line is checked and flagged before anything is saved.',
+      'Use <b>Show prices for</b> to compare: cheapest by item, one store, or fewest stops.']},
+    {id:'pantry',title:'Use what you already have',minutes:2,steps:[
+      'On <b>Shopping</b>, open <b>What I already have</b> and type it the way you\'d say it, like "8 oz pack honey ham".',
+      'Check what it counts as and how much, then add it. Your list shrinks to match.',
+      'After shopping, tap <b>I bought everything on the list</b> (or add just the ticked items).',
+      'When you cook a meal, tap <b>Mark cooked</b> so its ingredients come out of What I already have.']},
+    {id:'backup',title:'Back up or move to another device',minutes:1,steps:[
+      'Your information lives only in this browser on this device. It doesn\'t sync.',
+      'Go to <b>Settings → Your data</b> and tap <b>Export backup</b> to save a .json file.',
+      'On the other phone, computer or browser, open Cookshire and use <b>Import backup</b> with that file. It asks before replacing anything.']}
+  ];
+  /* developer notes: short, dated, newest first. notices.json → "devNotes" adds more without changing the app. */
+  const DEVNOTES=[
+    {date:'2026-12-12',text:'Help, updates, make-your-own and bug reports moved into the ⓘ menu, so the six sections stay focused on planning and shopping.'},
+    {date:'2026-12-05',text:'Cookshire still has no server, accounts, analytics or tracking. Your data stays in your browser, and the only outside requests are fonts and, when you use them, the PDF and photo readers.'}
+  ];
+  /* the prompt for changing your own copy with any AI */
+  const CUSTOMIZE_PROMPT=`I'm attaching index.html, the complete source of Cookshire, a single-file web app for weekly meal planning, grocery lists and budgets. I want to customize my own copy.
+
+The change I want:
+[Describe it here. For example: "add Kroger as a store", "make the weekly budget default to $75", "add a Breakfast-for-dinner night".]
+
+Please follow these rules:
+- Keep it one HTML file with no build step, no framework and no server.
+- Don't add accounts, analytics, tracking, ads, or anything that sends my information anywhere.
+- Keep my saved data compatible: don't rename or restructure the browser-storage key "grocery-planner-v1" or the backup file format.
+- Change only what's needed, explain what you changed and where, and then give me the complete updated file.`;
+
+  const btn=$h('infoBtn'),menu=$h('helpMenu'),dlg=$h('helpDlg');if(!btn||!menu||!dlg)return;
+  $h('helpVer').textContent='Cookshire version '+VERSION;
+  /* ---------- the menu ---------- */
+  function menuOpen(open){menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open){const t=$h('themeMenu');if(t&&!t.hidden)t.hidden=true;const f=menu.querySelector('.mi');if(f)f.focus()}}
+  btn.addEventListener('click',e=>{e.stopPropagation();menuOpen(menu.hidden)});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn)menuOpen(false)});
+  menu.addEventListener('keydown',e=>{
+    const items=[...menu.querySelectorAll('.mi')],i=items.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus()}
+    else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+    else if(e.key==='Home'){e.preventDefault();items[0].focus()}
+    else if(e.key==='End'){e.preventDefault();items[items.length-1].focus()}
+    else if(e.key==='Escape'||e.key==='Tab'){menuOpen(false);if(e.key==='Escape')btn.focus()}
+  });
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;menuOpen(false);
+    if(b.dataset.help==='welcome'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO();return}
+    openPane(b.dataset.help)});
+
+  /* ---------- the panel ---------- */
+  const PANES=[['guides','How-to guides'],['updates','Updates & dev notes'],['source','Make your own'],['bug','Report a bug']];
+  let cur='guides';
+  const cfg=()=>(window.PB_NEWS&&window.PB_NEWS.state&&window.PB_NEWS.state.cfg)||{};
+  let lastBtn=null;dlg.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b)lastBtn=b},true);
+  const msg=t=>{const near=lastBtn&&document.contains(lastBtn)&&lastBtn.closest('.helpacts');const m=(near&&near.querySelector('.helpmsg'))||$h('helpMsg');if(m)m.textContent=t};
+  function openPane(p){
+    dlg.classList.toggle('mobile',matchMedia('(max-width: 760px)').matches);
+    render(p);if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+    $h('helpTitle').focus({preventScroll:true});
+  }
+  function render(p){
+    cur=PANES.some(x=>x[0]===p)?p:'guides';
+    $h('helpTitle').textContent=(cur==='guides'?'Help':'Developer')+' · '+PANES.find(x=>x[0]===cur)[1];
+    $h('helpTabs').innerHTML=PANES.map(([v,l])=>`<button type="button" role="tab" data-pane="${v}" aria-selected="${v===cur}">${esc(l)}</button>`).join('');
+    $h('helpPane').innerHTML=({guides:paneGuides,updates:paneUpdates,source:paneSource,bug:paneBug})[cur]();
+    $h('helpPane').scrollTop=0;dlg.querySelector('.introbody').scrollTop=0;
+    if(cur==='bug')wireBug();
+  }
+  function close(){if(dlg.open){try{dlg.close()}catch(e){dlg.removeAttribute('open')}}btn.focus({preventScroll:true})}
+  $h('helpClose').addEventListener('click',close);
+  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
+  dlg.addEventListener('click',e=>{
+    if(e.target===dlg){close();return}
+    const t=e.target.closest('[data-pane]');if(t){render(t.dataset.pane);t.blur();const n=$h('helpTabs').querySelector(`[data-pane="${cur}"]`);if(n)n.focus();return}
+    const a=e.target.closest('[data-hact]');if(!a)return;
+    const act=a.dataset.hact;
+    if(act==='video'){close();if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO()}
+    else if(act==='app')download('index.html','Cookshire.html','text/html',LINKS.rawApp);
+    else if(act==='prompt')download('grocery-planner-prompt.md','Cookshire AI meal planner prompt.md','text/markdown',LINKS.rawPrompt);
+    else if(act==='custom')copy(CUSTOMIZE_PROMPT,'Customizing prompt copied. Paste it into any AI and attach the app file.');
+    else if(act==='backup'){const x=$h('bkExport');if(x){x.click();msg('Backup downloaded.')}}
+  });
+  $h('helpTabs').addEventListener('keydown',e=>{
+    const i=PANES.findIndex(x=>x[0]===cur);let j=null;
+    if(e.key==='ArrowRight')j=(i+1)%PANES.length;else if(e.key==='ArrowLeft')j=(i-1+PANES.length)%PANES.length;
+    if(j!==null){e.preventDefault();render(PANES[j][0]);$h('helpTabs').querySelector(`[data-pane="${cur}"]`).focus()}
+  });
+
+  /* guides */
+  function paneGuides(){
+    const extra=Array.isArray(cfg().guides)?cfg().guides.filter(g=>g&&g.title):[];
+    const guide=(g,i,trusted)=>{
+      const list=Array.isArray(g.steps)?g.steps:[];
+      const body=list.length?`<ol>${list.map(x=>`<li>${trusted?x:esc(x)}</li>`).join('')}</ol>`:'';
+      const txt=g.text?`<p>${esc(g.text)}</p>`:'';
+      const link=!trusted&&g.link&&/^https:\/\//.test(g.link)?`<p><a href="${esc(g.link)}" target="_blank" rel="noopener">${esc(g.linkLabel||'Open the guide')} ↗</a></p>`:'';
+      return `<details class="guide"${i===0&&!trusted?' open':''}><summary>${esc(g.title)}${g.minutes?` <span class="meta">· ${esc(g.minutes)} min</span>`:''}</summary>${txt}${body}${link}</details>`};
+    return `<p>Short walk-throughs for the main things Cookshire does.</p>
+      <div class="helpbox"><b>New here?</b> The 2½-minute welcome video covers the whole app. <div class="helpacts" style="margin-top:8px"><button type="button" class="btn sm" data-hact="video">Watch the tutorial video</button></div></div>
+      ${extra.map((g,i)=>guide(g,i,false)).join('')}
+      ${GUIDES.map((g,i)=>guide(g,i+extra.length,true)).join('')}
+      <p class="hint">More guides will show up here as they're added.</p>`;
+  }
+  /* updates & dev notes */
+  function paneUpdates(){
+    const N=window.PB_NEWS;
+    const notes=DEVNOTES.concat(Array.isArray(cfg().devNotes)?cfg().devNotes.filter(n=>n&&n.text):[]).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    const n=N&&N.state.notice&&N.noticeActive(N.state.notice)?N.state.notice:null;
+    const rel=N?N.state.releases.filter(N.hasContent).sort((a,b)=>N.cmp(b.version,a.version)):[];
+    const fmt=d=>N&&d?N.fmtDate(d):(d||'');
+    return `<p>You're on <b>version ${esc(VERSION)}</b>.</p>
+      ${n?`<div class="helpbox"><b>${esc(n.title||'An update is on the way')}</b><p>${esc(N.noticeText(n))}</p></div>`:''}
+      <h3>Dev notes</h3>
+      ${notes.map(x=>`<div class="devnote">${x.date?`<span class="meta">${esc(fmt(x.date))}</span><br>`:''}${esc(x.text)}</div>`).join('')||'<p class="hint">No notes yet.</p>'}
+      <h3>Release notes</h3>
+      ${rel.map((r,i)=>`<details class="guide"${i===0?' open':''}><summary>Version ${esc(r.version)}${r.date?` <span class="meta">· ${esc(fmt(r.date))}</span>`:''}</summary>${r.title?`<p><b>${esc(r.title)}</b></p>`:''}${N.releaseHtml(r,true)}</details>`).join('')}
+      <p class="hint">Every change is also listed on <a href="${LINKS.repo}/commits/main" target="_blank" rel="noopener">GitHub</a>.</p>`;
+  }
+  /* make your own */
+  function paneSource(){
+    return `<p>Cookshire is one HTML file with no server, accounts or build step. You can run your own copy, change it however you like, and keep it going yourself.</p>
+      <h3>Get the files</h3>
+      <div class="helpacts">
+        <button type="button" class="btn pri" data-hact="app">Download the app (one file)</button>
+        <button type="button" class="btn" data-hact="prompt">Download the AI meal-planner prompt</button>
+        <a class="btn" href="${LINKS.zip}" target="_blank" rel="noopener">Download everything (.zip)</a>
+        <a class="btn" href="${LINKS.repo}" target="_blank" rel="noopener">View the code on GitHub ↗</a>
+        <p class="helpmsg" role="status"></p>
+      </div>
+      <p class="hint">The .zip also has the tutorial video, the README guide and the notices file.</p>
+      <h3>Run your own copy</h3>
+      <ol>
+        <li><b>Quickest:</b> open the downloaded app file in any browser. It works as is. (Keep the <code>media</code> folder from the .zip next to it if you want the tutorial video.)</li>
+        <li><b>Online, free:</b> on GitHub, tap <b>Fork</b> on the project page, then turn on <b>Settings → Pages</b> (branch <code>main</code>, folder <code>/ (root)</code>). Your own link appears in a minute or two. <a href="${LINKS.pagesHelp}" target="_blank" rel="noopener">GitHub's guide ↗</a></li>
+        <li><b>Update notices for your users:</b> edit <code>notices.json</code> in your copy. The README explains every field.</li>
+      </ol>
+      <h3>Customize it with any AI</h3>
+      <p>Copy this prompt, add the change you want, and attach the app file. It asks the AI to keep things private, single-file and compatible with your saved data.</p>
+      <div class="helpacts"><button type="button" class="btn" data-hact="custom">Copy the customizing prompt</button></div>
+      <p class="helpmsg" id="helpMsg" role="status"></p>
+      <div class="helpbox warnbox"><b>Your copy has its own saved data.</b> Browsers keep each site's information separate, so your recipes and plans don't follow you to a new copy automatically. Export a backup here, then use Import backup in your copy. <div class="helpacts" style="margin-top:8px"><button type="button" class="btn sm" data-hact="backup">Export a backup now</button><p class="helpmsg" role="status"></p></div></div>`;
+  }
+  /* bug report: built on this device; Cookshire never sends it */
+  function paneBug(){
+    const sup=cfg().support||{};
+    const form=typeof sup.formUrl==='string'&&/^https:\/\//.test(sup.formUrl)?sup.formUrl:'';
+    const mail=typeof sup.email==='string'&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sup.email)?sup.email:'';
+    const guidance=`<div class="helpbox warnbox"><b>Please leave out personal information.</b> Don't include your name, email or phone number, where you shop (store names, addresses or your ZIP code), your budget, or details about your household. Describing what you tapped and what happened is all that's needed.</div>
+      <div class="helpbox"><b>Screenshots are welcome.</b> If the problem is hard to describe in words, a screenshot of just that part of the screen helps a lot, as long as you're comfortable sharing it. Crop it or cover anything personal first, like store names, prices or your budget.${form?' The form explains how to add one.':''}</div>`;
+    const draft=`<div class="bugform">
+        <label class="fld"><span class="lbl">What went wrong?</span><textarea id="bugWhat" placeholder="e.g. The grocery list total didn't change after I removed Tuesday's dinner."></textarea></label>
+        <label class="fld"><span class="lbl">What did you expect to happen? (optional)</span><textarea id="bugExpect"></textarea></label>
+        <label class="fld"><span class="lbl">Steps to make it happen again (optional)</span><textarea id="bugSteps" placeholder="1. Open Recipes&#10;2. Remove Tuesday's dinner&#10;3. Open Shopping"></textarea></label>
+        <label class="ck"><input type="checkbox" id="bugTech" checked> Include technical details (app version, browser, screen size, section, light or dark mode)</label>
+        <label class="fld"><span class="lbl">Your report, exactly as it will be shared (you can edit it)</span><textarea id="bugPreview" spellcheck="false"></textarea></label>
+        <div class="helpacts">
+          <button type="button" class="btn${form?'':' pri'}" id="bugCopy">Copy report</button>
+          <button type="button" class="btn" id="bugSave">Save as a text file</button>
+          ${form?'':`<button type="button" class="btn" id="bugGh">Copy and open a GitHub issue ↗</button>`}
+          ${mail?`<a class="btn" id="bugMail" data-mail="${esc(mail)}" href="#">Email it from my mail app</a>`:''}
+        </div>
+        <p class="helpmsg" id="helpMsg" role="status"></p>
+        ${form?'':`<p class="hint">GitHub issues are public and need a free GitHub account, so leave out anything personal.${mail?' Email opens your own mail app; nothing is sent until you press Send there.':''}</p>`}
+      </div>`;
+    if(!form)return `<p>Found something that isn't working? Write it up below. Cookshire doesn't send this anywhere; it only leaves your device when you copy, save or send it yourself.</p>${guidance}${draft}`;
+    return `<p>Found something that isn't working? Tell us in a short form. You decide what to write and whether to send it. Cookshire doesn't send anything for you, and your recipes, plans, budget and stores are never attached.</p>
+      ${guidance}
+      <div class="helpacts"><a class="btn pri" href="${esc(form)}" target="_blank" rel="noopener">Open the bug-report form ↗</a></div>
+      <p class="hint">It's a Google Form, so what you submit follows Google's privacy policy. No sign-in is needed and your email isn't collected. To include a screenshot, share it from somewhere you choose (like Google Drive or Google Photos) and paste the link in the form. Only the app's developer sees what you send.</p>
+      <details class="guide"><summary>Want help writing it? Draft it here first <span class="meta">· optional</span></summary>
+        <p class="hint" style="margin-bottom:8px">This stays on your device. Copy it and paste it into the form.</p>${draft}</details>`;
+  }
+  let bugEdited=false;
+  function techLines(){
+    const ua=navigator.userAgent||'';
+    const br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/CriOS|Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Other';
+    const os=/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iOS / iPadOS':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'macOS':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(ua)?'Linux':'Other';
+    const mode=document.documentElement.dataset.mode||(matchMedia('(prefers-color-scheme: dark)').matches?'dark (device)':'light (device)');
+    const sec=(location.hash.match(/^#\/(\w+)/)||[])[1]||'plan';
+    return [`App version: ${VERSION}`,`Browser: ${br} on ${os}`,`Screen: ${window.innerWidth}×${window.innerHeight}`,`Section: ${sec}`,`Mode: ${mode}`,`Opened from: ${location.protocol==='file:'?'a file on this device':'the web'}`];
+  }
+  function buildReport(){
+    const v=id=>($h(id).value||'').trim();
+    const parts=['Cookshire bug report','',`What went wrong:\n${v('bugWhat')||'(not filled in)'}`];
+    if(v('bugExpect'))parts.push('',`What I expected:\n${v('bugExpect')}`);
+    if(v('bugSteps'))parts.push('',`Steps to make it happen again:\n${v('bugSteps')}`);
+    if($h('bugTech').checked)parts.push('','Technical details:',...techLines());
+    return parts.join('\n');
+  }
+  function wireBug(){
+    bugEdited=false;const pv=$h('bugPreview');
+    const upd=()=>{if(!bugEdited)pv.value=buildReport()};upd();
+    ['bugWhat','bugExpect','bugSteps','bugTech'].forEach(id=>$h(id).addEventListener('input',upd));$h('bugTech').addEventListener('change',upd);
+    pv.addEventListener('input',()=>{bugEdited=true});
+    const ready=()=>{if(!($h('bugWhat').value||'').trim()&&!bugEdited){msg('Describe what went wrong first.');$h('bugWhat').focus();return null}return pv.value};
+    $h('bugCopy').onclick=()=>{const t=ready();if(t)copy(t,'Report copied. Paste it wherever you like.')};
+    $h('bugSave').onclick=()=>{const t=ready();if(!t)return;saveBlob(t,'Cookshire bug report.txt','text/plain');msg('Saved to this device.')};
+    if($h('bugGh'))$h('bugGh').onclick=()=>{const t=ready();if(!t)return;copy(t,'Report copied. Paste it into the GitHub issue that just opened.');window.open(LINKS.issues,'_blank','noopener')};
+    const m=$h('bugMail');if(m)m.onclick=e=>{e.preventDefault();const t=ready();if(!t)return;location.href=`mailto:${m.dataset.mail}?subject=${encodeURIComponent('Cookshire bug report')}&body=${encodeURIComponent(t)}`;msg('Your mail app should open with the report. Nothing is sent until you press Send.')};
+  }
+
+  /* ---------- small helpers ---------- */
+  function copy(text,ok){
+    const fallback=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';dlg.appendChild(ta);ta.select();let done=false;try{done=document.execCommand('copy')}catch(e){}ta.remove();
+      msg(done?ok:'Your browser blocked copying. Select the text and copy it by hand.')};
+    try{navigator.clipboard.writeText(text).then(()=>msg(ok),fallback)}catch(e){fallback()}
+  }
+  function saveBlob(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+  /* downloads the published file as it is (not the page as it looks right now, which the app has rearranged) */
+  async function download(path,name,type,raw){
+    msg('Getting the file…');
+    for(const url of location.protocol==='file:'?[raw]:[path+'?t='+Date.now(),raw]){
+      try{const r=await fetch(url,{cache:'no-store'});if(r.ok){saveBlob(await r.text(),name,type);msg('Downloaded "'+name+'".');return}}catch(e){}
+    }
+    msg('Couldn\'t download it from here. Opening it on GitHub instead.');window.open(raw,'_blank','noopener');
+  }
 })();
 </script>
 </body>
