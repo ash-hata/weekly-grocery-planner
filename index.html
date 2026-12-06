@@ -102,7 +102,7 @@ body.over .mini .mt{background:#6B2E22}
       <p class="num" id="budgetLine" role="status"></p>
       <p class="m num" id="monthLine"></p>
     </section>
-    <button class="themebtn" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu" title="Light or dark mode"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="#fff"/></svg></button>
+    <div class="topbtns"><button class="themebtn infobtn" id="infoBtn" type="button" aria-label="Pantry Buddy Information &amp; Tutorial" title="Pantry Buddy Information &amp; Tutorial" aria-haspopup="dialog" aria-controls="introDlg"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 10.5v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.5" fill="#fff"/></svg></button><button class="themebtn" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu" title="Light or dark mode"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="#fff"/></svg></button></div>
     <div class="menu" id="themeMenu" role="menu" aria-label="Appearance" hidden>
       <div class="mh">Appearance</div>
       <div id="themeItems"></div>
@@ -184,6 +184,54 @@ body.over .mini .mt{background:#6B2E22}
   .nbadge{position:absolute;top:4px;right:calc(50% - 22px);font-size:10px;padding:2px 5px}
   .vhead h2{font-size:24px}
   .prswap .sel{min-width:0;width:100%}.prswap{flex:1 1 100%}
+}
+</style>
+<style>
+.topbtns{display:flex;gap:8px;align-self:flex-start;flex:none}
+.topbtns .themebtn{align-self:auto}
+.infobtn{font:700 20px/1 Georgia,'Times New Roman',serif;color:#fff}
+.introdlg{width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden;flex-direction:column}
+.introdlg[open]{display:flex}
+.introdlg::backdrop{background:rgba(12,20,12,.62)}
+.introdlg.big{width:min(1240px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none}
+.introbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 22px;border-bottom:1px solid var(--border);flex:none}
+.introbar h2{margin:0;font-size:22px;outline:none}
+.introbar h2:focus{outline:none}
+.introtools{display:flex;gap:6px}
+.introic{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.introic:hover{background:var(--herb-tint)}
+.introic:focus-visible,.introvx:focus-visible,.infobtn:focus-visible{outline:3px solid var(--focus,#1f6feb);outline-offset:2px}
+.introic .sh{display:none}.introdlg.big .introic .sh{display:inline}.introdlg.big .introic .ex{display:none}
+.introbody{overflow:auto;padding:16px 22px 22px;display:flex;flex-direction:column;gap:16px;min-height:0;flex:1}
+.introvid{position:relative;background:#000;border-radius:14px;overflow:hidden;flex:none;aspect-ratio:16/10}
+.introvid video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.introdlg.big .introvid{max-height:calc(100dvh - 170px);aspect-ratio:auto;height:min(calc((min(1240px,100vw) - 70px)*.625),calc(100dvh - 170px))}
+.introvx{display:none;position:absolute;top:12px;right:12px;z-index:2;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(0,0,0,.66);color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.introvid:fullscreen .introvx,.introvid:-webkit-full-screen .introvx{display:inline-flex}
+.introvid:fullscreen,.introvid:-webkit-full-screen{border-radius:0;width:100vw;height:100vh;aspect-ratio:auto}
+.introfallback{margin:0;padding:16px;color:#fff;background:#222;font-size:15px}
+.introtext{max-width:70ch;font-size:16px;line-height:1.55}
+.introdlg.big .introtext{max-width:90ch}
+.introtext h3{font-size:20px;margin:0 0 6px}
+.introtext p{margin:0 0 12px}
+.introtext b{color:var(--herb-heading,var(--text))}
+.introfoot{display:flex;justify-content:flex-end;padding-top:4px}
+@media (prefers-reduced-motion:no-preference){.introdlg[open]{animation:introIn .22s ease-out}.introdlg[open]::backdrop{animation:introFade .22s ease-out}}
+@keyframes introIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes introFade{from{opacity:0}to{opacity:1}}
+/* phones: full screen */
+.introdlg.mobile{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border-radius:0;border:0}
+.introdlg.mobile #introExpand{display:none}
+.introdlg.mobile .introbar{padding:10px 10px 10px 16px}
+.introdlg.mobile .introbar h2{font-size:19px}
+.introdlg.mobile .introbody{padding:12px 14px 22px}
+.introdlg.mobile .introvid{border-radius:10px}
+.introdlg.mobile .introic{width:48px;height:48px}
+/* phones turned sideways when the browser can't lock orientation: video fills the height, text scrolls below */
+@media (orientation:landscape) and (max-height:520px){
+  .introdlg.mobile .introbar{padding:6px 8px 6px 14px}
+  .introdlg.mobile .introbody{padding:8px 12px 16px}
+  .introdlg.mobile .introvid{aspect-ratio:auto;height:calc(100dvh - 76px);width:auto;max-width:100%;margin:0 auto}
 }
 </style>
 <main class="wrap">
@@ -3412,6 +3460,98 @@ renderAll(true);
 
 
 
+</script>
+<dialog id="introDlg" class="introdlg" aria-labelledby="introTitle">
+  <div class="introbar">
+    <h2 id="introTitle" tabindex="-1">Welcome to Pantry Buddy</h2>
+    <div class="introtools">
+      <button type="button" class="introic" id="introExpand" aria-pressed="false" aria-label="Show a larger view" title="Show a larger view"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="ex" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="sh" d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="introic introx" id="introClose" aria-label="Close Pantry Buddy information" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="introbody">
+    <div class="introvid" id="introVidWrap">
+      <video id="introVideo" controls preload="metadata" playsinline poster="media/pantry-buddy-tutorial-poster.jpg" aria-label="Pantry Buddy tutorial video, about 2 and a half minutes, with narration">
+        <source src="media/pantry-buddy-tutorial.mp4" type="video/mp4">
+        <track kind="captions" src="media/pantry-buddy-tutorial.vtt" srclang="en" label="English">
+      </video>
+      <button type="button" class="introvx" id="introVidClose" aria-label="Exit the tutorial and close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Close</span></button>
+      <p class="introfallback" id="introFallback" hidden>The tutorial video couldn't load in this copy of Pantry Buddy. Everything below still applies.</p>
+    </div>
+    <div class="introtext">
+      <h3>A Few Things to Know Before You Get Started</h3>
+      <p><b>No account or sign-up required!</b> Pantry Buddy saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists.</p>
+      <p><b>Your data stays in your browser.</b> Because your information is saved locally, it won't automatically transfer if you switch browsers or devices. Clearing your browser's data may also erase your Pantry Buddy information. To move your information to another browser or device, or to keep a backup, use the app's Export feature to save your data and then Import it when you're ready.</p>
+      <p><b>Using AI is optional.</b> Pantry Buddy includes tools that let you use an AI assistant to help with things like importing recipes and researching grocery prices, but you can also enter information manually. If you choose to share information with an AI tool, anything you submit is subject to that provider's own privacy policy and data-handling practices.</p>
+      <p><b>Make it your own.</b> Pantry Buddy starts with default household and quantity settings to give you a starting point. You can adjust these in Settings to better reflect your household, preferences, and needs.</p>
+      <p class="introend"><b>That's it!</b> No account to create, no subscription, and no need to share your personal information with the app developer. Happy planning!</p>
+      <div class="introfoot"><button type="button" class="btn pri" id="introDone">Start planning</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ---------- Welcome popup: tutorial video and how Pantry Buddy handles your data ----------
+   Shows once per browser. The "seen" flag is its own local-storage key, separate from your saved data. */
+(function(){
+  const SEEN='pantry-buddy-intro-seen';
+  const dlg=document.getElementById('introDlg'),vid=document.getElementById('introVideo'),wrap=document.getElementById('introVidWrap');
+  const expand=document.getElementById('introExpand'),title=document.getElementById('introTitle');
+  if(!dlg||!vid)return;
+  let lastFocus=null,wentFull=false;
+  const seen=()=>{try{return localStorage.getItem(SEEN)==='1'}catch(e){return window.__introSeen===true}};
+  const markSeen=()=>{try{localStorage.setItem(SEEN,'1')}catch(e){window.__introSeen=true}};
+  const isPhone=()=>matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 520px)').matches;
+  function stopVideo(){try{vid.pause();if(vid.readyState)vid.currentTime=0}catch(e){}}
+  function leaveFull(){
+    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+    const fe=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+  }
+  function openIntro(){
+    if(dlg.open)return;
+    lastFocus=document.activeElement;
+    dlg.classList.toggle('mobile',isPhone());
+    if(dlg.classList.contains('mobile')){dlg.classList.remove('big');expand.setAttribute('aria-pressed','false')}
+    try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+    title.focus({preventScroll:true});
+  }
+  function closeIntro(){
+    stopVideo();
+    if(wentFull){wentFull=false;leaveFull()}
+    if(dlg.open){try{dlg.close()}catch(e){dlg.removeAttribute('open')}}
+    markSeen();
+    if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)&&lastFocus!==document.body){try{lastFocus.focus({preventScroll:true})}catch(e){}}
+  }
+  window.openIntro=openIntro;window.closeIntro=closeIntro;
+  document.getElementById('introClose').addEventListener('click',closeIntro);
+  document.getElementById('introDone').addEventListener('click',closeIntro);
+  document.getElementById('introVidClose').addEventListener('click',closeIntro);
+  dlg.addEventListener('cancel',e=>{e.preventDefault();closeIntro()});   // Escape
+  dlg.addEventListener('close',()=>{stopVideo();markSeen()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)closeIntro()});     // click on the dimmed area
+  expand.addEventListener('click',()=>{const on=!dlg.classList.contains('big');dlg.classList.toggle('big',on);expand.setAttribute('aria-pressed',String(on));
+    expand.setAttribute('aria-label',on?'Show a smaller view':'Show a larger view');expand.title=on?'Show a smaller view':'Show a larger view'});
+  // phones: when the video starts, go full screen and turn it sideways where the browser allows it
+  vid.addEventListener('play',()=>{
+    if(!dlg.classList.contains('mobile')||document.fullscreenElement||document.webkitFullscreenElement)return;
+    const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+    if(req){
+      Promise.resolve(req.call(wrap,{navigationUI:'hide'})).then(()=>{wentFull=true;
+        try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}
+      }).catch(()=>{});
+    }else if(vid.webkitEnterFullscreen){try{vid.webkitEnterFullscreen();wentFull=true}catch(e){}}
+  });
+  const onFsChange=()=>{if(wentFull&&!(document.fullscreenElement||document.webkitFullscreenElement)){wentFull=false;closeIntro()}};
+  document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
+  vid.addEventListener('webkitendfullscreen',()=>{if(wentFull){wentFull=false;closeIntro()}});   // iPhone's own video player
+  // if the video file isn't there (a copy of the page on its own), say so instead of showing a blank box
+  const src=vid.querySelector('source');
+  const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
+  if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
+  const btn=document.getElementById('infoBtn');if(btn)btn.addEventListener('click',openIntro);
+  if(!seen())setTimeout(()=>{if(!seen())openIntro()},350);
+})();
 </script>
 </body>
 </html>

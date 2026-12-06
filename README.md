@@ -21,9 +21,24 @@ Everything reads from one saved copy of your data, so a change in one section sh
 
 | File | What it is |
 |---|---|
-| `Weekly Grocery Planner.html` | The complete app. One file, no build step. |
+| `index.html` | The complete app. One file, no build step. |
+| `media/pantry-buddy-tutorial.mp4` | The 2½-minute tutorial video shown in the welcome popup. |
+| `media/pantry-buddy-tutorial.vtt` | English captions for the video. |
+| `media/pantry-buddy-tutorial-poster.jpg` | The video's cover image. |
 | `Weekly Grocery Planner Prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
 | `README.md` | This guide. |
+
+Keep the `media` folder next to `index.html`. Without it the app still works; the welcome popup just says the video couldn't load.
+
+## Welcome popup and tutorial
+
+- **First visit:** the popup opens over the app the first time Pantry Buddy is opened in a browser. It holds the tutorial video and "A Few Things to Know Before You Get Started."
+- **Remembered per browser:** closing it (✕, Start planning, Escape, or the dimmed area) saves `pantry-buddy-intro-seen` in that browser's local storage, a separate key from your saved data. It doesn't open by itself again in that browser. Another browser or device shows it once on its own first visit.
+- **Info button:** the ⓘ button in the header, next to light/dark mode, reopens it any time. Reopening doesn't change the first-visit setting.
+- **Computer:** centered with a dimmed background. The expand button switches to a larger view and back.
+- **Phone:** fills the screen. When the video plays, it goes full screen and asks to turn sideways where the browser allows it. If the browser refuses, the layout fits a sideways phone instead. Leaving full screen, or tapping Close, stops the video, closes the popup and leaves you on the screen you were on, with nothing reset.
+- **Video:** never plays sound by itself. It has standard controls (play, pause, volume, full screen) and English captions. Closing the popup in any way stops it.
+- **Accessibility:** keyboard reachable, with visible focus rings and labeled buttons. The opening animation is skipped when the device asks for reduced motion.
 
 ## Put it online (free)
 
@@ -280,7 +295,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks:
+Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks and 40 welcome-popup checks:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -300,6 +315,12 @@ Run in a headless Chromium browser with no Claude features available. 122 of 122
 - **What I already have:** 16 checks. Typed "thick sliced pork chops, 4 pack" reads as about 2 lb, marked as an estimate, and keeps your wording. "Thin sliced porkchops, 8 pack" becomes a separate entry that also counts toward pork chops. "Honey ham, 8 oz pack" counts as deli ham. Anything unmatched is kept as a note. A suggested recipe goes into the plan and comes off the list. A partial amount buys only the rest. 24 oz of chicken converts to 1.5 lb. The planner uses what you have. The Discover filter works. "Cooked this week" subtracts what was used. The section keeps its padding on desktop and phone.
 
 - **Navigation and shared data:** 43 checks. Each of the six sections shows on its own with its tab marked current. Back, refresh and an unknown address all behave. Switching doesn't reload the page, and the keyboard works. Adults changed in Settings show on Recipes, the budget set on Recipes matches Settings, a diet set in Settings appears on Recipes, Meal plan shows no planning controls but keeps Open recipe and Mark cooked, Home all day, dinner guests and Cooking on Recipes are saved, Set and Change plan work from the top and bottom of Recipes and show on Meal plan, a meal swapped or removed on Recipes matches Meal plan and the counts, and cooked on Recipes shows on Meal plan. Food added to What I already have comes off the list. Import opens from the library, and Cancel and Escape return. On a 375-px phone the bar sits at the bottom with six tappable tabs and no sideways scrolling.
+
+- **Welcome popup:** 40 checks.
+  - **Computer:** it opens on the first visit, dimmed and centered, with the video and all the text. It doesn't autoplay, and the video has captions. Focus moves into it, and the expand button makes it larger. Escape, ✕ and Start planning close it and stop the video, and you're returned to the same screen.
+  - **Later visits:** after closing, it stays closed, and the info button reopens it from every section without changing that. A separate browser profile sees it on its own first visit. An existing user sees it once with their data intact.
+  - **Reduced motion:** the opening animation is skipped.
+  - **Phone:** it opens full screen with a large Close button. Playing asks for full screen and sideways, and a refused sideways lock doesn't break anything. Leaving full screen stops the video and returns to Recipes. Sideways without a lock, the video fills the height.
 
 ## Limitations
 
