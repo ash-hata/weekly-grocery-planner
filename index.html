@@ -255,13 +255,13 @@ body.over .mini .mt{background:#6B2E22}
 .introdlg.mobile .introbar{padding:10px 10px 10px 16px}
 .introdlg.mobile .introbar h2{font-size:19px}
 .introdlg.mobile .introbody{padding:12px 14px 22px}
-.introdlg.mobile .introvid{border-radius:10px}
+.introdlg.mobile .introvid{border-radius:10px;aspect-ratio:9/16;height:min(calc(100dvh - 96px),calc((100vw - 28px)*16/9));width:auto;max-width:100%;margin:0 auto}
 .introdlg.mobile .introic{width:48px;height:48px}
-/* phones turned sideways when the browser can't lock orientation: video fills the height, text scrolls below */
+/* phones get the vertical video: it fills the height, and the text scrolls below */
 @media (orientation:landscape) and (max-height:520px){
   .introdlg.mobile .introbar{padding:6px 8px 6px 14px}
   .introdlg.mobile .introbody{padding:8px 12px 16px}
-  .introdlg.mobile .introvid{aspect-ratio:auto;height:calc(100dvh - 76px);width:auto;max-width:100%;margin:0 auto}
+  .introdlg.mobile .introvid{height:calc(100dvh - 76px)}
 }
 /* searchable recipe picker */
 .rpick{position:relative;display:flex;align-items:stretch;min-width:240px;max-width:100%;flex:1}
@@ -3896,10 +3896,22 @@ renderAll(true);
     const fe=document.fullscreenElement||document.webkitFullscreenElement;
     if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
   }
+  // two recordings of the same tutorial: sideways for computers, vertical (9:16) for phones. Same narration and captions.
+  const VIDS={desk:{src:'media/pantry-buddy-tutorial.mp4',poster:'media/pantry-buddy-tutorial-poster.jpg'},
+              phone:{src:'media/pantry-buddy-tutorial-mobile.mp4',poster:'media/pantry-buddy-tutorial-mobile-poster.jpg'}};
+  let vidKind='desk';
+  function pickVideo(kind){
+    if(kind===vidKind)return;
+    const v=VIDS[kind],s=vid.querySelector('source');if(!s)return;
+    vidKind=kind;vid.poster=v.poster;s.src=v.src;
+    document.getElementById('introFallback').hidden=true;vid.hidden=false;wrap.style.aspectRatio='';
+    try{vid.load()}catch(e){}
+  }
   function openIntro(){
     if(dlg.open)return;
     lastFocus=document.activeElement;
     dlg.classList.toggle('mobile',isPhone());
+    pickVideo(dlg.classList.contains('mobile')?'phone':'desk');
     if(dlg.classList.contains('mobile')){dlg.classList.remove('big');expand.setAttribute('aria-pressed','false')}
     try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
     title.focus({preventScroll:true});
@@ -3920,16 +3932,9 @@ renderAll(true);
   dlg.addEventListener('click',e=>{if(e.target===dlg)closeIntro()});     // click on the dimmed area
   expand.addEventListener('click',()=>{const on=!dlg.classList.contains('big');dlg.classList.toggle('big',on);expand.setAttribute('aria-pressed',String(on));
     expand.setAttribute('aria-label',on?'Show a smaller view':'Show a larger view');expand.title=on?'Show a smaller view':'Show a larger view'});
-  // phones: when the video starts, go full screen and turn it sideways where the browser allows it
-  vid.addEventListener('play',()=>{
-    if(!dlg.classList.contains('mobile')||document.fullscreenElement||document.webkitFullscreenElement)return;
-    const req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
-    if(req){
-      Promise.resolve(req.call(wrap,{navigationUI:'hide'})).then(()=>{wentFull=true;
-        try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(p&&p.catch)p.catch(()=>{})}catch(e){}
-      }).catch(()=>{});
-    }else if(vid.webkitEnterFullscreen){try{vid.webkitEnterFullscreen();wentFull=true}catch(e){}}
-  });
+  // phones play the vertical video right in the popup: no forced full screen or turning sideways,
+  // so it stays large even in in-app browsers (Facebook, Instagram…) that block both.
+  // wentFull stays false unless something sets it, so a viewer's own full-screen tap doesn't close the popup.
   const onFsChange=()=>{if(wentFull&&!(document.fullscreenElement||document.webkitFullscreenElement)){wentFull=false;closeIntro()}};
   document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
   vid.addEventListener('webkitendfullscreen',()=>{if(wentFull){wentFull=false;closeIntro()}});   // iPhone's own video player

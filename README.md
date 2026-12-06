@@ -23,8 +23,10 @@ Everything reads from one saved copy of your data, so a change in one section sh
 |---|---|
 | `index.html` | The complete app. One file, no build step. |
 | `media/pantry-buddy-tutorial.mp4` | The 2½-minute tutorial video shown in the welcome popup. |
-| `media/pantry-buddy-tutorial.vtt` | English captions for the video. |
+| `media/pantry-buddy-tutorial.vtt` | English captions. Both videos share the same narration, so they use this one file. |
 | `media/pantry-buddy-tutorial-poster.jpg` | The video's cover image. |
+| `media/pantry-buddy-tutorial-mobile.mp4` | The same tutorial recorded on the phone layout, as a vertical (9:16) video. Phones play this one. |
+| `media/pantry-buddy-tutorial-mobile-poster.jpg` | The vertical video's cover image. |
 | `grocery-planner-prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
 | `README.md` | This guide. |
 
@@ -147,7 +149,7 @@ In the shopping plans, the list is grouped by store ("At Aldi · 16 items · $67
 - **Remembered per browser:** closing it (✕, Start planning, Escape, or the dimmed area) saves `pantry-buddy-intro-seen` in that browser's local storage, a separate key from your saved data. It doesn't open by itself again in that browser. Another browser or device shows it once on its own first visit.
 - **Info button:** the ⓘ button in the header, next to light/dark mode, opens the Help & developer menu. Its first item, **Welcome & tutorial video**, reopens this popup any time. Reopening doesn't change the first-visit setting.
 - **Computer:** centered with a dimmed background. The expand button switches to a larger view and back.
-- **Phone:** fills the screen. When the video plays, it goes full screen and asks to turn sideways where the browser allows it. If the browser refuses, the layout fits a sideways phone instead. Leaving full screen, or tapping Close, stops the video, closes the popup and leaves you on the screen you were on, with nothing reset.
+- **Phone:** fills the screen and plays the vertical version of the tutorial, recorded on the phone layout with the same narration. It plays right in the popup, so there's no need to go full screen or turn the phone, and it stays large in in-app browsers like Facebook's. The player's own full-screen button still works if you want it. Tapping Close stops the video, closes the popup and leaves you on the screen you were on, with nothing reset.
 - **Video:** never plays sound by itself. It has standard controls (play, pause, volume, full screen) and English captions. Closing the popup in any way stops it.
 - **Accessibility:** keyboard reachable, with visible focus rings and labeled buttons. The opening animation is skipped when the device asks for reduced motion.
 
@@ -460,7 +462,7 @@ Run in a headless Chromium browser with no Claude features available. 122 of 122
   - **Computer:** it opens on the first visit, dimmed and centered, with the video and all the text. It doesn't autoplay, and the video has captions. Focus moves into it, and the expand button makes it larger. Escape, ✕ and Start planning close it and stop the video, and you're returned to the same screen.
   - **Later visits:** after closing, it stays closed, and the info button reopens it from every section without changing that. A separate browser profile sees it on its own first visit. An existing user sees it once with their data intact.
   - **Reduced motion:** the opening animation is skipped.
-  - **Phone:** it opens full screen with a large Close button. Playing asks for full screen and sideways, and a refused sideways lock doesn't break anything. Leaving full screen stops the video and returns to Recipes. Sideways without a lock, the video fills the height.
+  - **Phone:** it opens full screen with a large Close button and loads the vertical video, sized to fit the screen with the text below. Playing doesn't ask for full screen or sideways. Turned sideways, the video fills the height.
 
 - **Recipe picking, stores and shopping views:** 42 checks.
   - **Picker:** every meal has a search box. Typing filters as you go, with the match highlighted. Your recipe in a cuisine you didn't pick is still offered, with the reason. Enter picks it, and it shows on Meal plan too. Library recipes are offered and saved when picked. Arrow keys and Escape work, "no match" offers Import, and the boxes lock while the plan is set.
