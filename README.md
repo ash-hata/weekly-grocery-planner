@@ -30,6 +30,39 @@ Everything reads from one saved copy of your data, so a change in one section sh
 
 Keep the `media` folder next to `index.html`. Without it the app still works; the welcome popup just says the video couldn't load.
 
+## Choosing recipes for the week
+
+On **Recipes**, each meal has a search box instead of a long menu. Click it to see every choice, grouped as Favorites, Your recipes, App shopping lists, Recipe library, and Not in your current settings. Or type a few letters (a name, cuisine, protein or site) to narrow it down, with names that match listed first. Use the arrow keys and Enter, or click.
+
+- **Your recipes are always offered.** Imported and saved recipes appear even when your Settings would leave them out, such as a cuisine you didn't pick. Those are listed under "Not in your current settings" with the reason, and you can still choose them.
+- **Library recipes you haven't saved** are in the list too. Picking one saves it to My recipes and puts it in that meal.
+- **From the Recipe library:** each card has "Plan it on [day]" and "Add to dinner". A message at the bottom of the screen confirms where it went, with a link to Recipes. While the week's plan is set, you're told to tap Change plan first.
+
+## Finding stores near you
+
+Under **Settings → Your grocery stores**:
+
+1. Enter your ZIP code, choose how far (5, 10 or 20 miles), and tap **Copy store-finder request**.
+2. Paste it into any AI that can search the web.
+3. Paste its STORES reply and tap **Review stores**.
+
+Each store is listed with its address, a choice of how you shop there (only the ways the reply says it offers) and a fee. Tick the ones you use and tap **Add selected stores**. Stores you already added are marked and can't be added twice. Nothing is added until you choose. Inside Claude, the older one-tap "Suggest stores" button still appears.
+
+## Shopping views
+
+**Shopping → Show prices for** has:
+
+- **Estimates:** the app's starting or your own prices.
+- **Shopping plans** (when you have two or more stores):
+  - **Cheapest by item:** each item where it costs least, counting store fees, however many stores that takes.
+  - **Most convenient (one store):** everything at the single cheapest store for this list.
+  - **Most efficient (fewest stops):** balances price against the number of stores. Each extra stop counts as $5 of time and gas by default, which you can change in the note under the menu. At $0 it matches Cheapest by item; set it high and it becomes one store. It considers up to four stores together (fewer if you have many).
+- **One store:** prices at that store only.
+
+In the shopping plans, the list is grouped by store ("At Aldi · 16 items · $67.00"), then by aisle. A note explains the choice and what more stops would save. Fees are included in the checkout total, and Copy list follows the same grouping. A price you type in a plan view is saved to the store that item is bought at.
+
+**Why an item has no "cheapest" tag:** the item says so: "about the same at all 3 stores" (within 3%), "only Publix has a price", or "no store prices yet". When two stores tie, both are named.
+
 ## Welcome popup and tutorial
 
 - **First visit:** the popup opens over the app the first time Pantry Buddy is opened in a browser. It holds the tutorial video and "A Few Things to Know Before You Get Started."
@@ -295,7 +328,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks and 40 welcome-popup checks:
+Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks, 40 welcome-popup checks and 42 checks for recipe picking, stores and shopping views:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -321,6 +354,15 @@ Run in a headless Chromium browser with no Claude features available. 122 of 122
   - **Later visits:** after closing, it stays closed, and the info button reopens it from every section without changing that. A separate browser profile sees it on its own first visit. An existing user sees it once with their data intact.
   - **Reduced motion:** the opening animation is skipped.
   - **Phone:** it opens full screen with a large Close button. Playing asks for full screen and sideways, and a refused sideways lock doesn't break anything. Leaving full screen stops the video and returns to Recipes. Sideways without a lock, the video fills the height.
+
+- **Recipe picking, stores and shopping views:** 42 checks.
+  - **Picker:** every meal has a search box. Typing filters as you go, with the match highlighted. Your recipe in a cuisine you didn't pick is still offered, with the reason. Enter picks it, and it shows on Meal plan too. Library recipes are offered and saved when picked. Arrow keys and Escape work, "no match" offers Import, and the boxes lock while the plan is set.
+  - **Library:** Add explains Change plan when the plan is set, otherwise it confirms where the recipe went.
+  - **Store finder:** it asks for a ZIP first and copies the request. The pasted reply becomes a review list, and nothing is added until you choose. Addresses, ways to shop and fees are kept, and duplicates are blocked.
+  - **"Cheapest" tags:** same price, one store only, and no prices are each explained.
+  - **Plans:** all three group by store. Most efficient costs no more than one store and matches Cheapest by item when extra stops are worth $0. Copy list and typed prices follow the plan. The single-store and Estimates views still work.
+  - **Phone:** the suggestion list fits the screen.
+- **Testing note:** pages opened straight from a file in the test browser occasionally start with empty storage after a reload. The same steps over a web server, which is how GitHub Pages serves the app, kept the data every time.
 
 ## Limitations
 

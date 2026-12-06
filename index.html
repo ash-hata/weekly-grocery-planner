@@ -233,6 +233,37 @@ body.over .mini .mt{background:#6B2E22}
   .introdlg.mobile .introbody{padding:8px 12px 16px}
   .introdlg.mobile .introvid{aspect-ratio:auto;height:calc(100dvh - 76px);width:auto;max-width:100%;margin:0 auto}
 }
+/* searchable recipe picker */
+.rpick{position:relative;display:flex;align-items:stretch;min-width:240px;max-width:100%;flex:1}
+.rpick select{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.rpin{flex:1;min-width:0;min-height:44px;border:1px solid var(--input-border,var(--border));border-right:0;border-radius:12px 0 0 12px;background:var(--input-bg,var(--surface));color:var(--text);font:inherit;font-size:15px;padding:0 12px}
+.rpin:focus{outline:3px solid var(--focus,#1f6feb);outline-offset:1px}
+.rpin:disabled,.rpbtn:disabled{opacity:.6;cursor:not-allowed}
+.rpbtn{width:40px;border:1px solid var(--input-border,var(--border));border-radius:0 12px 12px 0;background:var(--surface-2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rplist{position:fixed;z-index:60;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.22);overflow:auto;padding:4px 0}
+.rpgrp{position:sticky;top:-4px;background:var(--surface-2);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-soft);padding:6px 12px;border-top:1px solid var(--border)}
+.rpgrp:first-child{border-top:0}
+.rpopt{padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-height:40px;justify-content:center}
+.rpopt .rpn{font-weight:600}.rpopt .rpm{font-size:13px;color:var(--text-soft)}
+.rpopt.act,.rpopt:hover{background:var(--herb-tint)}
+.rpopt.cur .rpn::after{content:" ✓";color:var(--herb-ink)}
+.rpopt mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.rpnone{padding:12px;font-size:15px}
+/* shopping plans */
+.psnote{margin:0;padding:10px 12px;border-radius:12px;background:var(--herb-tint);font-size:14px;line-height:1.45}
+.tripin{display:inline-flex;align-items:center;gap:2px}.tripin input{width:56px;min-height:32px;border:1px solid var(--border);border-radius:8px;padding:0 6px;font:inherit}
+.tag.why{background:var(--muted-surface);color:var(--text-soft);font-weight:500}
+/* store finder */
+.stai{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px dashed var(--border)}
+.strev{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.strev.dup{opacity:.65}.strev .meta{display:block}
+.strevctl{display:flex;gap:8px;align-items:center}.strevctl .sel{min-height:40px}.strevctl input{width:88px}.strevctl .money{display:inline-flex;align-items:center;gap:4px}
+/* confirmations */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:70;max-width:min(560px,calc(100vw - 32px));background:#1d2a1d;color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast .linkbtn{color:#bfe6b0}
+@media(max-width:700px){.toast{bottom:84px}.rpick{min-width:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 <main class="wrap">
   <section class="card house" aria-label="Household">
@@ -1398,15 +1429,17 @@ function calc(){
     if(!isDone(i,'d'))add(d.d,ds);
   });
   const AL=allocKitchen(need);LASTAL=AL;
-  return Object.keys(need).filter(k=>need[k]>1e-6).map(k=>{
+  const OUT=Object.keys(need).filter(k=>need[k]>1e-6).map(k=>{
     const it=I(k),pr=est(k),all=!!S.have[k];
     const pantryUse=all?0:Math.min(need[k],AL.use[k]||0),buy=need[k]-pantryUse,covered=!all&&buy<=1e-6;
     const q=covered?need[k]:buy,pk=Math.max(1,Math.ceil(q/it.z-1e-6));
     const x={k,it,need:q,needTotal:need[k],pantryUse,covered,swapFrom:(AL.from[k]||[]).filter(f=>f.swap),pk,pr,cost:pk*pr,wk:keeps(it)?q/it.z*pr:pk*pr,have:all||covered,uses:[...uses[k]],guess:false};
     x.wkEst=x.wk;
-    if(S.ps){const l=lineAt(S.ps,x);x.at=l;if(l.priced){x.pk=l.pk;x.pr=l.si.p;x.cost=l.cost;x.wk=l.wk;x.pkLabel=l.pkLabel}else x.guess=true}
+    if(S.ps&&!PSMODE(S.ps)){const l=lineAt(S.ps,x);x.at=l;x.store=S.ps;if(l.priced){x.pk=l.pk;x.pr=l.si.p;x.cost=l.cost;x.wk=l.wk;x.pkLabel=l.pkLabel}else x.guess=true}
     return x;
   });
+  if(PSMODE(S.ps))applyPlan(OUT);else LASTPLAN={mode:'',by:{},used:[],fees:0,total:0,info:null};
+  return OUT;
 }
 
 /* ---------- small UI helpers ---------- */
@@ -1513,9 +1546,10 @@ const BAG='<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><p
 function nextSunday(){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7));return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 
 function renderList(){
-  if(S.ps&&!S.stores.some(x=>x.id===S.ps))S.ps='';
+  if(S.ps&&!PSMODE(S.ps)&&!S.stores.some(x=>x.id===S.ps))S.ps='';
+  if(PSMODE(S.ps)&&S.stores.length<2)S.ps='';
   const L=calc();
-  const total=L.filter(x=>!x.have).reduce((a,x)=>a+x.cost,0);
+  const total=L.filter(x=>!x.have).reduce((a,x)=>a+x.cost,0)+(PSMODE(S.ps)?LASTPLAN.fees:0);
   const weekly=L.filter(x=>!x.have).reduce((a,x)=>a+x.wk,0);
   const haveAmt=L.filter(x=>x.have).reduce((a,x)=>a+x.cost,0);
   const month=weekly*4.33;
@@ -1526,22 +1560,21 @@ function renderList(){
   const totalPriced=S.stores.reduce((a,st)=>a+Object.keys(S.sp[st.id]||{}).length,0);
   $('storeCount').textContent=S.stores.length?`${S.stores.length} store${S.stores.length>1?'s':''} · ${totalPriced} prices entered`:'Add your stores';
   $('storeRows').innerHTML=S.stores.map(st=>{const infos=L.map(x=>sinfo(st.id,x.k)),n=infos.filter(s=>s&&s.p!=null).length,old=infos.filter(s=>s&&s.p!=null&&s.stale).length,pc=L.length?Math.round(n/L.length*100):0;
-    return `<div class="srow"><div style="flex:1;min-width:0"><div class="b">${esc(st.name)}${st.area?' · '+esc(st.area):''}</div><div class="meta">${modeN[st.mode]||'Pickup'} · ${st.fee?money(+st.fee)+' fee':'no fee'}</div>
+    return `<div class="srow"><div style="flex:1;min-width:0"><div class="b">${esc(st.name)}${st.area?' · '+esc(st.area):''}</div>${st.addr?`<div class="meta">${esc(st.addr)}</div>`:''}<div class="meta">${modeN[st.mode]||'Pickup'} · ${st.fee?money(+st.fee)+' fee':'no fee'}</div>
       <div class="prog"><span class="meta num">${n} of ${L.length} prices entered${old?` · ${old} old`:''}</span><span class="bar"><i style="width:${pc}%"></i></span></div></div>
       <button class="btn" id="sd-${esc(st.id)}" data-act="stDel" data-v="${esc(st.id)}" aria-label="Remove ${esc(st.name)}">Remove</button></div>`}).join('');
-  $('ps').innerHTML=`<option value="">Estimates</option>`+S.stores.map(st=>`<option value="${esc(st.id)}"${st.id===S.ps?' selected':''}>${esc(st.name)}</option>`).join('');
+  $('ps').innerHTML=psOptions();$('ps').value=S.ps||'';
   /* cheapest by comparable unit price, never by raw package price */
   const cheap=k=>{let b=null;S.stores.forEach(st=>{const si=sinfo(st.id,k);if(si&&si.p!=null&&(!b||si.eq<b.v))b={v:si.eq,n:st.name,si}});return b};
   const pill=s=>`<span class="pill ${s}" title="${esc(STATUS[s][1])}">${STATUS[s][0]}</span>`;
-  $('list').innerHTML=L.length?SECS.map(s=>{
-    const rows=L.filter(x=>(SECS.includes(x.it.s)?x.it.s:'Pantry')===s).sort((a,b)=>a.it.n.localeCompare(b.it.n));
+  $('list').innerHTML=L.length?listGroups(L).map(([s,rows])=>{
     if(!rows.length)return '';
-    return `<div class="grp"><h3 class="caps">${s}</h3>${rows.map(x=>{
-      const nPriced=S.stores.filter(st=>{const i=sinfo(st.id,x.k);return i&&i.p!=null}).length,c=nPriced>1?cheap(x.k):null;
-      let tags=(x.it.k?'<span class="tag">lasts 2+ weeks</span>':'')+(c?`<span class="tag">cheapest: ${esc(c.n)}${c.si.stale?' (old price)':''}</span>`:'');
+    return `<div class="grp"><h3 class="caps">${esc(s)}</h3>${rows.map(x=>{
+      const sn=x.store?stName(x.store):'';
+      let tags=(x.it.k?'<span class="tag">lasts 2+ weeks</span>':'')+cheapTag(x);
       let detail='';
       const si=x.at&&x.at.si;
-      if(S.ps){
+      if(sn){
         if(si&&si.status==='unavailable'){tags+=pill('unavailable');detail=`<div class="q">${esc(sn)} reported no price${si.meta.checked?' on '+fmtDay(si.meta.checked):''}. Using the estimate.</div>`}
         else if(si){
           tags+=pill(si.status);
@@ -1566,11 +1599,13 @@ function renderList(){
       <div class="rprice"><span class="num b strike">${money(x.have?0:x.cost)}</span><span class="ppin${x.guess?' miss':''}"><span>$</span><input class="num" id="pr-${esc(x.k)}" type="number" min="0" step="0.01" inputmode="decimal" value="${x.guess?'':x.pr.toFixed(2)}" placeholder="${est(x.k).toFixed(2)}" data-act="price" data-k="${esc(x.k)}" aria-label="Price per package: ${esc(x.it.n)}${S.ps?' at '+esc(sn):''}"></span></div>
     </div>`}).join('')}</div>`;
   }).join(''):`<div class="empty">${BAG}<p class="b" style="font-size:18px;margin:0">Nothing to buy yet</p><p class="hint" style="margin:0">Tick <b>Cooking</b> on at least one day, or let the planner fill your week.</p><button class="btn pri" data-act="planNow">Plan my week to fit my budget</button></div>`;
-  const over=weekly>S.target,where=S.ps?' at '+esc(sn):'';
+  const over=weekly>S.target,where=PSMODE(S.ps)?(LASTPLAN.used.length?' at '+esc(LASTPLAN.used.map(stName).join(' + ')):''):S.ps?' at '+esc(sn):'';
   /* honest mix of price sources for this view */
   const live=L.filter(x=>!x.have);
   let mix='';
-  if(S.ps&&live.length){const cnt={verified:0,ai:0,estimated:0,unavailable:0,none:0,old:0};
+  if(PSMODE(S.ps)&&live.length){const pr=live.filter(x=>!x.guess).length;
+    mix=`<p class="hint mixline">${pr} of ${live.length} item${live.length===1?'':'s'} use a store's price; the rest are estimates.${LASTPLAN.fees?` Includes ${money(LASTPLAN.fees)} in store fees.`:''}</p>`;
+  }else if(S.ps&&live.length){const cnt={verified:0,ai:0,estimated:0,unavailable:0,none:0,old:0};
     live.forEach(x=>{const si=x.at&&x.at.si;if(!si)cnt.none++;else{cnt[si.status]++;if(si.p!=null&&si.stale)cnt.old++}});
     const parts=[cnt.verified&&`${cnt.verified} verified`,cnt.ai&&`${cnt.ai} AI-researched`,cnt.estimated&&`${cnt.estimated} estimated`,cnt.unavailable&&`${cnt.unavailable} unavailable`,cnt.none&&`${cnt.none} with no ${sn} price (estimate used)`].filter(Boolean);
     mix=`<p class="hint mixline">Prices in this total: ${esc(parts.join(', '))}.${cnt.old?` <span class="flagtxt">${cnt.old} ${cnt.old===1?'is':'are'} more than ${STALE_DAYS} days old or undated.</span>`:''}</p>`;
@@ -1663,7 +1698,7 @@ try{
 
 function renderAll(noSave){
   const f=document.activeElement&&document.activeElement.id;
-  renderCtl();renderPrefs();renderPantry();renderWeekBar();renderDays();renderMine();renderList();renderShopBar();if($('planSetup')){renderPlanSetup();renderPlanRecipes();renderNavBadges()}
+  renderCtl();renderPrefs();renderPantry();renderWeekBar();renderDays();renderMine();renderList();renderShopBar();if($('planSetup')){renderPlanSetup();renderPlanRecipes();enhancePickers($('planRecipes'));renderNavBadges()}renderPlanNote();if($('stFind'))$('stFind').hidden=!SAMPLE;
   if(!noSave)save();
   if(f&&$(f)&&!$('dlg').contains($(f)))$(f).focus();
 }
@@ -2420,7 +2455,7 @@ document.addEventListener('click',e=>{
   else if(a==='stDel'){S.stores=S.stores.filter(x=>x.id!==v);delete S.sp[v];delete S.spn[v];if(S.ps===v)S.ps=''}
   else if(a==='stSug'){addStore(b.dataset.n,b.dataset.a,'pickup',0);b.remove();renderAll();return}
   else if(a==='fixNow'){refill(false)}
-  else if(a==='verify'){const k=b.dataset.k,m=S.ps&&S.pm[S.ps]&&S.pm[S.ps][k];if(m){m.status='verified';m.checked=today()}}
+  else if(a==='verify'){const k=b.dataset.k,P=PSMODE(S.ps)?(LASTPLAN.by[k]||''):S.ps,m=P&&S.pm[P]&&S.pm[P][k];if(m){m.status='verified';m.checked=today()}}
   else if(a==='planNow'){$('planBtn').click();return}
   else if(a==='boxPick'){S.boxPick=toggle(S.boxPick||[],v)}
   else if(a==='editBudget'){$('target').focus();$('target').select();return}
@@ -2440,10 +2475,10 @@ document.addEventListener('change',e=>{
   else if(a==='meal'){S.days[+t.dataset.i][t.dataset.f]=t.value}
   else if(a==='have'){S.have[t.dataset.k]=t.checked}
   else if(a==='lvl'){S.av[t.dataset.k]=+t.value}
-  else if(a==='price'){const v=parseFloat(t.value),k=t.dataset.k;
-    if(S.ps){S.sp[S.ps]=S.sp[S.ps]||{};S.pm[S.ps]=S.pm[S.ps]||{};
-      if(v>0){const old=S.pm[S.ps][k]||{};S.sp[S.ps][k]=Math.round(v*100)/100;S.pm[S.ps][k]={product:old.product||'',size:old.size||'',brand:old.brand||'',avail:'',checked:today(),url:old.url||'',status:'verified'}}
-      else{delete S.sp[S.ps][k];delete S.pm[S.ps][k]}}
+  else if(a==='price'){const v=parseFloat(t.value),k=t.dataset.k,P=PSMODE(S.ps)?(LASTPLAN.by[k]||''):S.ps;
+    if(P){S.sp[P]=S.sp[P]||{};S.pm[P]=S.pm[P]||{};
+      if(v>0){const old=S.pm[P][k]||{};S.sp[P][k]=Math.round(v*100)/100;S.pm[P][k]={product:old.product||'',size:old.size||'',brand:old.brand||'',avail:'',checked:today(),url:old.url||'',status:'verified'}}
+      else{delete S.sp[P][k];delete S.pm[P][k]}}
     else{if(v>0)S.prices[k]=Math.round(v*100)/100;else delete S.prices[k]}}
   else if(t.id==='ps'){S.ps=t.value}
   else return;
@@ -2456,9 +2491,9 @@ $('fixBtn').addEventListener('click',()=>{refill(false);renderAll()});
 $('resetBtn').addEventListener('click',()=>{const keep=S.custom;S=sample();S.custom=keep;renderAll();$('copyMsg').textContent='Back to the sample week. Preferences were cleared; your recipes were kept.'});
 $('copyBtn').addEventListener('click',()=>{
   const L=calc().filter(x=>!x.have);
-  const txt=SECS.map(s=>{const r=L.filter(x=>(SECS.includes(x.it.s)?x.it.s:'Pantry')===s);return r.length?s+'\n'+r.map(x=>`- ${x.it.n}: ${x.pk} × ${x.it.l}`).join('\n'):''}).filter(Boolean).join('\n\n');
+  const txt=listGroups(L).map(([s,r])=>{r=r.filter(x=>!x.have);return r.length?s+'\n'+r.map(x=>`- ${x.it.n}: ${x.pk} × ${x.pkLabel||x.it.l}`).join('\n'):''}).filter(Boolean).join('\n\n');
   const done=m=>{$('copyMsg').textContent=m};
-  const head=S.ps?'Shopping at '+stName(S.ps)+'\n\n':'';
+  const head=PSMODE(S.ps)?PSMODES[S.ps]+(LASTPLAN.used.length?': '+LASTPLAN.used.map(stName).join(' + '):'')+'\n\n':S.ps?'Shopping at '+stName(S.ps)+'\n\n':'';
   try{navigator.clipboard.writeText(head+txt).then(()=>done('List copied. Paste it into a note or a store app.'),()=>done('Your browser blocked copying. Select the list and copy it by hand.'))}catch(err){done('Your browser blocked copying. Select the list and copy it by hand.')}
 });
 /* ---------- linked recipes from outside sources: links and our own labels only ----------
@@ -2679,7 +2714,7 @@ function renderDiscover(){
       <div class="acts">${o.catalog?'':`<button class="btn sm" data-rx="open" data-id="${esc(o.id)}">Open</button>`}${o.src?`<a class="btn sm orig" href="${esc(o.src)}" target="_blank" rel="noopener">View Original Recipe ↗</a>`:''}
         ${!o.saved&&o.catalog?`<button class="btn sm" data-dx="save" data-c="${esc(o.cid)}">Save to My recipes</button>`:''}
         ${o.saved&&o.linkOnly?`<button class="btn sm" data-dx="ing" data-id="${esc(o.id)}">Add ingredients</button>`:''}
-        ${t?`<span class="addplan"><select class="sel" id="dfDay${ix}" aria-label="Day for ${esc(o.n)}">${days.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select><button class="btn sm pri" data-dx="plan" data-ix="${ix}" data-id="${esc(o.id)}" data-c="${esc(o.cid||'')}" data-t="${t}">Add to ${o.meal}</button></span>`:'<span class="hint" style="align-self:center">Sides and snacks can be saved but not planned yet.</span>'}
+        ${t?`<span class="addplan"><span class="meta">Plan it on</span><select class="sel" id="dfDay${ix}" aria-label="Day for ${esc(o.n)}">${days.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select><button class="btn sm pri" data-dx="plan" data-ix="${ix}" data-id="${esc(o.id)}" data-c="${esc(o.cid||'')}" data-t="${t}">Add to ${o.meal}</button></span>`:'<span class="hint" style="align-self:center">Sides and snacks can be saved but not planned yet.</span>'}
       </div></article>`}).join(''):'<p class="hint">No recipes match. Try fewer filters, or search the sites below.</p>';
   const q=f.ing||(f.p?(PROTEINS.find(p=>p[0]===f.p)||['',''])[1].split(' ')[0]:'')||f.meal||'easy dinner';
   $('dfMore').innerHTML=SOURCES.map(s=>`<a class="btn sm" href="https://duckduckgo.com/?q=${encodeURIComponent('site:'+s.domain+' '+q+' recipe')}" target="_blank" rel="noopener">Search ${esc(s.name)} ↗</a>`).join('');
@@ -2710,12 +2745,14 @@ $('dfList').addEventListener('click',e=>{
   if(a==='save'){const id=saveCatalog(b.dataset.c);renderAll();renderDiscover();msg(`Saved "${S.custom.recipes[id].n}" to My recipes, with its link to ${S.custom.recipes[id].srcName}.`);return}
   if(a==='ing'){try{dd.close()}catch(err){}openDlg(edFrom(b.dataset.id));return}
   if(a==='plan'){
+    if(WK().set){msg('This week\'s plan is set. Tap Change plan on Recipes first, then add it.');toast(`This week's plan is set. <button class="linkbtn" data-go="recipes">Go to Recipes</button> and tap Change plan first.`);return}
     let id=b.dataset.id;if(b.dataset.c)id=saveCatalog(b.dataset.c);
     const di=+$('dfDay'+b.dataset.ix).value,d=S.days[di],t=b.dataset.t,wk=di>=1&&di<=5;
     if(t==='l'&&wk&&!d.h){msg(`${DAYN[di]} is a school day with packed lunches. Pick a weekend day, or tick "Home all day" on ${DAYN[di]} first.`);return}
     d.c=1;d[t]=id;renderAll();renderDiscover();
     const r=Rx(id);
     msg(`Added "${r.n}" to ${DAYN[di]}.${isLinkOnly(r)?' Its ingredients aren\'t on your grocery list until you add them (Add ingredients).':''}`);
+    toast(`Added <b>${esc(r.n)}</b> to ${DAYN[di]} ${({b:'breakfast',l:'lunch',d:'dinner'})[t]}. <button class="linkbtn" data-go="recipes">See this week's recipes</button>`);
   }
 });
 $('discBtn').addEventListener('click',openDiscover);
@@ -3308,6 +3345,263 @@ $('bkUndo').addEventListener('click',()=>{
   if(!UNDO){dataMsg('There\'s nothing to undo.','bad');return}
   S=fix(JSON.parse(UNDO));migrate();if(UNDO_PH){PHOTOS=UNDO_PH;savePhotos();UNDO_PH=null}UNDO=null;$('bkUndo').hidden=true;renderAll();dataMsg('Restore undone. Your earlier data is back.','good');
 });
+
+/* ---------- shopping plans: cheapest by item, most convenient, most efficient ---------- */
+const PSMODES={cheap:'Cheapest by item',conv:'Most convenient (one store)',eff:'Most efficient (fewest stops)'};
+const PSMODE=v=>!!PSMODES[v];
+var LASTPLAN={mode:'',by:{},used:[],fees:0,total:0,info:null};
+const storeById=id=>S.stores.find(s=>s.id===id)||null;
+const tripCost=()=>Math.max(0,num(S.trip,5));
+function planCost(set,live,M,est0){
+  let t=0;const by={};
+  live.forEach(x=>{let best=null;set.forEach(sid=>{const l=M[sid][x.k];if(l&&(!best||l.cost<best.l.cost-1e-9))best={sid,l}});
+    if(best){t+=best.l.cost;by[x.k]=best.sid}else{t+=est0[x.k];by[x.k]=null}});
+  const used=[...new Set(Object.values(by).filter(Boolean))];
+  const fees=used.reduce((a,sid)=>a+(+((storeById(sid)||{}).fee)||0),0);
+  return {t:t+fees,food:t,fees,by,used};
+}
+function applyPlan(L){
+  const mode=S.ps,live=L.filter(x=>!x.have);
+  const M={},est0={};live.forEach(x=>{est0[x.k]=x.cost});
+  S.stores.forEach(st=>{M[st.id]={};live.forEach(x=>{const l=lineAt(st.id,x);if(l.priced)M[st.id][x.k]=l})});
+  const ids=S.stores.map(s=>s.id);
+  let pick=null,info={};
+  if(mode==='conv'){
+    const anyPriced=ids.some(id=>Object.keys(M[id]).length);
+    const rows=ids.filter(id=>!anyPriced||Object.keys(M[id]).length).map(id=>{let t=0,n=0;live.forEach(x=>{const l=M[id][x.k];if(l){t+=l.cost;n++}else t+=est0[x.k]});
+      const fee=+((storeById(id)||{}).fee)||0;return {id,t:t+fee,food:t,fees:fee,n}});
+    rows.sort((a,b)=>a.t-b.t||b.n-a.n);
+    const r=rows[0];if(r){const by={};live.forEach(x=>{by[x.k]=r.id});pick={t:r.t,food:r.food,fees:r.fees,by,used:[r.id]};info={priced:r.n,next:rows[1]||null}}
+  }else{
+    const maxK=Math.min(ids.length,ids.length>8?2:ids.length>6?3:4),sets=[];
+    const comb=(start,cur)=>{if(cur.length)sets.push(cur.slice());if(cur.length===maxK)return;for(let i=start;i<ids.length;i++){cur.push(ids[i]);comb(i+1,cur);cur.pop()}};comb(0,[]);
+    const bestFor=trip=>{let best=null;sets.forEach(set=>{const c=planCost(set,live,M,est0);const score=c.t+trip*Math.max(0,c.used.length-1);
+      if(!best||score<best.score-1e-9||(Math.abs(score-best.score)<1e-9&&c.used.length<best.c.used.length))best={score,c}});return best?best.c:null};
+    const cheapest=bestFor(0);
+    pick=mode==='cheap'?cheapest:bestFor(tripCost());info={cheapest};
+  }
+  if(!pick){LASTPLAN={mode,by:{},used:[],fees:0,total:0,info:null};return}
+  L.forEach(x=>{
+    if(x.have)return;
+    const sid=pick.by[x.k];x.store=sid||null;
+    if(sid&&M[sid][x.k]){const l=M[sid][x.k];x.at=l;x.pk=l.pk;x.pr=l.si.p;x.cost=l.cost;x.wk=l.wk;x.pkLabel=l.pkLabel}
+    else{x.guess=true;if(sid)x.at=lineAt(sid,x)}
+  });
+  LASTPLAN={mode,by:pick.by,used:pick.used,fees:pick.fees,total:pick.t,food:pick.food,info};
+}
+/* why an item has (or hasn't) a cheapest store */
+function cheapTag(x){
+  if(!S.stores.length||x.have)return '';
+  const pr=S.stores.map(st=>{const si=sinfo(st.id,x.k);return si&&si.p!=null?{n:st.name,v:si.eq,si}:null}).filter(Boolean);
+  if(!pr.length)return `<span class="tag why" title="None of your stores has a price for this yet, so the estimate is used">no store prices yet</span>`;
+  if(pr.length===1)return `<span class="tag why" title="Add this item's price at another store to compare">only ${esc(pr[0].n)} has a price</span>`;
+  pr.sort((a,b)=>a.v-b.v);const lo=pr[0].v,hi=pr[pr.length-1].v;
+  if(hi-lo<=Math.max(.01,lo*.03))return `<span class="tag why" title="Within 3% at every store that has a price">about the same at ${pr.length===2?esc(pr[0].n)+' and '+esc(pr[1].n):'all '+pr.length+' stores'}</span>`;
+  const tied=pr.filter(p=>p.v-lo<=Math.max(.01,lo*.03));
+  if(tied.length>1)return `<span class="tag">cheapest: ${esc(tied.map(p=>p.n).join(' or '))}</span>`;
+  return `<span class="tag">cheapest: ${esc(pr[0].n)}${pr[0].si.stale?' (old price)':''}</span>`;
+}
+/* list groups: by store in shopping plans, by aisle otherwise */
+function listGroups(L){
+  const bySec=x=>SECS.indexOf(SECS.includes(x.it.s)?x.it.s:'Pantry');
+  const srt=(a,b)=>bySec(a)-bySec(b)||a.it.n.localeCompare(b.it.n);
+  if(PSMODE(S.ps)&&LASTPLAN.used.length){
+    const g=LASTPLAN.used.map(sid=>{const rows=L.filter(x=>!x.have&&x.store===sid).sort(srt);const t=rows.reduce((a,x)=>a+x.cost,0);
+      return [`At ${stName(sid)} · ${rows.length} item${rows.length===1?'':'s'} · ${money(t)}`,rows]}).sort((a,b)=>b[1].length-a[1].length);
+    const none=L.filter(x=>!x.have&&!x.store).sort(srt);if(none.length)g.push([`No store price yet · ${none.length} item${none.length===1?'':'s'} (estimates)`,none]);
+    const have=L.filter(x=>x.have).sort(srt);if(have.length)g.push(['Already have',have]);
+    return g;
+  }
+  return SECS.map(s=>[s,L.filter(x=>(SECS.includes(x.it.s)?x.it.s:'Pantry')===s).sort((a,b)=>a.it.n.localeCompare(b.it.n))]);
+}
+function psOptions(){
+  const st=S.stores.map(s=>`<option value="${esc(s.id)}"${s.id===S.ps?' selected':''}>${esc(s.name)}${s.area?' · '+esc(s.area):''}</option>`).join('');
+  if(S.stores.length<2)return `<option value="">Estimates</option>`+st;
+  return `<option value="">Estimates</option><optgroup label="Shopping plans">${Object.entries(PSMODES).map(([v,l])=>`<option value="${v}"${S.ps===v?' selected':''}>${l}</option>`).join('')}</optgroup><optgroup label="One store">${st}</optgroup>`;
+}
+function renderPlanNote(){
+  const el=$('psNote');if(!el)return;
+  if(!PSMODE(S.ps)||!LASTPLAN.used){el.hidden=true;el.innerHTML='';return}
+  const names=LASTPLAN.used.map(stName),n=names.length,info=LASTPLAN.info||{};
+  let h='';
+  if(S.ps==='cheap')h=`<b>Cheapest by item:</b> each item is bought where it costs least, counting store fees, ${n?`across ${n} store${n===1?'':'s'} (${esc(names.join(', '))})`:'but none of your stores has prices yet'}. ${money(LASTPLAN.total)} with ${LASTPLAN.fees?money(LASTPLAN.fees)+' in fees':'no fees'}.`;
+  else if(S.ps==='conv')h=`<b>Most convenient:</b> everything at ${esc(names[0]||'one store')}, the cheapest single store for this list (${money(LASTPLAN.total)}).${info.priced!=null?` It has prices for ${info.priced} item${info.priced===1?'':'s'}; the rest use estimates.`:''}${info.next?` Next best: ${esc(stName(info.next.id))} at ${money(info.next.t)}.`:''}`;
+  else{
+    const c=info.cheapest,extra=c?c.used.length-n:0,save=c?LASTPLAN.total-c.t:0;
+    h=`<b>Most efficient:</b> ${n?esc(names.join(' + '))+` · ${n} stop${n===1?'':'s'} · ${money(LASTPLAN.total)}`:'no store prices yet'}.${extra>0&&save>0.005?` Buying every item at its cheapest would save ${money(save)} more but needs ${c.used.length} stops.`:extra<=0||save<=0.005?' This is also the cheapest way to buy this list.':''} Each extra stop is counted as <label class="tripin">$<input class="num" id="tripCost" type="number" min="0" step="1" inputmode="decimal" value="${tripCost()}" aria-label="What an extra store stop is worth to you, in dollars"></label> of your time and gas.`;
+  }
+  el.innerHTML=h;el.hidden=false;
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='tripCost'){S.trip=Math.max(0,+e.target.value||0);renderAll()}});
+
+/* ---------- searchable recipe picker (type to filter; every recipe, including your own and the library) ---------- */
+const PK={sel:null,inp:null,items:[],shown:[],act:-1,box:null};
+function pickerItems(sel){
+  const t=sel.dataset.f,L=levels(),cur=sel.value,out=[];
+  const grpOf=(id,w)=>{const r=Rx(id);if(r.t==='*')return 'Other choices';if(w)return 'Not in your current settings';if(isFav(id))return 'Favorites';const k=kindOf(id);return k==='original'?'App shopping lists':'Your recipes'};
+  allR().forEach(id=>{const r=Rx(id);if(!r||(r.t!==t&&r.t!=='*'))return;
+    const w=why(id,L),k=kindOf(id),cu=CUIS?(CUIS.find(c=>c[0]===(r.c||'other'))||['',''])[1]:'';
+    const meta=[k==='linked'?'linked · '+(S.custom.recipes[id].srcName||''):k==='imported'?'your recipe':'',cu,Object.keys(r.i||{}).length?'$'+perServing(id).toFixed(2)+'/serving':'',w?w:''].filter(Boolean).join(' · ');
+    out.push({id,n:r.n,meta,grp:grpOf(id,w),hay:(r.n+' '+cu+' '+(r.c||'')+' '+(proteinOf(r)||'')+' '+(S.custom.recipes[id]&&S.custom.recipes[id].srcName||'')).toLowerCase()})});
+  const saved=new Set(Object.values(S.custom.recipes).map(r=>r.catalogId).filter(Boolean));
+  CATALOG.forEach(c=>{const mt=(MEALS.find(m=>m[0]===c.meal)||[])[2];if(mt!==t||saved.has(c.id))return;
+    out.push({id:'cat:'+c.id,n:c.n,meta:'library · '+SRC[c.s].name+' (saved to My recipes when picked)',grp:'Recipe library',hay:(c.n+' '+c.c+' '+(c.protein||'')+' '+SRC[c.s].name).toLowerCase()})});
+  const order=['Favorites','Your recipes','App shopping lists','Recipe library','Other choices','Not in your current settings'];
+  out.sort((a,b)=>order.indexOf(a.grp)-order.indexOf(b.grp)||a.n.localeCompare(b.n));
+  return out;
+}
+function enhancePickers(root){
+  if(!root)return;
+  root.querySelectorAll('select[data-act=meal]').forEach(sel=>{
+    if(sel.closest('.rpick'))return;
+    const w=document.createElement('div');w.className='rpick';
+    const r=Rx(sel.value),lid='rpl';
+    w.innerHTML=`<input type="text" class="rpin" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${lid}" autocomplete="off" spellcheck="false" value="${esc(r?r.n:'')}" aria-label="${esc(sel.closest('label')?sel.closest('label').textContent.trim():'Recipe')}: type to search"${sel.disabled?' disabled':''}><button type="button" class="rpbtn" tabindex="-1" aria-label="Show all recipes"${sel.disabled?' disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    sel.parentNode.insertBefore(w,sel);w.appendChild(sel);sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+    const inp=w.querySelector('.rpin');
+    inp.addEventListener('focus',()=>{if(inp.disabled)return;inp.select();pkOpen(sel,inp,'')});
+    inp.addEventListener('input',()=>pkOpen(sel,inp,inp.value));
+    inp.addEventListener('keydown',pkKey);
+    inp.addEventListener('blur',()=>setTimeout(()=>{if(PK.inp===inp&&document.activeElement!==inp)pkClose(true)},150));
+    w.querySelector('.rpbtn').addEventListener('mousedown',e=>{e.preventDefault();if(PK.inp===inp)pkClose(true);else inp.focus()});
+  });
+}
+function pkBox(){
+  if(PK.box)return PK.box;
+  const b=document.createElement('div');b.id='rpl';b.className='rplist';b.setAttribute('role','listbox');b.hidden=true;document.body.appendChild(b);
+  b.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('[role=option]');if(o)pkChoose(+o.dataset.n)});
+  window.addEventListener('scroll',()=>{if(PK.inp)pkPlace()},true);window.addEventListener('resize',()=>{if(PK.inp)pkPlace()});
+  PK.box=b;return b;
+}
+function pkPlace(){
+  const b=PK.box,r=PK.inp.getBoundingClientRect(),vh=innerHeight,vw=innerWidth;
+  const w=Math.min(Math.max(r.width+40,360),vw-16),below=vh-r.bottom-12,above=r.top-12;
+  const h=Math.min(380,Math.max(below,above));b.style.width=w+'px';b.style.maxHeight=h+'px';
+  b.style.left=Math.max(8,Math.min(r.left,vw-w-8))+'px';
+  if(below>=Math.min(260,above)){b.style.top=(r.bottom+4)+'px';b.style.bottom=''}else{b.style.top='';b.style.bottom=(vh-r.top+4)+'px'}
+}
+function pkOpen(sel,inp,q){
+  const b=pkBox();PK.sel=sel;PK.inp=inp;
+  if(!PK.items.length||PK.items.sel!==sel){PK.items=pickerItems(sel);PK.items.sel=sel}
+  const cur=Rx(sel.value);if(cur&&q===cur.n)q='';
+  const toks=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const order=['Favorites','Your recipes','App shopping lists','Recipe library','Other choices','Not in your current settings'];
+  const nameHit=o=>toks.every(t=>o.n.toLowerCase().includes(t))?0:1;
+  PK.shown=PK.items.filter(o=>toks.every(t=>o.hay.includes(t)||o.n.toLowerCase().includes(t)))
+    .sort((a,b)=>order.indexOf(a.grp)-order.indexOf(b.grp)||nameHit(a)-nameHit(b)||a.n.localeCompare(b.n));
+  const hi=s=>{let h=esc(s);toks.forEach(t=>{h=h.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return h};
+  let g='',html='';
+  PK.shown.forEach((o,i)=>{if(o.grp!==g){g=o.grp;html+=`<div class="rpgrp" role="presentation">${esc(g)}</div>`}
+    html+=`<div role="option" id="rpo${i}" data-n="${i}" class="rpopt${o.id===sel.value?' cur':''}" aria-selected="${o.id===sel.value}"><span class="rpn">${hi(o.n)}</span>${o.meta?`<span class="rpm">${esc(o.meta)}</span>`:''}</div>`});
+  if(!PK.shown.length)html=`<div class="rpnone">No recipes match "${esc(q)}". Try another word, or <button type="button" class="linkbtn" data-go="import">import a recipe</button>.</div>`;
+  b.innerHTML=html;b.hidden=false;inp.setAttribute('aria-expanded','true');
+  PK.act=toks.length&&PK.shown.length?0:-1;pkMark();pkPlace();
+}
+function pkMark(){
+  PK.box.querySelectorAll('[role=option]').forEach(o=>o.classList.toggle('act',+o.dataset.n===PK.act));
+  if(PK.act>=0){PK.inp.setAttribute('aria-activedescendant','rpo'+PK.act);const o=$('rpo'+PK.act);if(o)o.scrollIntoView({block:'nearest'})}else PK.inp.removeAttribute('aria-activedescendant');
+}
+function pkKey(e){
+  if(!PK.inp||PK.inp!==e.target){if(e.key==='ArrowDown'){pkOpen(e.target.closest('.rpick').querySelector('select'),e.target,'');e.preventDefault()}return}
+  if(e.key==='ArrowDown'){PK.act=Math.min(PK.shown.length-1,PK.act+1);pkMark();e.preventDefault()}
+  else if(e.key==='ArrowUp'){PK.act=Math.max(0,PK.act-1);pkMark();e.preventDefault()}
+  else if(e.key==='Enter'){if(PK.act>=0){pkChoose(PK.act);e.preventDefault()}}
+  else if(e.key==='Escape'){pkClose(true);e.preventDefault();e.stopPropagation()}
+  else if(e.key==='Tab')pkClose(true);
+}
+function pkClose(restore){
+  if(!PK.box)return;PK.box.hidden=true;
+  if(PK.inp){PK.inp.setAttribute('aria-expanded','false');PK.inp.removeAttribute('aria-activedescendant');if(restore){const r=Rx(PK.sel.value);PK.inp.value=r?r.n:''}}
+  PK.inp=null;PK.sel=null;PK.items=[];
+}
+function pkChoose(i){
+  const o=PK.shown[i];if(!o)return;const sel=PK.sel;
+  let id=o.id;if(id.startsWith('cat:'))id=saveCatalog(id.slice(4));
+  if(!id)return;
+  if(![...sel.options].some(op=>op.value===id)){const op=document.createElement('option');op.value=id;op.textContent=Rx(id).n;sel.appendChild(op)}
+  pkClose(false);sel.value=id;sel.dispatchEvent(new Event('change',{bubbles:true}));
+  const r=Rx(id);if(r&&isLinkOnly(r))setStatus('ok',`"${r.n}" is in your plan. Its ingredients aren't on the grocery list until you add them: open it and choose Add ingredients.`);
+}
+
+/* ---------- toast for confirmations that happen away from the top of the page ---------- */
+function toast(html){
+  let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.innerHTML=html;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),6000);
+}
+
+(function(){const sf=document.querySelector('label.showfor');if(sf&&!$('psNote')){const n=document.createElement('p');n.id='psNote';n.className='hint psnote';n.setAttribute('role','status');n.hidden=true;sf.parentNode.insertBefore(n,sf.nextSibling)}})();
+/* ---------- store finder: copy a request for any AI, paste its STORES reply, pick which to add ---------- */
+function storeRequest(){
+  const z=($('stZip').value||S.zip||'').trim(),mi=+($('stMiles')&&$('stMiles').value)||10;
+  return `Please find grocery stores near ZIP code ${z} (within about ${mi} miles). Include supermarkets, discount grocers (like Aldi), big-box stores with a full grocery section, and warehouse clubs. Use current information from store locators or maps, and only list stores you can confirm are open there now.
+
+Reply with only this block, one store per line, using | between the parts:
+
+STORES
+zip: ${z}
+Store name | area or neighborhood | street address | ways to shop (in-store, pickup, delivery) | usual pickup or delivery fee in dollars, or 0
+Example:
+Aldi | Trussville | 1234 Main St, Trussville, AL 35173 | in-store, pickup, delivery | 0
+
+Skip stores that are permanently closed. If you're not sure a store exists, leave it out.`;
+}
+function parseStores(text){
+  const out=[];let inBlock=!/STORES/i.test(text);
+  String(text||'').split(/\r?\n/).forEach(raw=>{
+    const line=raw.trim().replace(/^[-*•\d.)\s]+/,'');if(!line)return;
+    if(/^STORES\b/i.test(line)){inBlock=true;return}
+    if(!inBlock||/^zip\s*:/i.test(line)||/^example/i.test(line)||/^store name\s*\|/i.test(line))return;
+    const p=line.split('|').map(s=>s.trim());if(p.length<2||!p[0])return;
+    const ways=(p[3]||'').toLowerCase(),fee=parseFloat(String(p[4]||'').replace(/[^0-9.]/g,''));
+    out.push({name:p[0].slice(0,60),area:(p[1]||'').slice(0,60),addr:(p[2]||'').slice(0,120),ways,
+      modes:['instore','pickup','delivery'].filter(m=>ways.includes(m==='instore'?'in-store':m)||(m==='instore'&&ways.includes('in store'))),fee:isFinite(fee)?fee:0});
+  });
+  return out;
+}
+var STFOUND=[];
+function renderStoreReview(){
+  const box=$('stReview');if(!box)return;
+  if(!STFOUND.length){box.hidden=true;box.innerHTML='';return}
+  const have=new Set(S.stores.map(x=>(x.name+'|'+(x.area||'')).toLowerCase()));
+  box.innerHTML=`<p class="hint" style="margin:0">Pick the stores you shop at and how you shop there. Check each one in your maps app: AI answers can be out of date.</p>`+STFOUND.map((s,i)=>{const dup=have.has((s.name+'|'+s.area).toLowerCase());
+    const md=s.modes.length?s.modes:['instore','pickup','delivery'];
+    return `<div class="strev${dup?' dup':''}"><label class="ck"><input type="checkbox" id="stf${i}" data-stf="${i}"${dup?' disabled':' checked'}><span><b>${esc(s.name)}</b>${s.area?' · '+esc(s.area):''}${s.addr?`<span class="meta"> ${esc(s.addr)}</span>`:''}${dup?' <span class="tag">already added</span>':''}</span></label>
+      <span class="strevctl"><select class="sel" id="stfm${i}" aria-label="How you shop at ${esc(s.name)}"${dup?' disabled':''}>${md.map(m=>`<option value="${m}">${{instore:'In-store',pickup:'Pickup',delivery:'Delivery'}[m]}</option>`).join('')}</select>
+      <label class="money">$<input class="num" id="stff${i}" type="number" min="0" step="0.5" value="${s.fee||0}" aria-label="Fee for ${esc(s.name)}"${dup?' disabled':''}></label></span></div>`}).join('')+
+    `<div class="acts"><button class="btn pri" id="stfAdd">Add selected stores</button><button class="btn" id="stfClear">Clear</button></div>`;
+  box.hidden=false;
+}
+(function storeFinder(){
+  const fb=$('stFind');if(!fb)return;
+  const wrap=document.createElement('div');wrap.className='stai';
+  wrap.innerHTML=`<label class="fld"><span class="lbl">Within</span><select class="sel" id="stMiles"><option value="5">5 miles</option><option value="10" selected>10 miles</option><option value="20">20 miles</option></select></label>
+    <div class="acts"><button class="btn" id="stCopy">Copy store-finder request</button></div>
+    <p class="hint" style="margin:0">Paste it into any AI that can search the web (ChatGPT, Gemini, Claude…). Paste its STORES reply below and you'll pick which stores to add.</p>
+    <label class="fld"><span class="lbl">Paste the STORES reply</span><textarea id="stIn" style="min-height:88px" placeholder="STORES&#10;zip: 35235&#10;Aldi | Trussville | 1234 Main St | in-store, pickup | 0"></textarea></label>
+    <div class="acts"><button class="btn pri" id="stRead">Review stores</button></div>
+    <div class="review" id="stReview" hidden></div>`;
+  $('stMsg').parentNode.insertBefore(wrap,$('stMsg').nextSibling);
+  fb.textContent='Suggest stores (Claude only)';fb.hidden=!SAMPLE;
+  const msg=t=>{$('stMsg').textContent=t};
+  $('stCopy').addEventListener('click',()=>{
+    const z=$('stZip').value.trim();if(!/^\d{5}$/.test(z)){msg('Enter your 5-digit ZIP code first.');$('stZip').focus();return}
+    S.zip=z;save();const txt=storeRequest();
+    const fail=()=>{$('stIn').value=txt;$('stIn').select();msg('Your browser blocked copying, so the request is in the box. Copy it by hand, then clear the box before pasting the reply.')};
+    try{navigator.clipboard.writeText(txt).then(()=>msg('Request copied. Paste it into your AI, then paste its reply below.'),fail)}catch(e){fail()}
+  });
+  $('stRead').addEventListener('click',()=>{
+    STFOUND=parseStores($('stIn').value);
+    if(!STFOUND.length){msg('No stores found in that reply. It should have lines like: Aldi | Trussville | address | in-store, pickup | 0');renderStoreReview();return}
+    msg(`${STFOUND.length} store${STFOUND.length===1?'':'s'} found. Nothing is added until you choose.`);renderStoreReview();
+  });
+  $('stReview').addEventListener('click',e=>{
+    if(e.target.id==='stfClear'){STFOUND=[];$('stIn').value='';renderStoreReview();msg('');return}
+    if(e.target.id!=='stfAdd')return;
+    let n=0;STFOUND.forEach((s,i)=>{const c=$('stf'+i);if(c&&c.checked&&!c.disabled){if(addStore(s.name,s.area,$('stfm'+i).value,$('stff'+i).value)){const st=S.stores[S.stores.length-1];if(s.addr)st.addr=s.addr;n++}}});
+    if(!n){msg('Tick at least one store to add.');return}
+    STFOUND=[];$('stIn').value='';renderStoreReview();renderAll();msg(`Added ${n} store${n===1?'':'s'}. Pick one under "Show prices for" on Shopping, or check prices with your AI.`);
+  });
+})();
 
 renderAll(true);
 saveLocal();
