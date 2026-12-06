@@ -72,6 +72,331 @@ textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--input-b
 .tag.miss{background:var(--miss-bg);color:var(--miss-text)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- phone layout -->
+<script>try{if(matchMedia("(max-width:640px)").matches)document.documentElement.classList.add("phone")}catch(e){}</script>
+<style id="phoneCss">
+/* ---------- Phone layout (below 640px). Desktop is untouched: every rule here needs html.phone. ---------- */
+html:not(.phone) .pm-only{display:none!important}
+html.phone .pm-hide{display:none!important}
+html.phone{--pbar:60px;--ptabs:68px;--psafe:env(safe-area-inset-bottom,0px)}
+html.phone body{overflow-x:clip;padding-top:var(--pbar);padding-bottom:calc(var(--ptabs) + var(--psafe))}
+html.phone .num,html.phone .pnum{font-variant-numeric:tabular-nums}
+html.phone :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* old tall header and the scroll-triggered mini bar give way to the app bar */
+html.phone header.top,html.phone #mini{display:none!important}
+
+/* ---- app bar ---- */
+#pbar{display:none}
+html.phone #pbar{display:flex;position:fixed;top:0;left:0;right:0;height:var(--pbar);z-index:30;background:var(--band);align-items:center;gap:10px;padding:0 4px 0 14px;color:#fff}
+#pbar .plogo{width:34px;height:34px;flex:none}
+
+#pbar .pname{flex:1;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbar .ppill{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--band-deep);color:#fff;border:0;font:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;flex:none}
+#pbar .ppill .pbud{color:#CFE8C2}
+#pbar.over .ppill{background:#4A1F17}
+#pbar.over .ppill .pbud{color:#FFC9BC}
+#pbar .pib,.pib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:inherit;cursor:pointer;padding:0}
+#pbar .pback{display:none}
+html.phone.psub #pbar .plogo{display:none}
+html.phone.psub #pbar .pback{display:flex;margin-left:-10px}
+#pbar .pmeter{position:absolute;left:0;right:0;bottom:0;height:4px;background:#3F7A4B}
+#pbar .pmeter i{display:block;height:100%;background:#CFE8C2;width:0;transition:width .3s}
+#pbar.over .pmeter i{background:#FF8A72}
+#pbar .pmeter b{position:absolute;left:83.3%;top:-2px;width:2px;height:8px;background:#fff}
+
+/* ---- more menu ---- */
+#pmore{position:fixed;top:56px;right:8px;z-index:41;min-width:250px;max-width:calc(100vw - 16px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px}
+#pmore[hidden]{display:none}
+#pmore .mh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:10px 12px 4px}
+#pmore button{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;text-align:left;padding:0 12px;border-radius:10px;cursor:pointer}
+#pmore button:hover,#pmore button:focus-visible{background:var(--surface-2)}
+#pmore button[aria-checked=true]{font-weight:700;color:var(--herb-ink)}
+#pmore button[aria-checked=true]::after{content:'✓';margin-left:auto}
+
+/* ---- bottom tab bar (the existing nav, restyled) ---- */
+html.phone .appnav{position:fixed;left:0;right:0;bottom:0;top:auto;height:calc(var(--ptabs) + var(--psafe));background:var(--surface);border-top:1px solid var(--border);border-bottom:0;box-shadow:none;z-index:30;padding:6px 2px calc(8px + var(--psafe))}
+html.phone .appnav .navin{display:flex;height:100%;max-width:none;padding:0;margin:0;gap:0;overflow:visible}
+html.phone .navlink{flex:1 1 0;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0!important;background:transparent!important;color:var(--text-soft);font-size:11px;font-weight:600;text-decoration:none}
+html.phone .navlink svg{width:56px;height:30px;padding:4px 17px;border-radius:999px;box-sizing:border-box;overflow:visible}
+html.phone .navlink.on{color:var(--herb-ink)}
+html.phone .navlink.on span{font-weight:700}
+html.phone .navlink.on svg{background:var(--herb-tint)}
+html.phone .navlink span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.phone .nbadge{position:absolute;top:2px;right:calc(50% - 28px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--herb);color:var(--on-herb);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);line-height:1}
+html.phone .nbadge[hidden]{display:none}
+
+/* ---- content area ---- */
+html.phone main.wrap{padding:14px 16px 16px;gap:12px;max-width:none}
+html.phone .view.on{display:flex;flex-direction:column;gap:12px}
+html.phone .vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;flex-wrap:nowrap}
+html.phone .vhead h2{margin:0;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:24px;line-height:1.2}
+html.phone .card{border-radius:16px}
+html.phone input,html.phone select,html.phone textarea{font-size:16px}
+html.phone .pbtn{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--input-border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer}
+html.phone .pchips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;flex-wrap:nowrap}
+html.phone .pchips::-webkit-scrollbar{display:none}
+html.phone .pchips>button,html.phone .pchips>.btn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--input-border);background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;flex:none;cursor:pointer}
+html.phone .pchips>button[aria-pressed=true]{background:var(--herb-tint);border-color:var(--herb);color:var(--herb-ink)}
+html.phone .plbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+html.phone .statuswrap{margin:0}
+
+/* ---- budget sheet ---- */
+#pshade{position:fixed;inset:0;background:rgba(18,26,20,.45);z-index:50}
+#pshade[hidden],#psheet[hidden]{display:none}
+#psheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--receipt);color:var(--text);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:8px 20px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;max-height:92vh;overflow:auto;font-variant-numeric:tabular-nums}
+#psheet .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:var(--rule)}
+#psheet .shd{display:flex;align-items:center;justify-content:space-between}
+#psheet h2{margin:0;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:22px}
+#psheet .sbig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#psheet .sbig b{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:46px;line-height:1}
+#psheet .sbig span{font-size:16px;color:var(--text-muted)}
+#psheet .smeter{position:relative;height:12px;border-radius:6px;background:var(--muted-surface)}
+#psheet .smeter i{display:block;height:100%;border-radius:6px;background:var(--herb)}
+#psheet.over .smeter i{background:var(--tomato)}
+#psheet .smeter b{position:absolute;left:83.3%;top:-4px;width:3px;height:20px;border-radius:2px;background:var(--text)}
+#psheet .sline{margin:0;font-weight:700;color:var(--herb-ink);font-size:16px}
+#psheet.over .sline{color:var(--warn)}
+#psheet dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:15px;border-top:1px dashed var(--rule);padding-top:12px}
+#psheet dt{color:var(--text-soft)}
+#psheet dd{margin:0;text-align:right;font-weight:600}
+#psheet .sbud{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+#psheet .sbud span.mon{display:flex;align-items:center;border:1px solid var(--input-border);border-radius:12px;padding-left:12px;background:var(--input-bg)}
+#psheet .sbud input{width:90px;min-height:44px;border:0;padding:0 8px;background:transparent;color:var(--text);font:inherit;font-size:16px}
+#psheet .sgo{min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:0;background:var(--herb);color:var(--on-herb);font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+
+/* ================= Meal plan ================= */
+html.phone #view-plan #cookCount{display:none}
+html.phone #planHint{padding:10px 14px;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left}
+html.phone #planHint>div,html.phone #planHint>button{display:none}
+html.phone #planHint .pprog{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+html.phone #planHint .pprog button{border:0;background:transparent;color:var(--herb-ink);font:inherit;font-weight:600;text-decoration:underline;min-height:32px;padding:0;cursor:pointer;white-space:nowrap}
+html.phone #planHint .pbar{height:6px;border-radius:3px;background:var(--muted-surface)}
+html.phone #planHint .pbar i{display:block;height:100%;border-radius:3px;background:var(--herb)}
+#pdays{display:none}
+html.phone #pdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#pdays button{min-height:58px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font:inherit;cursor:pointer}
+#pdays button .a{font-size:12px;font-weight:600}
+#pdays button .n{font-size:18px;font-weight:700;line-height:1.1}
+#pdays button .d{font-size:10px;letter-spacing:1px;color:#8A948A;min-height:12px;line-height:12px}
+#pdays button.off{color:var(--text-muted);background:var(--surface-2)}
+#pdays button[aria-selected=true]{background:var(--herb);border-color:var(--herb);color:var(--on-herb)}
+#pdays button[aria-selected=true] .d{color:#CFE8C2}
+html.phone #view-plan #days{gap:10px!important}
+html.phone #view-plan #days>article.day:not(.psel){display:none}
+html.phone #view-plan #days>article.day{border:0;background:transparent;padding:0;box-shadow:none;display:flex;flex-direction:column;gap:10px}
+html.phone #view-plan .dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 0;padding:0;border:0}
+html.phone #view-plan .dayhead h3{margin:0;font-family:Inter,system-ui,sans-serif;font-size:18px;font-weight:700}
+html.phone #view-plan .dayhead .pdmeta{font-size:14px;color:var(--text-muted)}
+html.phone #view-plan .mstrip{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;border:0}
+html.phone #view-plan .mrec{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 6px 10px 14px;display:flex;align-items:center;gap:4px;margin:0}
+html.phone #view-plan .mrn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:transparent;padding:0;text-align:left;color:var(--text);cursor:pointer}
+html.phone #view-plan .mrn .meta{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+html.phone #view-plan .mrn .b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.phone #view-plan .mrn .openl{display:none}
+html.phone #view-plan .mrn .psrc{font-size:13px;color:var(--text-muted)}
+html.phone #view-plan .mrn .psrc.nm{color:#8A5A0E}
+:root[data-mode=dark] html.phone #view-plan .mrn .psrc.nm,html.phone[data-mode=dark] #view-plan .mrn .psrc.nm{color:var(--miss-text)}
+html.phone #view-plan .mrec .heart{width:44px;height:44px;flex:none}
+html.phone #view-plan .mrec [data-rx=cook]{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;border:1.5px solid var(--herb);background:transparent;color:var(--herb);font-size:0;flex:none;display:flex;align-items:center;justify-content:center}
+html.phone #view-plan .mrec [data-rx=cook]::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html.phone #view-plan .mrec [data-rx=cook][aria-pressed=true]{background:var(--herb);color:var(--on-herb)}
+html.phone #view-plan .mrec.pcooked .mrn .b{text-decoration:line-through;color:var(--text-muted)}
+html.phone #view-plan .pmore3{color:var(--text-soft)}
+html.phone #view-plan .phint{margin:0;font-size:13px;color:var(--text-muted);text-align:center}
+.pmenu{position:fixed;z-index:45;min-width:220px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px}
+.pmenu[hidden]{display:none}
+.pmenu button{width:100%;min-height:44px;border:0;background:transparent;color:var(--text);font:inherit;font-size:15px;text-align:left;padding:0 12px;border-radius:10px;cursor:pointer}
+.pmenu button:hover,.pmenu button:focus-visible{background:var(--surface-2)}
+
+/* ================= Recipes ================= */
+html.phone #view-recipes .vhead .pcount{font-size:14px;color:var(--text-muted)}
+html.phone #planSetup{padding:10px 14px;display:block;cursor:pointer}
+html.phone #planSetup .setrow{display:none}
+html.phone #planSetup .setprefs{display:none}
+html.phone #planSetup .psum{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.4}
+html.phone #planSetup .psum .t{flex:1}
+html.phone #planSetup .psum .m{color:var(--text-muted)}
+html.phone #planSetup .psum .e{font-weight:600;color:var(--herb-ink)}
+html.phone #view-recipes .planacts{display:flex;flex-direction:column;gap:10px;margin:0}
+html.phone #view-recipes #planBtn{min-height:48px;font-size:16px;width:100%}
+html.phone #view-recipes .planacts .pchips{margin:0 -16px;align-self:stretch;width:calc(100% + 32px);max-width:none}
+html.phone #weekBar{margin:0}
+html.phone #planRecipes{gap:12px}
+html.phone #planRecipes .prsum{padding:10px 14px;font-size:14px}
+html.phone #planRecipes .prweek{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+html.phone #planRecipes .prday{border:0;border-radius:0;box-shadow:none;margin:0;padding:0;background:transparent;border-top:1px solid var(--border)}
+html.phone #planRecipes .prday:first-child{border-top:0}
+html.phone #planRecipes .prdh{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;padding:4px 6px 4px 14px;min-height:52px;margin:0}
+html.phone #planRecipes .prday.popen .prdh{background:var(--herb-panel)}
+html.phone #planRecipes .prdh h3{display:none}
+html.phone #planRecipes .ptog{flex:1;min-height:44px;border:0;background:transparent;display:flex;align-items:center;gap:10px;text-align:left;padding:0;color:var(--text);font:inherit;cursor:pointer}
+html.phone #planRecipes .ptog .dn{width:92px;font-weight:700;font-size:16px}
+html.phone #planRecipes .prday.poff .ptog .dn{color:#8A948A}
+html.phone #planRecipes .ptog .dm{flex:1;font-size:14px;color:var(--text-muted)}
+html.phone #planRecipes .ptog svg{flex:none;transition:transform .15s}
+html.phone #planRecipes .prday.popen .ptog svg{transform:rotate(180deg)}
+html.phone #planRecipes .prctl{display:contents}
+html.phone #planRecipes .prctl>*{display:none}
+html.phone #planRecipes .prctl>label.ck.pcook{display:flex;order:3}
+html.phone #planRecipes .prday.popen .prctl>*:not(.pcook){display:flex;order:5;flex-basis:100%}
+html.phone #planRecipes .prday.popen .prctl>.guests{justify-content:space-between;align-items:center;padding:4px 8px 8px 0;font-size:15px}
+html.phone #planRecipes .prday.popen .prctl>label.ck:not(.pcook){min-height:40px;align-items:center;gap:10px;font-size:15px}
+/* cooking checkbox as a switch */
+html.phone #planRecipes label.ck.pcook{min-height:44px;align-items:center;padding:0 8px;margin:0;font-size:0;gap:0;position:relative;cursor:pointer}
+html.phone #planRecipes label.ck.pcook input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--input-border);position:relative;margin:0;cursor:pointer;flex:none;border:0;transition:background .15s}
+html.phone #planRecipes label.ck.pcook input::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+html.phone #planRecipes label.ck.pcook input:checked{background:var(--herb)}
+html.phone #planRecipes label.ck.pcook input:checked::after{left:21px}
+html.phone #planRecipes .prday:not(.popen) .prrow,html.phone #planRecipes .prday:not(.popen)>*:not(.prdh){display:none!important}
+html.phone #planRecipes .prday.popen>*:not(.prdh){background:var(--surface-2);margin:0;padding:6px 14px 10px;border:0}
+html.phone #planRecipes .prrow{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;border-top:1px solid var(--border)!important;padding-top:10px!important}
+html.phone #planRecipes .prday.popen .prdh+*{border-top:0!important}
+html.phone #planRecipes .prrow>*{flex:none;width:100%}
+html.phone #planRecipes .prrow .practs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html.phone #planRecipes .prrow .prswap{flex:1 1 100%}
+html.phone #planRecipes .prrow .prmain{display:flex;flex-direction:column;gap:2px}
+html.phone #planRecipes .prrow .prmain .meta:first-child{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+html.phone #planRecipes .prmain .tag{font-size:12px}
+
+/* ================= Shopping ================= */
+#pseg{display:none}
+html.phone #pseg{display:flex;background:var(--muted-surface);border-radius:12px;padding:3px}
+#pseg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-weight:500;font-size:14px;cursor:pointer;padding:0 4px}
+#pseg button[aria-selected=true]{background:var(--surface);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+html.phone #view-shopping .shopgrid{display:block}
+html.phone #view-shopping .shopside{display:block}
+html.phone #view-shopping[data-psub=list] .shopside{display:none}
+html.phone #view-shopping[data-psub=have] aside.receipt,html.phone #view-shopping[data-psub=prices] aside.receipt{display:none}
+html.phone #view-shopping[data-psub=have] .pricecard,html.phone #view-shopping[data-psub=prices] #pantryCard{display:none}
+html.phone #view-shopping .vhead .showfor{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-muted);margin:0}
+html.phone #view-shopping .vhead .showfor select{min-height:40px;width:auto;max-width:170px;font-size:15px;font-weight:600;padding:0 8px}
+html.phone aside.receipt{padding:0;border-radius:16px;background:var(--surface);overflow:hidden;box-shadow:none;border:1px solid var(--border)}
+html.phone aside.receipt::before,html.phone aside.receipt::after{display:none}
+html.phone aside.receipt>*:not(#list){margin-left:14px;margin-right:14px}
+html.phone aside.receipt .rhead{margin-top:12px}
+html.phone aside.receipt .rhead h2{display:none}
+html.phone aside.receipt .rhead p{margin:0;font-size:13px;color:var(--text-muted)}
+html.phone aside.receipt>*:last-child{margin-bottom:14px}
+html.phone #list{margin:8px 0 0}
+html.phone #list .grp{margin:0;border-top:1px solid var(--border)}
+html.phone #list .grp>h3.caps{display:none}
+html.phone #list .pgh{width:100%;min-height:48px;border:0;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+html.phone #list .grp.popen .pgh{background:var(--herb-panel)}
+html.phone #list .pgh .gn{flex:1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+html.phone #list .grp.popen .pgh .gn{color:var(--herb-ink)}
+html.phone #list .pgh .gt{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+html.phone #list .pgh svg{transition:transform .15s}
+html.phone #list .grp.popen .pgh svg{transform:rotate(180deg)}
+html.phone #list .grp:not(.popen)>.row,html.phone #list .grp:not(.popen)>*:not(.pgh):not(h3){display:none!important}
+html.phone #list .row{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-top:1px solid var(--border);border-bottom:0;margin:0;min-height:52px;flex-wrap:wrap}
+html.phone #list .row .hv{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;margin:0}
+html.phone #list .row .hv input{width:20px;height:20px;margin:0}
+html.phone #list .row .rmain{flex:1;min-width:0}
+html.phone #list .row .rname{font-weight:600;font-size:15px}
+html.phone #list .row .q{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone #list .row .q~.q{display:none}
+html.phone #list .row .rprice{display:flex;align-items:center;flex:none;gap:6px}
+html.phone #list .row .rprice>span.num{display:none}
+html.phone #list .row .ppin{display:none}
+html.phone #list .row.pedit .ppin{display:flex}
+html.phone #list .row.pedit .pprice{display:none}
+html.phone #list .row .ppin input{width:84px;min-height:40px}
+html.phone #list .pprice{min-height:40px;min-width:64px;border:1px dashed var(--input-border);border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;cursor:pointer;padding:0 8px}
+html.phone #list .pprice.est{border-color:#C9A45C;color:#7A4F0E}
+html.phone[data-mode=dark] #list .pprice.est{color:var(--miss-text);border-color:var(--miss-border)}
+html.phone #list .row.phave{opacity:.5}
+html.phone #list .row.phave .rname,html.phone #list .row.phave .pprice{text-decoration:line-through}
+#psum{display:none}
+html.phone.pshop-list #psum{display:flex;position:fixed;left:0;right:0;bottom:calc(var(--ptabs) + var(--psafe));z-index:29;background:var(--receipt);border-top:1px solid var(--border);box-shadow:0 -6px 16px rgba(30,42,32,.06);padding:8px 12px 8px 16px;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+html.phone #psum .t{flex:1;line-height:1.25}
+html.phone #psum .t b{display:block;font-size:17px}
+html.phone #psum .t span{font-size:13px;color:var(--herb-ink);font-weight:600}
+html.phone #psum.over .t span{color:var(--warn)}
+html.phone.pshop-list body{padding-bottom:calc(var(--ptabs) + var(--psafe) + 64px)}
+
+/* ================= Library ================= */
+html.phone #discDlg{width:auto;padding:0;border:0;background:transparent;box-shadow:none}
+html.phone #discDlg .dbody{padding:0;display:flex;flex-direction:column;gap:12px}
+html.phone #discDlg .dbody>p.hint:first-child{display:none}
+html.phone #view-library.pmorefil #discDlg .dbody>p.hint:first-child{display:block}
+html.phone #discDlg .dfil{display:block}
+html.phone #discDlg .dfil>label{display:none}
+html.phone #discDlg .dfil>label.psearch{display:block}
+html.phone #view-library.pmorefil #discDlg .dfil{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.phone #view-library.pmorefil #discDlg .dfil>label{display:flex}
+html.phone #view-library.pmorefil #discDlg .dfil>label.psearch{grid-column:1/-1}
+html.phone #discDlg .dfil>label.psearch .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.phone #discDlg .dfil>label.psearch input{min-height:48px;padding-left:42px;border-radius:12px;width:100%;background:var(--input-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7' fill='none' stroke='%235A6457' stroke-width='2'/%3E%3Cpath d='M20 20l-4-4' stroke='%235A6457' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 13px center no-repeat}
+html.phone #discDlg .dbody>.colh{display:none}
+html.phone #view-library.pmorefil #discDlg .dbody>.colh{display:flex;flex-direction:column;align-items:flex-start}
+html.phone .plibline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--text-muted)}
+html.phone .plibline .c{flex:1;min-width:0}
+html.phone .plibline select{min-height:40px;width:auto;font-size:14px;padding:0 8px;max-width:150px}
+html.phone #dfList{display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+html.phone #dfList .dcard{border:0;border-top:1px solid var(--border);border-radius:0;padding:0;margin:0;box-shadow:none;background:transparent;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+html.phone #dfList .dcard:first-child{border-top:0}
+html.phone #dfList .dcard>*:not(.prow){display:none!important}
+html.phone #dfList .dcard.padding>.acts{display:flex!important;width:100%;padding:0 14px 12px;margin:0}
+html.phone #dfList .dcard.padding>.acts>*:not(.addplan){display:none!important}
+html.phone #dfList .prow{display:flex;align-items:center;gap:6px;width:100%;min-height:64px;padding:6px 8px 6px 14px}
+html.phone #dfList .prow .po{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:4px 0;color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+html.phone #dfList .prow .po b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone #dfList .prow .po span{font-size:13px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone #dfList .prow .pp{font-size:14px;font-weight:600;color:var(--text-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.phone #dfList .prow .padb{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--herb);background:transparent;color:var(--herb);font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0}
+html.phone #dfList .prow .padb.in{background:var(--herb-tint);border-color:var(--herb-tint);color:var(--herb-ink);font-size:20px}
+html.phone #dfList .dcard.padding .addplan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+html.phone #dfList .dcard.padding .addplan select{flex:1;min-height:44px}
+html.phone #dfList .dcard.padding .addplan .btn{min-height:44px}
+html.phone #view-library section.card.mine{margin:0}
+
+/* ================= Import ================= */
+html.phone #view-import>.vhead{display:none}
+html.phone #dlg{padding:0;border:0;background:transparent;box-shadow:none;width:auto}
+html.phone #dlg .dbody{padding:0;display:flex;flex-direction:column;gap:12px}
+html.phone #dlg .imphead h3{font-size:24px!important}
+html.phone #dlg .imphead h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:24px;margin:0}
+html.phone #dlg #tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;background:transparent;padding:0}
+html.phone #dlg #tabs .tab{min-height:64px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 10px;box-shadow:none}
+html.phone #dlg #tabs .tab[aria-selected=true]{border:2px solid var(--herb);background:var(--herb-tint);color:var(--herb-ink)}
+html.phone #dlg textarea{min-height:190px}
+
+/* ================= Settings ================= */
+#pset{display:none}
+html.phone #view-settings:not([data-psub]) #pset{display:flex;flex-direction:column;gap:14px}
+html.phone #view-settings:not([data-psub])>*:not(.vhead):not(#pset){display:none!important}
+html.phone #pset .grp h3{margin:0 0 6px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+html.phone #pset .rows{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+html.phone #pset .rows button{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--border);background:transparent;color:var(--text);font:inherit;text-align:left;padding:8px 12px 8px 14px;cursor:pointer}
+html.phone #pset .rows button:first-child{border-top:0}
+html.phone #pset .rows .ic{width:36px;height:36px;border-radius:10px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center;flex:none}
+html.phone #pset .rows .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+html.phone #pset .rows .tx b{font-size:16px;font-weight:600}
+html.phone #pset .rows .tx span{font-size:13px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone #view-settings[data-psub]>.vhead h2 .psubt{display:inline}
+html.phone #view-settings[data-psub]>*:not(.vhead){display:none!important}
+html.phone #view-settings[data-psub=household] section.card.house,html.phone #view-settings[data-psub=budget] section.card.house,html.phone #view-settings[data-psub=lunch] section.card.house,html.phone #view-settings[data-psub=stores] section.card.house{display:flex!important}
+html.phone #view-settings[data-psub] section.card.house>*{display:none!important}
+html.phone #view-settings[data-psub=household] section.card.house>[data-ps=household],
+html.phone #view-settings[data-psub=budget] section.card.house>[data-ps=budget],
+html.phone #view-settings[data-psub=lunch] section.card.house>[data-ps=lunch],
+html.phone #view-settings[data-psub=stores] section.card.house>[data-ps=stores]{display:flex!important}
+html.phone #view-settings[data-psub=lunch] section.card.house>#boxWrap[data-ps=lunch][hidden]{display:none!important}
+html.phone #view-settings[data-psub=food] #prefCard,html.phone #view-settings[data-psub=stores] #storesCard,html.phone #view-settings[data-psub=data] #dataCard,html.phone #view-settings[data-psub=appearance] #pappear,html.phone #view-settings[data-psub=help] #phelp,html.phone #view-settings[data-psub=dev] #pdev{display:flex!important;flex-direction:column}
+html.phone #view-settings section.card.house{flex-direction:column;align-items:stretch;gap:16px;padding:16px}
+html.phone #view-settings section.card.house>[data-ps]{align-items:flex-start;justify-content:flex-start;width:100%;margin:0;text-align:left}
+html.phone #view-settings section.card.house>[data-ps]>.lbl{text-align:left}
+#pappear,#phelp,#pdev{display:none}
+html.phone #pappear,html.phone #phelp,html.phone #pdev{padding:6px;gap:0}
+html.phone #pappear button,html.phone #phelp button,html.phone #pdev button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:16px;text-align:left;padding:0 12px;border-radius:0;cursor:pointer}
+html.phone #pappear button:first-of-type,html.phone #phelp button:first-of-type,html.phone #pdev button:first-of-type{border-top:0}
+html.phone #pappear button[aria-checked=true]{font-weight:700;color:var(--herb-ink)}
+html.phone #pappear button[aria-checked=true]::after{content:'✓';margin-left:auto}
+html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10px;font-size:14px;color:var(--text-muted)}
+
+</style>
+<!-- /phone layout -->
 </head>
 <body>
 
@@ -1295,7 +1620,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-const APP_VERSION='1.4.1';window.PB_APP_VERSION=APP_VERSION;
+const APP_VERSION='1.5.0';window.PB_APP_VERSION=APP_VERSION;
 let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
 try{S=JSON.parse(RAW)}catch(e){S=null}
 if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
@@ -3966,6 +4291,8 @@ renderAll(true);
     const t=new Date(s);return isNaN(t)?null:t}
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
+    {version:'1.5.0',date:'2026-12-06',title:'A new layout for phones',
+      new:['On phones, a slim top bar shows this week\'s cost against your budget. Tap it for the details and to change the budget.','Meal plan shows one day at a time. Pick the day at the top.','Recipes lists the week as days you can open, with a switch for cooking days.','Shopping splits into the list, what you already have, and price checks, with the checkout total pinned at the bottom.','Settings is a short list. Tap a row to change it. Help and appearance are under the ⋯ button.']},
     {version:'1.4.1',date:'2026-12-06',title:'Pantry Buddy is now Cookshire',
       new:['A new name: Pantry Buddy is now Cookshire. Same app, same logo, and everything you saved is still here.','A new welcome video with the Cookshire name.']},
     {version:'1.4.0',date:'2026-12-06',title:'Help, updates and make-your-own, all under the ⓘ button',
@@ -4400,5 +4727,399 @@ Please follow these rules:
   }
 })();
 </script>
+<!-- phone layout -->
+<script>
+/* ---------- Phone layout (below 640px wide) ----------
+   Layout and navigation only: every control here drives the app's existing controls, so data, saving and features are unchanged.
+   Nothing here sends anything anywhere. Desktop is untouched: all phone styling hangs off html.phone. */
+(function phoneLayout(){
+  const MQ=matchMedia('(max-width:640px)'),root=document.documentElement,q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const el=(tag,attrs,html)=>{const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e};
+  const num=t=>{const m=String(t||'').replace(/,/g,'').match(/-?\$?\s*(-?\d+(?:\.\d+)?)/);return m?+m[1]:0};
+  const fmt=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+  const fmt2=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+  const ABBR=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  /* the app keeps its state private, so this layer reads what the page shows and works the app's own controls */
+  const txt=s=>((q(s)||{}).textContent||'').trim();
+  const curTheme=()=>{try{return localStorage.getItem('grocery-planner-theme')||'auto'}catch(e){return 'auto'}};
+  const CHEV='<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const CHEVR='<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const DOTS3V='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>';
+  const LOGO='<svg class="plogo" viewBox="-48 -48 608 608" aria-hidden="true"><rect x="-48" y="-48" width="608" height="608" rx="170" fill="#F4EBD3"/><g transform="translate(34 0)"><g fill="#F4EBD3" stroke="#2E6B3A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><path d="M120 300 H84 M392 300 H428" fill="none"/><path d="M306 230 V150 H344 V230"/><path d="M325 118 C308 100 342 86 325 68" fill="none"/><path d="M92 266 Q256 110 420 266 Z"/><path d="M120 266 H392 V384 Q392 448 328 448 H184 Q120 448 120 384 Z"/></g><path d="M226 448 V398 A30 30 0 0 1 286 398 V448" fill="none" stroke="#2E6B3A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(100 474) scale(0.8) translate(-100 -474)"><path d="M100 364 C62 340 28 372 32 414 C36 456 68 486 100 474 C132 486 164 456 168 414 C172 372 138 340 100 364 Z" fill="#F4EBD3" stroke="#F4EBD3" stroke-width="64" stroke-linejoin="round"/><g fill="#F4EBD3" stroke="#C2452F" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"><path d="M100 364 C62 340 28 372 32 414 C36 456 68 486 100 474 C132 486 164 456 168 414 C172 372 138 340 100 364 Z"/><path d="M100 362 V328 M102 344 C112 324 132 320 144 326" fill="none"/></g></g></svg>';
+  let ON=false;
+
+  /* ================= app bar ================= */
+  const bar=el('div',{id:'pbar',role:'banner'});
+  bar.innerHTML=`<button class="pib pback" type="button" aria-label="Back to Settings"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${LOGO}
+    <span class="pname">Cookshire</span>
+    <button class="ppill" type="button" aria-haspopup="dialog" aria-controls="psheet"><strong class="pcost">$0</strong><span class="pbud">/ $0</span><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:#CFE8C2"/></svg></button>
+    <button class="pib pmorebtn" type="button" aria-label="More: help and appearance" aria-haspopup="menu" aria-expanded="false" aria-controls="pmore"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></button>
+    <div class="pmeter" aria-hidden="true"><i></i><b></b></div>`;
+  document.body.insertBefore(bar,document.body.firstChild);
+
+  const more=el('div',{id:'pmore',role:'menu','aria-label':'More',hidden:''});
+  document.body.appendChild(more);
+  function themeLabel(){return ({auto:'Match device',light:'Light',dark:'Dark'})[curTheme()]||'Match device'}
+  function setTheme(v){const b=q(`#themeMenu [data-theme-v="${v}"]`);if(b)b.click();refreshSettings()}
+  function help(k){const b=q(`#helpMenu [data-help="${k}"]`);if(b)b.click()}
+  function renderMore(){
+    const t=curTheme();
+    more.innerHTML=`<div class="mh">Help</div>
+      <button role="menuitem" data-ph="welcome">Welcome &amp; tutorial video</button>
+      <button role="menuitem" data-ph="guides">How-to guides</button>
+      <button role="menuitem" data-ph="updates">Updates &amp; dev notes</button>
+      <button role="menuitem" data-ph="bug">Report a bug</button>
+      <div class="mh">Appearance</div>
+      ${[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button role="menuitemradio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')}`;
+  }
+  const moreBtn=q('.pmorebtn',bar);
+  function moreOpen(on){
+    if(on){renderMore();more.hidden=false;moreBtn.setAttribute('aria-expanded','true');const f=more.querySelector('button');if(f)f.focus()}
+    else{more.hidden=true;moreBtn.setAttribute('aria-expanded','false')}
+  }
+  moreBtn.addEventListener('click',()=>moreOpen(more.hidden));
+  more.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;moreOpen(false);
+    if(b.dataset.ph)help(b.dataset.ph);else if(b.dataset.pt){setTheme(b.dataset.pt)}moreBtn.focus()});
+  more.addEventListener('keydown',e=>{const it=qa('button',more),i=it.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus()}
+    else if(e.key==='Escape'){moreOpen(false);moreBtn.focus()}else if(e.key==='Tab')moreOpen(false)});
+  document.addEventListener('click',e=>{if(!more.hidden&&!more.contains(e.target)&&!moreBtn.contains(e.target))moreOpen(false)});
+
+  /* ================= budget sheet ================= */
+  const shade=el('div',{id:'pshade',hidden:''}),sheet=el('section',{id:'psheet',role:'dialog','aria-modal':'true','aria-labelledby':'psT',hidden:''});
+  sheet.innerHTML=`<div class="grab" aria-hidden="true"></div>
+    <div class="shd"><h2 id="psT">This week's budget</h2><button class="pib" type="button" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="sbig"><b id="psCost">$0</b><span id="psOf"></span></div>
+    <div class="smeter" role="meter" aria-valuemin="0" aria-label="Food cost against budget" id="psMeter"><i></i><b></b></div>
+    <p class="sline" id="psLine" role="status"></p>
+    <dl><dt>Checkout (whole packages)</dt><dd id="psCheck"></dd><dt>About a month</dt><dd id="psMonth"></dd></dl>
+    <label class="sbud"><span>Weekly budget</span><span class="mon"><span style="color:var(--text-muted)">$</span><input id="psTarget" type="number" min="0" step="5" inputmode="decimal"></span></label>
+    <button class="sgo" type="button" data-go-shop>See the shopping list</button>`;
+  document.body.append(shade,sheet);
+  let sheetRet=null;
+  function sheetOpen(on){
+    if(on){fillSheet();sheetRet=document.activeElement;shade.hidden=false;sheet.hidden=false;q('[data-close]',sheet).focus()}
+    else{if(sheet.hidden)return;shade.hidden=true;sheet.hidden=true;if(sheetRet&&sheetRet.focus)sheetRet.focus()}
+  }
+  q('.ppill',bar).addEventListener('click',()=>sheetOpen(true));
+  shade.addEventListener('click',()=>sheetOpen(false));
+  sheet.addEventListener('click',e=>{if(e.target.closest('[data-close]'))sheetOpen(false);else if(e.target.closest('[data-go-shop]')){sheetOpen(false);go('shopping');setShopSub('list')}});
+  sheet.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();sheetOpen(false);return}
+    if(e.key!=='Tab')return;const f=qa('button,input',sheet).filter(x=>!x.disabled),a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  });
+  q('#psTarget').addEventListener('change',e=>{const t=q('#target');t.value=e.target.value;t.dispatchEvent(new Event('change',{bubbles:true}))});
+
+  function money(){
+    const cost=num(txt('#bigTotal')),bud=+(q('#target')||{}).value||0;
+    const totsBig=qa('#tots dd.big'),check=totsBig.length?num(totsBig[0].textContent):0;
+    const month=num(q('#monthLine')&&q('#monthLine').textContent);
+    return {cost,bud,check,month,over:bud>0&&cost>bud+0.004,diff:Math.abs(bud-cost)};
+  }
+  function fillSheet(){
+    const m=money();
+    q('#psCost').textContent=fmt2(m.cost);q('#psOf').textContent=`food cost of ${fmt(m.bud)}`;
+    const pct=m.bud>0?Math.min(100,m.cost/(m.bud*1.2)*100):0,mt=q('#psMeter');
+    mt.querySelector('i').style.width=pct+'%';mt.setAttribute('aria-valuemax',(m.bud*1.2).toFixed(2));mt.setAttribute('aria-valuenow',m.cost.toFixed(2));mt.setAttribute('aria-valuetext',`${fmt2(m.cost)} of ${fmt(m.bud)}`);
+    sheet.classList.toggle('over',m.over);
+    q('#psLine').textContent=m.bud>0?(m.over?`Over the ${fmt(m.bud)} budget by ${fmt2(m.diff)}`:`Under the ${fmt(m.bud)} budget by ${fmt2(m.diff)}`):'No weekly budget set';
+    q('#psCheck').textContent=fmt2(m.check);q('#psMonth').textContent=fmt2(m.month);
+    if(document.activeElement!==q('#psTarget'))q('#psTarget').value=m.bud;
+  }
+  function fillBar(){
+    const m=money(),p=q('.ppill',bar);
+    q('.pcost',bar).textContent=fmt2(m.cost);q('.pbud',bar).textContent='/ '+fmt(m.bud);
+    p.setAttribute('aria-label',`This week ${fmt2(m.cost)} of ${fmt(m.bud)} budget${m.over?', over budget':''}. Open budget details`);
+    q('.pmeter i',bar).style.width=(m.bud>0?Math.min(100,m.cost/(m.bud*1.2)*100):0)+'%';
+    bar.classList.toggle('over',m.over);
+    if(!sheet.hidden)fillSheet();
+  }
+
+  /* ================= Meal plan ================= */
+  let SEL=new Date().getDay();
+  const days=q('#days'),pdays=el('div',{id:'pdays',role:'tablist','aria-label':'Day'});
+  days.parentNode.insertBefore(pdays,days);
+  const phint=el('p',{class:'phint pm-only'},"Tap a meal to open its recipe. Tick it when it's cooked, and its ingredients come out of what you have.");
+  days.parentNode.insertBefore(phint,days.nextSibling);
+  const planHead=q('#view-plan .vhead');
+  const chg=el('button',{class:'pbtn pm-only',type:'button','data-go':'recipes'},'Change plan');planHead.appendChild(chg);
+  function weekDate(i){const d=new Date();d.setHours(12);d.setDate(d.getDate()+((7-d.getDay())%7)+i);return d}
+  function decoPlan(){
+    const arts=qa(':scope>article.day',days);if(!arts.length)return;
+    if(SEL>=arts.length)SEL=0;
+    pdays.innerHTML=arts.map((a,i)=>{
+      const on=!!(q('input[data-act=cook]',a)||{}).checked,n=qa('.mrec',a).length,d=weekDate(i);
+      return `<button role="tab" type="button" id="pday${i}" aria-controls="days" aria-selected="${i===SEL}" tabindex="${i===SEL?0:-1}" class="${on?'':'off'}" data-pd="${i}" aria-label="${DAYN[i]}, ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}: ${on?n+' meal'+(n===1?'':'s'):'not cooking'}"><span class="a">${ABBR[i]}</span><span class="n">${d.getDate()}</span><span class="d" aria-hidden="true">${on?'•'.repeat(Math.min(n,4)):''}</span></button>`}).join('');
+    arts.forEach((a,i)=>{
+      a.classList.toggle('psel',i===SEL);
+      const h=q('.dayhead',a);if(h&&!q('.pdmeta',h)){const s=el('span',{class:'pdmeta pm-only'});h.querySelector('h3').after(s)}
+      const on=!!(q('input[data-act=cook]',a)||{}).checked,n=qa('.mrec',a).length,home=(q('input[data-act=home]',a)||{}).checked;
+      const h3=q('.dayhead h3',a);if(h3&&!h3.dataset.pn){h3.dataset.pn=h3.textContent}
+      if(h3&&ON)h3.textContent=`${h3.dataset.pn}, ${weekDate(i).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;else if(h3)h3.textContent=h3.dataset.pn;
+      const pm=q('.pdmeta',a);if(pm)pm.textContent=on?`${n} meal${n===1?'':'s'}${home||i===0||i===6?' · home all day':''}`:'Not cooking';
+      qa('.mrec',a).forEach(r=>{
+        const mrn=q('.mrn',r),meta=mrn&&q('.meta',mrn);
+        if(meta&&!meta.dataset.pd){const parts=meta.textContent.split(' · ');meta.dataset.pd=1;meta.textContent=parts[0];const src=parts.slice(1).join(' · ');
+          const s=el('span',{class:'psrc'+(/no site/i.test(src)?' nm':'')},src?src.charAt(0).toUpperCase()+src.slice(1):'');q('.b',mrn).after(s)}
+        const ck=q('[data-rx=cook]',r);if(ck){const nm=(q('.b',mrn)||{}).textContent||'meal';const done=ck.getAttribute('aria-pressed')==='true';
+          ck.setAttribute('aria-label',done?`Cooked: ${nm}. Tap to undo`:`Mark ${nm} cooked`);r.classList.toggle('pcooked',done)}
+        if(!q('.pmore3',r)){const b=el('button',{class:'pib pmore3 pm-only',type:'button','aria-haspopup':'menu','aria-label':'Swap or remove '+((q('.b',mrn)||{}).textContent||'meal'),'data-i':(ck||mrn).dataset.i,'data-t':(ck||mrn).dataset.t},DOTS3V);r.appendChild(b)}
+      });
+      if(!n&&!q('.pnone',a)){a.appendChild(el('p',{class:'phint pnone pm-only'},on?'No meals planned for this day.':'Not cooking this day.'))}
+    });
+    // progress card
+    const ph=q('#planHint');if(ph&&!q('.pprog',ph)){
+      const head=txt('#planHint .b'),meta=txt('#planHint .meta'),m=meta.match(/(\d+) of (\d+) meals? cooked/)||[0,0,0],done=+m[1],all=+m[2];
+      const set=/is set/.test(head),on=(head.match(/\(([^)]+)\)/)||[])[1];
+      const lbl=set?(on?`Plan set ${on}`:'Plan set'):'Plan not set yet';
+      const act=set?'<button type="button" data-pwk="new">New week</button>':'<button type="button" data-go="recipes">Set the plan</button>';
+      ph.insertAdjacentHTML('beforeend',`<div class="pprog pm-only"><span><strong>${lbl}</strong> · ${done} of ${all} cooked</span>${act}</div><div class="pbar pm-only" aria-hidden="true"><i style="width:${all?Math.round(done/all*100):0}%"></i></div>`);
+    }
+  }
+  pdays.addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;SEL=+b.dataset.pd;decoPlan();const nb=q('#pday'+SEL);if(nb)nb.focus()});
+  pdays.addEventListener('keydown',e=>{const n=qa('[data-pd]',pdays).length;if(!n)return;let k=null;
+    if(e.key==='ArrowRight')k=(SEL+1)%n;else if(e.key==='ArrowLeft')k=(SEL-1+n)%n;else if(e.key==='Home')k=0;else if(e.key==='End')k=n-1;
+    if(k==null)return;e.preventDefault();SEL=k;decoPlan();q('#pday'+SEL).focus()});
+  q('#planHint').addEventListener('click',e=>{const b=e.target.closest('[data-pwk]');if(!b)return;const t=q(`#weekBar [data-wk="${b.dataset.pwk}"]`);if(t)t.click();else go('recipes')});
+  // swap / remove menu for a meal
+  const mmenu=el('div',{class:'pmenu',role:'menu',hidden:''});document.body.appendChild(mmenu);let mret=null;
+  function mclose(){if(mmenu.hidden)return;mmenu.hidden=true;if(mret)mret.focus()}
+  days.addEventListener('click',e=>{const b=e.target.closest('.pmore3');if(!b)return;e.stopPropagation();
+    const i=b.dataset.i,t=b.dataset.t,rm=q(`#planRecipes [data-pr="rm"][data-i="${i}"][data-t="${t}"]`);
+    mmenu.innerHTML=`<button role="menuitem" data-m="swap">Swap this meal…</button>${rm&&!rm.disabled?'<button role="menuitem" data-m="rm">Remove from this week</button>':''}`;
+    mmenu.dataset.i=i;mmenu.dataset.t=t;const r=b.getBoundingClientRect();mmenu.hidden=false;
+    const w=mmenu.offsetWidth,hh=mmenu.offsetHeight;mmenu.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+    mmenu.style.top=(r.bottom+hh+8>innerHeight-70?r.top-hh-4:r.bottom+4)+'px';mret=b;mmenu.querySelector('button').focus()});
+  mmenu.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=mmenu.dataset.i,t=mmenu.dataset.t;mmenu.hidden=true;
+    if(b.dataset.m==='rm'){const rm=q(`#planRecipes [data-pr="rm"][data-i="${i}"][data-t="${t}"]`);if(rm)rm.click();return}
+    OPEN=+i;go('recipes');setTimeout(()=>{decoRecipes();const row=qa(`#planRecipes .prday`)[+i];const inp=row&&row.querySelector(`.prrow [data-t="${t}"]`)?.closest('.prrow')?.querySelector('input.rpin,select');if(row)row.scrollIntoView({block:'start'});if(inp)inp.focus({preventScroll:true})},60)});
+  mmenu.addEventListener('keydown',e=>{const it=qa('button',mmenu),i=it.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();mclose()}else if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus()}else if(e.key==='Tab')mclose()});
+  document.addEventListener('click',e=>{if(!mmenu.hidden&&!mmenu.contains(e.target))mmenu.hidden=true});
+
+  /* ================= Recipes ================= */
+  let OPEN=-1;
+  const recHead=q('#view-recipes .vhead');recHead.appendChild(el('span',{class:'pcount pm-only'}));
+  const acts=q('#view-recipes .planacts');
+  const chips=el('div',{class:'pchips pm-only'});
+  [['shuffleBtn','Shuffle dinners'],['fixBtn',"Replace meals that don't fit"],['addRecBtn','+ Import a recipe'],['discBtn','Browse library']].forEach(([id,l])=>{const b=el('button',{type:'button','data-pc':id},l);chips.appendChild(b)});
+  acts.appendChild(chips);qa('#shuffleBtn,#fixBtn,#addRecBtn,#discBtn',acts).forEach(b=>b.classList.add('pm-hide'));
+  chips.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){const t=q('#'+b.dataset.pc);if(t)t.click()}});
+  q('#planSetup').addEventListener('click',e=>{if(!ON||e.target.closest('input,button,select,a'))return;go('settings')});
+  function decoRecipes(){
+    const pr=q('#planRecipes');if(!pr)return;
+    const sum=q('.prsum b',pr);q('.pcount',recHead).textContent=sum?`${sum.textContent} meals`:'';
+    // household summary card
+    const ps=q('#planSetup');if(ps&&!q('.psum',ps)){
+      const sp=qa('.setprefs > span:not(.lbl)',ps).map(s=>s.textContent.trim());
+      ps.insertAdjacentHTML('beforeend',`<div class="psum pm-only"><span class="t"><strong>${(sp[0]||'').replace(/ · .*/,'')}</strong>${sp[0]&&sp[0].includes(' · ')?' · '+sp[0].split(' · ').slice(1).filter(x=>!/adult|kid/.test(x)).join(' · '):''}<br><span class="m">${sp[1]||''}</span></span><button type="button" class="e linkbtn" data-go="settings:" style="text-decoration:none;font-size:14px;font-weight:600">Edit</button></span></div>`);
+      const st=q('.psum .t strong',ps);if(st){const p=(sp[0]||'').split(' · ');st.textContent=p.filter(x=>/adult|kid/.test(x)).join(' · ')}
+    }
+    // week list: wrap the day cards in one card
+    let wk=q('.prweek',pr);const dayCards=qa(':scope>.prday,:scope>.prweek>.prday',pr);
+    if(!dayCards.length)return;
+    if(!wk){wk=el('div',{class:'prweek'});dayCards[0].before(wk)}
+    dayCards.forEach(d=>{if(d.parentNode!==wk)wk.appendChild(d)});
+    // anything rendered after the days (footer) goes after the week card
+    dayCards.forEach((d,i)=>{
+      const on=!!(q('.prctl input[data-act=cook]',d)||{}).checked,rows=qa('.prrow',d).length;
+      d.classList.toggle('poff',!on);d.classList.toggle('popen',ON&&OPEN===i);
+      const ckl=q('.prctl input[data-act=cook]',d);if(ckl){const l=ckl.closest('label');l.classList.add('pcook');l.setAttribute('aria-label','Cooking on '+DAYN[i]);ckl.setAttribute('role','switch')}
+      const h=q('.prdh',d);let tog=q('.ptog',h);
+      if(!tog){tog=el('button',{class:'ptog pm-only',type:'button'});h.insertBefore(tog,h.firstChild)}
+      let cost=0;qa('.prrow',d).forEach(r=>{const o=q('select option:checked',r);if(o){const m=o.textContent.match(/\$(\d+(?:\.\d+)?)\/serving/);if(m)cost+=+m[1]}});
+      tog.setAttribute('aria-expanded',String(OPEN===i));tog.setAttribute('aria-controls','prd'+i);d.id=d.id||('prd'+i);
+      tog.innerHTML=`<span class="dn">${DAYN[i]}</span><span class="dm pnum">${on?`${rows} meal${rows===1?'':'s'}`:'Not cooking'}</span>${CHEV}`;
+    });
+  }
+  q('#planRecipes').addEventListener('click',e=>{const t=e.target.closest('.ptog');if(!t)return;const d=t.closest('.prday'),i=qa('#planRecipes .prday').indexOf(d);OPEN=OPEN===i?-1:i;decoRecipes()});
+
+  /* ================= Shopping ================= */
+  const shopV=q('#view-shopping'),shopHead=q('.vhead',shopV);
+  const seg=el('div',{id:'pseg',role:'tablist','aria-label':'Shopping'});
+  seg.innerHTML=`<button role="tab" type="button" data-ps="list" aria-selected="true">List</button><button role="tab" type="button" data-ps="have" aria-selected="false">I already have</button><button role="tab" type="button" data-ps="prices" aria-selected="false">Check prices</button>`;
+  shopHead.after(seg);
+  const psum=el('div',{id:'psum',role:'status'});psum.innerHTML='<div class="t"><b></b><span></span></div><button type="button" class="pbtn" data-pcopy>Copy list</button>';
+  document.body.appendChild(psum);
+  psum.addEventListener('click',e=>{if(e.target.closest('[data-pcopy]')){const c=q('#copyBtn');if(c)c.click();const m=q('#copyMsg');setTimeout(()=>{if(m&&m.textContent)q('.t span',psum).textContent=m.textContent},50)}});
+  let SUB='list';
+  function setShopSub(v){SUB=v;shopV.dataset.psub=v;qa('[data-ps]',seg).forEach(b=>{const on=b.dataset.ps===v;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});syncShopClass()}
+  function syncShopClass(){root.classList.toggle('pshop-list',ON&&typeof CUR!=='undefined'&&CUR==='shopping'&&SUB==='list')}
+  seg.addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){setShopSub(b.dataset.ps);window.scrollTo(0,0)}});
+  seg.addEventListener('keydown',e=>{const it=qa('[data-ps]',seg),i=it.findIndex(b=>b.dataset.ps===SUB);let k=null;if(e.key==='ArrowRight')k=(i+1)%3;else if(e.key==='ArrowLeft')k=(i+2)%3;if(k==null)return;e.preventDefault();setShopSub(it[k].dataset.ps);it[k].focus()});
+  setShopSub('list');
+  const CLOSED=new Set();let firstShop=true;
+  function decoShop(){
+    const list=q('#list');if(!list)return;
+    const groups=qa(':scope>.grp',list);
+    if(firstShop&&groups.length){groups.slice(1).forEach(g=>{const h=q('h3',g);if(h)CLOSED.add(h.textContent.trim())});firstShop=false}
+    groups.forEach((g,gi)=>{
+      const h=q(':scope>h3',g),name=h?h.textContent.trim():'Items',rows=qa(':scope>.row',g);
+      let tot=0;rows.forEach(r=>{const hv=q('input[data-act=have]',r);const p=num((q('.rprice>span.num',r)||{}).textContent);if(!(hv&&hv.checked))tot+=p});
+      let b=q(':scope>.pgh',g);
+      if(!b){b=el('button',{class:'pgh pm-only',type:'button'});g.insertBefore(b,g.firstChild)}
+      const open=!CLOSED.has(name);g.classList.toggle('popen',open);g.id=g.id||('pg'+gi);
+      b.setAttribute('aria-expanded',open);b.innerHTML=`<span class="gn">${name} · ${rows.length}</span><span class="gt">${fmt2(tot)}</span>${CHEV}`;
+      rows.forEach(r=>{
+        const hv=q('input[data-act=have]',r);r.classList.toggle('phave',!!(hv&&hv.checked));
+        const rp=q('.rprice',r);if(rp&&!q('.pprice',rp)){
+          const sp=q(':scope>span.num',rp),nm=(q('.rname .b',r)||{}).textContent||'item',est=!!q('.pill.estimated',r);
+          const pb=el('button',{type:'button',class:'pprice pm-only'+(est?' est':''),'aria-label':`Price ${sp?sp.textContent:''} for ${nm}${est?', estimated':''}. Edit price per package`},sp?sp.textContent:'$—');
+          rp.insertBefore(pb,rp.firstChild)}
+      });
+    });
+    // pinned summary
+    const tots=q('#tots');if(tots){const dts=qa('dt',tots),dds=qa('dd',tots);const bi=dts.findIndex(d=>d.classList.contains('big'));
+      const last=dts[dts.length-1];q('.t b',psum).textContent=bi>=0?`Checkout ${dds[bi].textContent}`:'';
+      const ov=last&&last.classList.contains('bad');q('.t span',psum).textContent=last&&/budget/i.test(last.textContent)?`${last.textContent.replace(/ by$/,'')} by ${dds[dds.length-1].textContent}`:'';psum.classList.toggle('over',!!ov)}
+    // the store picker sits next to the title on phones
+    const sf=q('label.showfor');if(sf){if(ON&&sf.parentNode!==shopHead){sf.dataset.pmoved=1;PH.showfor=PH.showfor||mark(sf);shopHead.appendChild(sf);q('span',sf).textContent='Prices'}
+      else if(!ON&&sf.parentNode===shopHead&&PH.showfor){PH.showfor.replaceWith(sf);PH.showfor=null;q('span',sf).textContent='Show prices for'}}
+  }
+  const PH={};const mark=n=>{const c=document.createComment('ph');n.parentNode.insertBefore(c,n);return c};
+  q('#list').addEventListener('click',e=>{
+    const g=e.target.closest('.pgh');if(g){const grp=g.parentNode,h=q(':scope>h3',grp),name=h?h.textContent.trim():'';if(CLOSED.has(name))CLOSED.delete(name);else CLOSED.add(name);decoShop();g.focus();return}
+    const p=e.target.closest('.pprice');if(p){const r=p.closest('.row');r.classList.add('pedit');const i=q('.ppin input',r);if(i){i.focus();i.select&&i.select()}}
+  });
+  q('#list').addEventListener('focusout',e=>{const r=e.target.closest&&e.target.closest('.row.pedit');if(r&&e.target.matches('.ppin input'))setTimeout(()=>{if(!r.contains(document.activeElement))r.classList.remove('pedit')},0)});
+  q('#list').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.matches('.ppin input')){const r=e.target.closest('.row');r.classList.remove('pedit');const b=q('.pprice',r);if(b)b.focus()}});
+
+  /* ================= Library ================= */
+  const libV=q('#view-library'),dd=q('#discDlg');
+  const ing=q('#dfIng');if(ing){ing.closest('label').classList.add('psearch');ing.dataset.pph=ing.placeholder}
+  const lchips=el('div',{class:'pchips pm-only',role:'group','aria-label':'Show'});
+  lchips.innerHTML=[['','All'],['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks'],['*mine','★ Mine'],['*more','More filters']].map(([v,l])=>`<button type="button" data-lc="${v}" aria-pressed="false">${l}</button>`).join('');
+  const dfil=q('.dfil',dd);dfil.after(lchips);
+  const lline=el('div',{class:'plibline pm-only'});lline.innerHTML='<span class="c" id="plibc"></span><label style="display:flex;align-items:center;gap:6px"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Sort</span><select class="sel" id="plibsort" aria-label="Sort"><option value="best">Best match first</option><option value="plain">Library order</option></select></label>';
+  lchips.after(lline);
+  function syncLibChips(){
+    const meal=q('#dfMeal').value,fav=q('#dfFav').checked,kind=q('#dfKind').value;
+    qa('[data-lc]',lchips).forEach(b=>{const v=b.dataset.lc;let on;if(v==='*mine')on=fav||kind==='imported';else if(v==='*more')on=libV.classList.contains('pmorefil');else on=!fav&&kind!=='imported'&&meal===v;b.setAttribute('aria-pressed',on)});
+    q('#plibsort').value=q('#dfBest').checked?'best':'plain';
+    q('#plibc').textContent=(q('#dfCount')||{}).textContent||'';
+  }
+  const fire=(id,prop,v)=>{const x=q('#'+id);x[prop]=v;x.dispatchEvent(new Event('change',{bubbles:true}))};
+  lchips.addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;const v=b.dataset.lc;
+    if(v==='*more'){libV.classList.toggle('pmorefil');syncLibChips();return}
+    if(v==='*mine'){const on=b.getAttribute('aria-pressed')!=='true';fire('dfMeal','value','');fire('dfFav','checked',on)}
+    else{if(q('#dfFav').checked)fire('dfFav','checked',false);if(q('#dfKind').value==='imported')fire('dfKind','value','');fire('dfMeal','value',v)}
+    syncLibChips()});
+  q('#plibsort').addEventListener('change',e=>fire('dfBest','checked',e.target.value==='best'));
+  function plannedIds(){const s=new Set();qa('#days .mrn[data-id]').forEach(b=>s.add(b.dataset.id));return s}
+  function decoLib(){
+    const list=q('#dfList');if(!list)return;const inWeek=plannedIds();
+    qa(':scope>.dcard',list).forEach(c=>{
+      const open=q('[data-rx=open]',c),id=open?open.dataset.id:'';
+      let row=q(':scope>.prow',c);
+      const name=(q('h4',c)||{}).textContent||'',q1=(q('.q',c)||{}).textContent||'',src=(q('.srcname',c)||{}).textContent||'';
+      const meal=q1.split(' · ')[0]||'',pm=q1.match(/\$(\d+(?:\.\d+)?)\/serving/),inw=inWeek.has(id),hasAdd=!!q('.addplan',c);
+      if(!row){row=el('div',{class:'prow pm-only'});c.insertBefore(row,c.firstChild)}
+      row.innerHTML=`<button type="button" class="po" data-po aria-label="Open the recipe: ${name.replace(/"/g,'&quot;')}"><b>${name.replace(/</g,'&lt;')}</b><span>${[meal,src].filter(Boolean).join(' · ').replace(/</g,'&lt;')}</span></button>${pm?`<span class="pp">$${(+pm[1]).toFixed(2)}/serv</span>`:''}${hasAdd||inw?`<button type="button" class="padb${inw?' in':''}" data-pa aria-expanded="${c.classList.contains('padding')}" aria-label="${inw?'In this week. Add again':'Add to this week'}: ${name.replace(/"/g,'&quot;')}">${inw?'✓':'+'}</button>`:''}`;
+    });
+    syncLibChips();
+  }
+  q('#dfList').addEventListener('click',e=>{
+    const o=e.target.closest('[data-po]');if(o){const c=o.closest('.dcard'),b=q('.acts [data-rx=open]',c)||q('[data-rx=open]',c);if(b)b.click();return}
+    const a=e.target.closest('[data-pa]');if(a){const c=a.closest('.dcard');c.classList.toggle('padding');decoLib();const s=q('.addplan select',c);if(s&&c.classList.contains('padding'))s.focus()}
+  });
+
+  /* ================= Import ================= */
+  // the method tabs become a 2×2 grid (CSS); the shorter label fits a tile
+  const tl=q('#tab-link');if(tl){tl.dataset.full=tl.textContent}
+
+  /* ================= Settings ================= */
+  const setV=q('#view-settings'),setHead=q('.vhead',setV),setH2=q('h2',setHead);
+  const pset=el('div',{id:'pset'});setHead.after(pset);
+  const IC={
+    house:'<path d="M4 11l8-6 8 6v9H4z M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    budget:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.5 0-2.6.8-2.6 2s1.2 1.6 2.7 2c1.5.3 2.8.8 2.8 2.1 0 1.2-1.2 2-2.8 2-1.2 0-2.2-.5-2.8-1.3M12 6.5v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    lunch:'<rect x="3.5" y="8" width="17" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/>',
+    food:'<path d="M7 3v8a2 2 0 0 0 4 0V3 M9 11v10 M16 3c-2 2-2 6 0 8v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    stores:'<path d="M4 9l1.5-5h13L20 9 M4 9h16v11H4z M9 20v-5h6v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    appearance:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
+    help:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4 M12 16.8v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    dev:'<path d="M8 8l-4 4 4 4 M16 8l4 4-4 4 M13.5 6l-3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    data:'<path d="M12 4v10 M8 10l4 4 4-4 M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
+  const TITLES={household:'Household',budget:'Weekly budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
+  // label the household card's fields so each sub-page shows just its own
+  const house=q('section.card.house');
+  const tagF=(sel,k)=>{const n=q(sel,house);const f=n&&(n.closest('.fld')||n);if(f&&f.parentNode===house)f.dataset.ps=k};
+  tagF('#adultsV','household');tagF('#kidsV','household');tagF('#portSeg','household');tagF('#tierSeg','stores');tagF('#target','budget');tagF('#leftovers','lunch');
+  const bw=q('#boxWrap');if(bw)bw.dataset.ps='lunch';
+  // extra phone-only cards for appearance, help and developer
+  const mkCard=(id,html)=>{const c=el('section',{class:'card',id});c.innerHTML=html;setV.appendChild(c);return c};
+  const appear=mkCard('pappear','');
+  mkCard('phelp','<button type="button" data-ph="welcome">Welcome &amp; tutorial video</button><button type="button" data-ph="guides">How-to guides</button><p>Short guides for planning a week, adding recipes, checking prices and backing up.</p>');
+  mkCard('pdev','<button type="button" data-ph="updates">Updates &amp; dev notes</button><button type="button" data-ph="source">Make your own Cookshire</button><button type="button" data-ph="bug">Report a bug</button><p id="pver"></p>');
+  setV.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b&&setV.contains(b))help(b.dataset.ph);const t=e.target.closest('[data-pt]');if(t&&appear.contains(t))setTheme(t.dataset.pt)});
+  function sumText(k){
+    if(k==='household'){const a=+txt('#adultsV'),kd=+txt('#kidsV'),p=q('#portSeg [aria-pressed=true],#portSeg .on');return `${a} adult${a===1?'':'s'} · ${kd} kid${kd===1?'':'s'}${p?' · '+p.textContent.trim().toLowerCase()+' portions':''}`}
+    if(k==='budget')return `${fmt(+(q('#target')||{}).value||0)} a week`;
+    if(k==='lunch'){const a=[];if((q('#leftovers')||{}).checked)a.push('Leftovers for adults');if((q('#box')||{}).checked)a.push('Kids\' lunchboxes');return a.join(' · ')||'Off'}
+    if(k==='food')return (q('#prefSum')||{}).textContent||'All cuisines';
+    if(k==='stores'){const n=qa('#storeRows [data-act],#storeRows .strow,#storeRows > *').length,c=txt('#storeCount'),t=q('#tierSeg [aria-pressed=true],#tierSeg .on');return `${c||(n?n+' store'+(n===1?'':'s'):'No stores yet')}${t?' · '+t.textContent.trim():''}`}
+    if(k==='appearance')return themeLabel();
+    if(k==='help')return 'Welcome video and how-to guides';
+    if(k==='dev')return (q('#helpVer')||{}).textContent||'Release notes, source code, bug reports';
+    if(k==='data')return ((q('#saveState')||{}).textContent||'Backups').trim();
+    return '';
+  }
+  function refreshSettings(){
+    const grp=(t,keys)=>`<div class="grp"><h3>${t}</h3><div class="rows">${keys.map(k=>`<button type="button" data-pset="${k}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${IC[k==='household'?'house':k]}</svg></span><span class="tx"><b>${TITLES[k]}</b><span>${String(sumText(k)).replace(/</g,'&lt;')}</span></span>${CHEVR}</button>`).join('')}</div></div>`;
+    pset.innerHTML=grp('Your household',['household','budget','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','help','dev','data']);
+    const t=curTheme();
+    appear.innerHTML=[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')+'<p>Match device follows your phone\'s light or dark setting.</p>';
+    appear.setAttribute('role','radiogroup');appear.setAttribute('aria-label','Appearance');
+    const pv=q('#pver');if(pv)pv.textContent=(q('#helpVer')||{}).textContent||'';
+  }
+  pset.addEventListener('click',e=>{const b=e.target.closest('[data-pset]');if(b)location.hash='#/settings/'+b.dataset.pset});
+  let SSUB=null;
+  function setSettingsSub(k){
+    if(!ON)k=null;SSUB=k&&TITLES[k]?k:null;
+    if(SSUB){setV.dataset.psub=SSUB;setH2.dataset.pt=setH2.dataset.pt||setH2.textContent;setH2.textContent=TITLES[SSUB];
+      if(SSUB==='food'){const pb=q('#prefBtn');if(pb&&pb.getAttribute('aria-expanded')==='false')pb.click()}
+      if(SSUB==='stores'){const sp=q('#storesPanel');if(sp)sp.hidden=false}}
+    else{delete setV.dataset.psub;if(setH2.dataset.pt)setH2.textContent=setH2.dataset.pt;refreshSettings()}
+    root.classList.toggle('psub',!!SSUB&&CUR==='settings');
+  }
+  q('.pback',bar).addEventListener('click',()=>{const k=SSUB;location.hash='#/settings';setTimeout(()=>{const b=q(`[data-pset="${k}"]`,pset);if(b)b.focus()},30)});
+  const subFromHash=()=>{const m=location.hash.match(/^#\/settings\/(\w+)/);return m?m[1]:null};
+  window.addEventListener('hashchange',()=>{setSettingsSub(subFromHash());syncShopClass();moreOpen(false);sheetOpen(false);if(ON&&CUR!=='plan'){}});
+  // "Change in Settings" style links that jump into settings land on the matching sub-page on phones
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-go^="settings"]');if(!b||!ON)return;
+    const a=(b.dataset.go.split(':')[1]||'');const k=/pref/i.test(a)?'food':/store/i.test(a)?'stores':/data|bk/i.test(a)?'data':a?'household':null;
+    if(k)setTimeout(()=>{location.hash='#/settings/'+k},0)},true);
+
+  /* ================= keep everything in step with the app ================= */
+  let pending=0;
+  function deco(){pending=0;if(!ON)return;try{fillBar();decoPlan();decoRecipes();decoShop();decoLib();if(!SSUB)refreshSettings();syncShopClass();root.classList.toggle('psub',!!SSUB&&CUR==='settings')}catch(err){console.error('phone layout',err)}}
+  const soon=()=>{if(!pending)pending=requestAnimationFrame(deco)};
+  const mo=new MutationObserver(soon);
+  ['#days','#planRecipes','#list','#dfList','#tots','#bigTotal','#planHint','#planSetup','#prefSum','#saveState','#storeRows'].forEach(s=>{const n=q(s);if(n)mo.observe(n,{childList:true,subtree:s==='#bigTotal'||s==='#tots',characterData:true})});
+  ['#dfMeal','#dfFav','#dfKind','#dfBest'].forEach(s=>{const n=q(s);if(n)n.addEventListener('change',()=>setTimeout(syncLibChips,0))});
+  window.addEventListener('hashchange',()=>setTimeout(()=>{if(CUR!=='shopping')mclose();soon()},0));
+  document.addEventListener('change',e=>{if(e.target.matches('#list input[data-act=have]'))soon()});
+
+  function apply(){
+    const was=ON;ON=MQ.matches;root.classList.toggle('phone',ON);
+    if(ing)ing.placeholder=ON?'Search recipes or ingredients':ing.dataset.pph;
+    if(!ON){moreOpen(false);sheetOpen(false);mmenu.hidden=true}
+    setSettingsSub(ON?subFromHash():null);
+    if(was&&!ON){
+      // back to desktop: put the store picker home and redraw the app's own markup without phone touches
+      const sf=q('label.showfor');if(sf&&PH.showfor){PH.showfor.replaceWith(sf);PH.showfor=null;q('span',sf).textContent='Show prices for'}
+      qa('.pprog,.pbar,.psum,.pdmeta,.pmore3,.pnone,.ptog,.pgh,.pprice,.prow').forEach(n=>n.remove());
+      try{renderAll(true);if(typeof renderDiscover==='function'&&q('#dfCui').options.length)renderDiscover()}catch(e){}
+      syncShopClass();root.classList.remove('psub');
+    }
+    deco();
+  }
+  (MQ.addEventListener?MQ.addEventListener('change',apply):MQ.addListener(apply));
+  apply();
+  setTimeout(apply,0);
+})();
+
+</script>
+<!-- /phone layout -->
 </body>
 </html>
