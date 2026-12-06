@@ -25,8 +25,8 @@ Everything reads from one saved copy of your data, so a change in one section sh
 | `media/cookshire-tutorial.mp4` | The 2½-minute tutorial video shown in the welcome popup. |
 | `media/cookshire-tutorial.vtt` | English captions. Both videos share the same narration, so they use this one file. |
 | `media/cookshire-tutorial-poster.jpg` | The video's cover image. |
-| `media/pantry-buddy-tutorial-mobile.mp4` | The same tutorial recorded on the phone layout, as a vertical (9:16) video. Phones play this one. |
-| `media/pantry-buddy-tutorial-mobile-poster.jpg` | The vertical video's cover image. |
+| `media/cookshire-tutorial-mobile.mp4` | The same tutorial recorded on the phone layout, as a vertical (9:16) video. Phones play this one. |
+| `media/cookshire-tutorial-mobile-poster.jpg` | The vertical video's cover image. |
 | `grocery-planner-prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
 | `README.md` | This guide. |
 
