@@ -4017,13 +4017,16 @@ renderAll(true);
   function renderSettings(){
     const box=document.getElementById('newsCard');if(!box)return;
     const n=state.notice&&noticeActive(state.notice)?state.notice:null;
+    const bad=(()=>{try{return JSON.parse(localStorage.getItem('grocery-planner-v1-unreadable')||'null')}catch(e){return null}})();
     const prev=(()=>{try{const k=Object.keys(localStorage).find(k=>k.startsWith('grocery-planner-v1-before-'));return k?{k,v:JSON.parse(localStorage.getItem(k))}:null}catch(e){return null}})();
     box.innerHTML=`<div class="colh"><h3 style="font-size:20px;margin:0">What's new</h3><span class="meta">Version ${esc(VERSION)}</span></div>
       ${n?`<div class="newsnow"><b>${esc(n.title||'An update is on the way')}</b><p>${esc(noticeText(n))}</p><button type="button" class="btn sm" id="newsOpenNotice">Show the notice</button></div>`:''}
       ${state.releases.filter(hasContent).sort((a,b)=>cmp(b.version,a.version)).map((r,i)=>`<details class="newsdet"${i===0?' open':''}><summary>Version ${esc(r.version)}${r.date?' · '+esc(fmtDate(r.date)):''}${r.title?' · '+esc(r.title):''}</summary>${releaseHtml(r,true)}</details>`).join('')}
+      ${bad?`<p class="hint" style="margin:0"><b>Set-aside information:</b> saved information that couldn't be read on ${esc(new Date(bad.savedAt).toLocaleDateString())} was kept. <button type="button" class="linkbtn" id="newsBadDl">Download it</button> to keep it safe or to get help recovering it.</p>`:''}
       ${prev&&prev.v?`<p class="hint" style="margin:0">A copy of your information from before the last update (version ${esc(prev.v.fromVersion||'')}, ${esc(new Date(prev.v.savedAt).toLocaleDateString())}) is kept in this browser. <button type="button" class="linkbtn" id="newsPrevDl">Download it as a backup file</button></p>`:''}`;
     const b=document.getElementById('newsOpenNotice');if(b)b.onclick=()=>open(noticeItem(n,false));
     const d=document.getElementById('newsPrevDl');if(d)d.onclick=()=>downloadCopy(prev.v);
+    const bd=document.getElementById('newsBadDl');if(bd)bd.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bad.text],{type:'text/plain'}));a.download='Pantry Buddy set-aside information.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
   }
   function downloadCopy(c){
     let data=null;try{data=JSON.parse(c.text)}catch(e){}
@@ -4052,7 +4055,7 @@ renderAll(true);
     if(cfg&&typeof cfg==='object'){state.configOk=true;mergeReleases(cfg.releases);
       state.notice=state.preview?(cfg.previewNotice||cfg.notice||null):(cfg.notice||null)}
     renderSettings();renderBanner();
-    if(window.PB_DATA_RECOVERED){const m=document.getElementById('fitMsg');if(m){m.hidden=false;m.className='status warn';m.textContent='Some saved information couldn\'t be read, so a copy of it was set aside in this browser instead of being replaced. Export a backup from Settings → Your data, and keep the file.'}}
+    if(window.PB_DATA_RECOVERED){const m=document.getElementById('fitMsg');if(m){m.hidden=false;m.className='status warn';m.textContent='Some saved information couldn\'t be read, so the original was set aside in this browser instead of being thrown away. You can download it from Settings → What\'s new.'}}
     if(state.preview&&state.notice){state.queue.push(noticeItem(state.notice,true));next();return}
     if(firstVisit)return;                       // the welcome comes first; nothing else on a first visit
     if(state.notice&&noticeActive(state.notice)&&get(K.notice)!==state.notice.id)state.queue.push(noticeItem(state.notice,false));
