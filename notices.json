@@ -14,5 +14,11 @@
     "exportReminder": true,
     "exportHelp": "Tap Export a backup to save a copy of your information to this device. You can also do it any time from Settings → Your data → Export backup."
   },
-  "releases": []
+  "releases": [],
+  "guides": [],
+  "devNotes": [],
+  "support": {
+    "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfi_FVsXZqpsCW2T3cZ06BYwd4jGl11WIMfTFzdzk0woF-hTg/viewform",
+    "email": ""
+  }
 }

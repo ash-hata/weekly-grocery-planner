@@ -25,7 +25,32 @@
     {
       "version": "1.3.0",
       "title": "Optional: corrected wording for a release that's already out",
-      "fixed": ["Example of fixing a patch-note line without changing the app."]
+      "fixed": [
+        "Example of fixing a patch-note line without changing the app."
+      ]
     }
-  ]
+  ],
+  "guides": [
+    {
+      "title": "Example: plan a holiday week",
+      "minutes": 2,
+      "steps": [
+        "Open Recipes.",
+        "Turn on Home all day for the holiday.",
+        "Set the plan."
+      ],
+      "link": "https://example.com/optional-longer-guide",
+      "linkLabel": "Optional link to a longer guide"
+    }
+  ],
+  "devNotes": [
+    {
+      "date": "2026-12-20",
+      "text": "Example dev note: working on a printable shopping list."
+    }
+  ],
+  "support": {
+    "formUrl": "https://forms.gle/your-form-id",
+    "email": "you@example.com"
+  }
 }

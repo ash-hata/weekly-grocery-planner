@@ -25,7 +25,7 @@ Everything reads from one saved copy of your data, so a change in one section sh
 | `media/pantry-buddy-tutorial.mp4` | The 2½-minute tutorial video shown in the welcome popup. |
 | `media/pantry-buddy-tutorial.vtt` | English captions for the video. |
 | `media/pantry-buddy-tutorial-poster.jpg` | The video's cover image. |
-| `Weekly Grocery Planner Prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
+| `grocery-planner-prompt.md` | A prompt that turns any AI into a meal planner, with the RECIPE and PRICES formats the app reads. |
 | `README.md` | This guide. |
 
 Keep the `media` folder next to `index.html`. Without it the app still works; the welcome popup just says the video couldn't load.
@@ -145,11 +145,40 @@ In the shopping plans, the list is grouped by store ("At Aldi · 16 items · $67
 
 - **First visit:** the popup opens over the app the first time Pantry Buddy is opened in a browser. It holds the tutorial video and "A Few Things to Know Before You Get Started."
 - **Remembered per browser:** closing it (✕, Start planning, Escape, or the dimmed area) saves `pantry-buddy-intro-seen` in that browser's local storage, a separate key from your saved data. It doesn't open by itself again in that browser. Another browser or device shows it once on its own first visit.
-- **Info button:** the ⓘ button in the header, next to light/dark mode, reopens it any time. Reopening doesn't change the first-visit setting.
+- **Info button:** the ⓘ button in the header, next to light/dark mode, opens the Help & developer menu. Its first item, **Welcome & tutorial video**, reopens this popup any time. Reopening doesn't change the first-visit setting.
 - **Computer:** centered with a dimmed background. The expand button switches to a larger view and back.
 - **Phone:** fills the screen. When the video plays, it goes full screen and asks to turn sideways where the browser allows it. If the browser refuses, the layout fits a sideways phone instead. Leaving full screen, or tapping Close, stops the video, closes the popup and leaves you on the screen you were on, with nothing reset.
 - **Video:** never plays sound by itself. It has standard controls (play, pause, volume, full screen) and English captions. Closing the popup in any way stops it.
 - **Accessibility:** keyboard reachable, with visible focus rings and labeled buttons. The opening animation is skipped when the device asks for reduced motion.
+
+## Help & developer menu (the ⓘ button)
+
+The ⓘ button opens a small menu. Everything in it opens in one panel with tabs, so people can move between them.
+
+| Menu item | What's there |
+|---|---|
+| **Welcome & tutorial video** | The welcome popup (video and "A Few Things to Know"). |
+| **How-to guides** | Short step-by-step guides: plan your first week, add recipes, check prices, use what you already have, back up or move devices. |
+| **Updates & dev notes** | The current version, any upcoming-update notice, dated dev notes, and every release's patch notes. |
+| **Make your own Pantry Buddy** | Download the app file, the AI meal-planner prompt, or the whole project as a .zip; how to run a copy or put it on GitHub Pages; a copyable prompt for customizing it with any AI; and a reminder to export a backup, since a new copy starts with its own empty data. |
+| **Report a bug** | Tips on what to leave out (name, contact details, stores, ZIP code, budget, household) and a note that screenshots are welcome, then a button that opens the Google bug-report form. An optional helper drafts the report on the device so it can be copied into the form. |
+
+**The bug-report form** is a Google Form owned by the developer: [Pantry Buddy bug report](https://docs.google.com/forms/d/e/1FAIpQLSfi_FVsXZqpsCW2T3cZ06BYwd4jGl11WIMfTFzdzk0woF-hTg/viewform). It doesn't collect email addresses or require sign-in. It has no file-upload question on purpose, because Google makes everyone sign in once a form has one; people can paste a link to a screenshot they've shared instead. Answers appear under the form's Responses tab.
+
+**Bug reports stay private.** Pantry Buddy never sends a report anywhere; people choose what to type into the form and whether to submit it. Without a form link set, the panel falls back to copy, save, and GitHub issue. Saved recipes, plans, budget, stores and prices are never added. "Technical details" (app version, browser and system name, window size, which section is open, light or dark mode) can be turned off, and the whole report can be edited before it's shared. GitHub issues are public, and the panel says so.
+
+### Adding guides, dev notes and a bug-report form
+
+No app change needed: add these to `notices.json` (see `notices.example.json`).
+
+| Field | What it does |
+|---|---|
+| `guides` | Extra how-to guides, shown above the built-in ones. Each has `title`, optional `minutes`, `steps` (a list) or `text`, and an optional `link` (https only) with `linkLabel`. Plain text only. |
+| `devNotes` | Dated notes for Updates & dev notes: `{"date": "YYYY-MM-DD", "text": "…"}`. Shown newest first with the built-in ones. |
+| `support.formUrl` | Optional https link to a form (Google Forms, Microsoft Forms, Tally…). Adds a **Copy and open the bug-report form** button. The app copies the report and opens the form; the person pastes it. Whatever they submit there follows that form provider's privacy policy. |
+| `support.email` | Optional address. Adds **Email it from my mail app**, which opens the person's own mail app with the report filled in. Nothing is sent until they press Send. |
+
+Leave `formUrl` and `email` empty to offer only Copy, Save and GitHub.
 
 ## Put it online (free)
 
