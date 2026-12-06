@@ -376,10 +376,9 @@ html.phone #pset .rows .tx b{font-size:16px;font-weight:600}
 html.phone #pset .rows .tx span{font-size:13px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.phone #view-settings[data-psub]>.vhead h2 .psubt{display:inline}
 html.phone #view-settings[data-psub]>*:not(.vhead){display:none!important}
-html.phone #view-settings[data-psub=household] section.card.house,html.phone #view-settings[data-psub=budget] section.card.house,html.phone #view-settings[data-psub=lunch] section.card.house,html.phone #view-settings[data-psub=stores] section.card.house{display:flex!important}
+html.phone #view-settings[data-psub=household] section.card.house,html.phone #view-settings[data-psub=lunch] section.card.house,html.phone #view-settings[data-psub=stores] section.card.house{display:flex!important}
 html.phone #view-settings[data-psub] section.card.house>*{display:none!important}
 html.phone #view-settings[data-psub=household] section.card.house>[data-ps=household],
-html.phone #view-settings[data-psub=budget] section.card.house>[data-ps=budget],
 html.phone #view-settings[data-psub=lunch] section.card.house>[data-ps=lunch],
 html.phone #view-settings[data-psub=stores] section.card.house>[data-ps=stores]{display:flex!important}
 html.phone #view-settings[data-psub=lunch] section.card.house>#boxWrap[data-ps=lunch][hidden]{display:none!important}
@@ -4292,7 +4291,7 @@ renderAll(true);
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
     {version:'1.5.0',date:'2026-12-06',title:'A new layout for phones',
-      new:['On phones, a slim top bar shows this week\'s cost against your budget. Tap it for the details and to change the budget.','Meal plan shows one day at a time. Pick the day at the top.','Recipes lists the week as days you can open, with a switch for cooking days.','Shopping splits into the list, what you already have, and price checks, with the checkout total pinned at the bottom.','Settings is a short list. Tap a row to change it. Help and appearance are under the ⋯ button.']},
+      new:['On phones, a slim top bar shows this week\'s cost against your budget. Tap it for the details and to change the budget.','Meal plan shows one day at a time. Pick the day at the top.','Recipes lists the week as days you can open, with a switch for cooking days.','Shopping splits into the list, what you already have, and price checks, with the checkout total pinned at the bottom.','Settings is a short list. Tap a row to change it, including light or dark mode under Appearance.','Help, updates and developer tools are under the ⋯ button.']},
     {version:'1.4.1',date:'2026-12-06',title:'Pantry Buddy is now Cookshire',
       new:['A new name: Pantry Buddy is now Cookshire. Same app, same logo, and everything you saved is still here.','A new welcome video with the Cookshire name.']},
     {version:'1.4.0',date:'2026-12-06',title:'Help, updates and make-your-own, all under the ⓘ button',
@@ -4753,7 +4752,7 @@ Please follow these rules:
   bar.innerHTML=`<button class="pib pback" type="button" aria-label="Back to Settings"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${LOGO}
     <span class="pname">Cookshire</span>
     <button class="ppill" type="button" aria-haspopup="dialog" aria-controls="psheet"><strong class="pcost">$0</strong><span class="pbud">/ $0</span><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:#CFE8C2"/></svg></button>
-    <button class="pib pmorebtn" type="button" aria-label="More: help and appearance" aria-haspopup="menu" aria-expanded="false" aria-controls="pmore"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></button>
+    <button class="pib pmorebtn" type="button" aria-label="More: help, updates and developer" aria-haspopup="menu" aria-expanded="false" aria-controls="pmore"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="19" cy="12" r="2" fill="#fff"/></svg></button>
     <div class="pmeter" aria-hidden="true"><i></i><b></b></div>`;
   document.body.insertBefore(bar,document.body.firstChild);
 
@@ -4763,14 +4762,13 @@ Please follow these rules:
   function setTheme(v){const b=q(`#themeMenu [data-theme-v="${v}"]`);if(b)b.click();refreshSettings()}
   function help(k){const b=q(`#helpMenu [data-help="${k}"]`);if(b)b.click()}
   function renderMore(){
-    const t=curTheme();
     more.innerHTML=`<div class="mh">Help</div>
       <button role="menuitem" data-ph="welcome">Welcome &amp; tutorial video</button>
       <button role="menuitem" data-ph="guides">How-to guides</button>
+      <div class="mh">Developer</div>
       <button role="menuitem" data-ph="updates">Updates &amp; dev notes</button>
-      <button role="menuitem" data-ph="bug">Report a bug</button>
-      <div class="mh">Appearance</div>
-      ${[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button role="menuitemradio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')}`;
+      <button role="menuitem" data-ph="source">Make your own Cookshire</button>
+      <button role="menuitem" data-ph="bug">Report a bug</button>`;
   }
   const moreBtn=q('.pmorebtn',bar);
   function moreOpen(on){
@@ -4779,7 +4777,7 @@ Please follow these rules:
   }
   moreBtn.addEventListener('click',()=>moreOpen(more.hidden));
   more.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;moreOpen(false);
-    if(b.dataset.ph)help(b.dataset.ph);else if(b.dataset.pt){setTheme(b.dataset.pt)}moreBtn.focus()});
+    if(b.dataset.ph)help(b.dataset.ph);moreBtn.focus()});
   more.addEventListener('keydown',e=>{const it=qa('button',more),i=it.indexOf(document.activeElement);
     if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus()}
     else if(e.key==='Escape'){moreOpen(false);moreBtn.focus()}else if(e.key==='Tab')moreOpen(false)});
@@ -5040,11 +5038,11 @@ Please follow these rules:
     help:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4 M12 16.8v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     dev:'<path d="M8 8l-4 4 4 4 M16 8l4 4-4 4 M13.5 6l-3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     data:'<path d="M12 4v10 M8 10l4 4 4-4 M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
-  const TITLES={household:'Household',budget:'Weekly budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
+  const TITLES={household:'Household & budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
   // label the household card's fields so each sub-page shows just its own
   const house=q('section.card.house');
   const tagF=(sel,k)=>{const n=q(sel,house);const f=n&&(n.closest('.fld')||n);if(f&&f.parentNode===house)f.dataset.ps=k};
-  tagF('#adultsV','household');tagF('#kidsV','household');tagF('#portSeg','household');tagF('#tierSeg','stores');tagF('#target','budget');tagF('#leftovers','lunch');
+  tagF('#adultsV','household');tagF('#kidsV','household');tagF('#portSeg','household');tagF('#tierSeg','stores');tagF('#target','household');tagF('#leftovers','lunch');
   const bw=q('#boxWrap');if(bw)bw.dataset.ps='lunch';
   // extra phone-only cards for appearance, help and developer
   const mkCard=(id,html)=>{const c=el('section',{class:'card',id});c.innerHTML=html;setV.appendChild(c);return c};
@@ -5053,8 +5051,7 @@ Please follow these rules:
   mkCard('pdev','<button type="button" data-ph="updates">Updates &amp; dev notes</button><button type="button" data-ph="source">Make your own Cookshire</button><button type="button" data-ph="bug">Report a bug</button><p id="pver"></p>');
   setV.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b&&setV.contains(b))help(b.dataset.ph);const t=e.target.closest('[data-pt]');if(t&&appear.contains(t))setTheme(t.dataset.pt)});
   function sumText(k){
-    if(k==='household'){const a=+txt('#adultsV'),kd=+txt('#kidsV'),p=q('#portSeg [aria-pressed=true],#portSeg .on');return `${a} adult${a===1?'':'s'} · ${kd} kid${kd===1?'':'s'}${p?' · '+p.textContent.trim().toLowerCase()+' portions':''}`}
-    if(k==='budget')return `${fmt(+(q('#target')||{}).value||0)} a week`;
+    if(k==='household'){const a=+txt('#adultsV'),kd=+txt('#kidsV'),p=q('#portSeg [aria-pressed=true],#portSeg .on');return `${a} adult${a===1?'':'s'} · ${kd} kid${kd===1?'':'s'}${p?' · '+p.textContent.trim().toLowerCase()+' portions':''} · ${fmt(+(q('#target')||{}).value||0)} a week`}
     if(k==='lunch'){const a=[];if((q('#leftovers')||{}).checked)a.push('Leftovers for adults');if((q('#box')||{}).checked)a.push('Kids\' lunchboxes');return a.join(' · ')||'Off'}
     if(k==='food')return (q('#prefSum')||{}).textContent||'All cuisines';
     if(k==='stores'){const n=qa('#storeRows [data-act],#storeRows .strow,#storeRows > *').length,c=txt('#storeCount'),t=q('#tierSeg [aria-pressed=true],#tierSeg .on');return `${c||(n?n+' store'+(n===1?'':'s'):'No stores yet')}${t?' · '+t.textContent.trim():''}`}
@@ -5066,7 +5063,7 @@ Please follow these rules:
   }
   function refreshSettings(){
     const grp=(t,keys)=>`<div class="grp"><h3>${t}</h3><div class="rows">${keys.map(k=>`<button type="button" data-pset="${k}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${IC[k==='household'?'house':k]}</svg></span><span class="tx"><b>${TITLES[k]}</b><span>${String(sumText(k)).replace(/</g,'&lt;')}</span></span>${CHEVR}</button>`).join('')}</div></div>`;
-    pset.innerHTML=grp('Your household',['household','budget','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','help','dev','data']);
+    pset.innerHTML=grp('Your household',['household','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','help','dev','data']);
     const t=curTheme();
     appear.innerHTML=[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')+'<p>Match device follows your phone\'s light or dark setting.</p>';
     appear.setAttribute('role','radiogroup');appear.setAttribute('aria-label','Appearance');
@@ -5083,7 +5080,7 @@ Please follow these rules:
     root.classList.toggle('psub',!!SSUB&&CUR==='settings');
   }
   q('.pback',bar).addEventListener('click',()=>{const k=SSUB;location.hash='#/settings';setTimeout(()=>{const b=q(`[data-pset="${k}"]`,pset);if(b)b.focus()},30)});
-  const subFromHash=()=>{const m=location.hash.match(/^#\/settings\/(\w+)/);return m?m[1]:null};
+  const subFromHash=()=>{const m=location.hash.match(/^#\/settings\/(\w+)/);return m?(m[1]==='budget'?'household':m[1]):null};
   window.addEventListener('hashchange',()=>{setSettingsSub(subFromHash());syncShopClass();moreOpen(false);sheetOpen(false);if(ON&&CUR!=='plan'){}});
   // "Change in Settings" style links that jump into settings land on the matching sub-page on phones
   document.addEventListener('click',e=>{const b=e.target.closest('[data-go^="settings"]');if(!b||!ON)return;
