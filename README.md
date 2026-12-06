@@ -30,6 +30,85 @@ Everything reads from one saved copy of your data, so a change in one section sh
 
 Keep the `media` folder next to `index.html`. Without it the app still works; the welcome popup just says the video couldn't load.
 
+## Update notices and patch notes
+
+Pantry Buddy has three kinds of popups. They never stack: only one shows at a time, in this order.
+
+1. **Welcome (first visit only).** The tutorial video and tips. Nothing else appears on a first visit, and the ⓘ button reopens it any time.
+2. **Upcoming update warning.** Shown to returning visitors while you have one switched on in `notices.json`.
+3. **What's new (patch notes).** Shown once to a returning visitor after the app version changes. If they missed several updates, all of them are listed, newest first.
+
+Each browser keeps its own notes, separate from the saved recipes and plans:
+
+| Saved in the browser as | What it remembers |
+|---|---|
+| `pantry-buddy-intro-seen` | the welcome popup was closed |
+| `pantry-buddy-last-version` | the version whose patch notes this browser has seen |
+| `pantry-buddy-notice-seen` | the id of the warning whose popup was closed |
+
+An update never clears or resets saved data. On the first visit after a new version, the app keeps one untouched copy of the saved data from before. Settings → What's new offers it as a backup download. If saved data ever can't be read, it's set aside under its own name instead of being replaced, and the app says so.
+
+### Where the warning lives
+
+`notices.json`, in the top folder of the repository, next to `index.html`:
+
+- On GitHub: `https://github.com/ash-hata/weekly-grocery-planner/blob/main/notices.json`
+- Live: `https://ash-hata.github.io/weekly-grocery-planner/notices.json`
+
+The app reads it every time it opens. Editing only this file is enough: the app itself doesn't change. It's public, so put nothing private in it.
+
+| Field | What it does |
+|---|---|
+| `enabled` | `true` shows the warning, `false` hides it. |
+| `id` | Any short name. **Change it when you publish a new warning**, so people who closed the old one see the new one. Keep it the same for small wording fixes. |
+| `title` | The heading. |
+| `updateDate` | The day of the update, as `YYYY-MM-DD`. |
+| `updateTime` | Optional, written however you like ("8:00 PM Central"). |
+| `message` | The text. `{date}` is replaced with the date and time. |
+| `showFrom` | Optional first day to show it, as `YYYY-MM-DD`. |
+| `expires` | **Required.** The last day it shows (through the end of that day), as `YYYY-MM-DD`. A date and time also works, such as `2026-12-12T20:00:00-06:00`. |
+| `endsWithVersion` | Optional. Once the app reaches this version (the update happened), the warning stops even before `expires`. |
+| `exportReminder` | `true` adds the "Export a backup" button. It downloads the backup straight away. |
+| `exportHelp` | Optional text for the backup tip. |
+| `previewNotice` | Optional draft, shown only with `?notice-preview` (see below). |
+| `releases` | Optional patch-note corrections, matched by `version`. |
+
+`notices.example.json` has a filled-in, active example. The app never reads it.
+
+### Publish, edit or remove a warning
+
+1. Open `notices.json` on GitHub and tap the pencil (Edit this file).
+2. To publish: set `"enabled": true`, fill in `updateDate`, `message` and `expires`, and give it a new `id`.
+3. Tap **Commit changes**, then commit directly to `main`.
+4. To edit: change the text and commit again. Keep the same `id` unless you want everyone to see the popup again.
+5. To remove it: set `"enabled": false` and commit. It also disappears on its own after `expires`, or once the app reaches `endsWithVersion`.
+6. If the file has a typo that breaks it, the app treats it as "no warning" and works normally. Check it by opening the live `notices.json` link above: if the browser shows it neatly, it's valid.
+
+### Try it before everyone sees it
+
+Leave `"enabled": false` (or use `previewNotice`) and open:
+
+`https://ash-hata.github.io/weekly-grocery-planner/?notice-preview`
+
+It shows the warning to you, marked **Preview**, ignoring `enabled` and the dates. Previewing doesn't mark it as seen.
+
+### How fast changes show up
+
+- **Saving on GitHub:** GitHub Pages republishes the site, usually within a minute or two. You can watch it under the repository's **Actions** tab.
+- **Fetching:** the app asks for `notices.json` with a unique address each time and tells the browser not to use a stored copy, so a browser never keeps showing an old warning.
+- **GitHub's servers:** they can hold a copy for up to about 10 minutes. Allow up to about 10 minutes after the Actions run finishes before everyone sees the change.
+- **Small download:** checking downloads only this small file, not the whole app.
+- **Open pages:** someone with Pantry Buddy already open sees the change the next time they open or refresh it.
+- **Offline:** if the file can't be reached (offline, opened from a file, or blocked), no warning shows and everything else works.
+
+### Patch notes for a new release
+
+1. In the app code, raise `APP_VERSION` (currently `1.3.0`). Use a higher number every release, such as 1.3.1 for fixes or 1.4.0 for new features.
+2. Add an entry at the top of `RELEASES` in the update-notice script, with `version`, `date` (`YYYY-MM-DD`), `title`, and any of `new`, `improved`, `fixed` and `action` (things people should do, shown first as "Please note").
+3. Publish the app as usual. Returning visitors see the notes once. A release with no entries shows no popup.
+4. To fix wording after release without republishing, add the corrected lists under `releases` in `notices.json` with the same `version`.
+5. If an advance warning announced this release, set its `endsWithVersion` to the new version so it stops on its own.
+
 ## Choosing recipes for the week
 
 On **Recipes**, each meal has a search box instead of a long menu. Click it to see every choice, grouped as Favorites, Your recipes, App shopping lists, Recipe library, and Not in your current settings. Or type a few letters (a name, cuisine, protein or site) to narrow it down, with names that match listed first. Use the arrow keys and Enter, or click.
@@ -328,7 +407,7 @@ None of these sites offer a free API that a static web page can call. Their RSS 
 
 ## Tests run on this version
 
-Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks, 40 welcome-popup checks and 42 checks for recipe picking, stores and shopping views:
+Run in a headless Chromium browser with no Claude features available. 122 of 122 checks passed, plus 43 navigation checks, 40 welcome-popup checks 42 checks for recipe picking, stores and shopping views, and 42 checks for update notices:
 
 - Exporting a backup, changing data, re-importing with confirmation, and undoing the restore.
 - Rejecting malformed JSON, JSON from another app, a backup with a damaged meal plan, and a backup from a newer version, each with data left untouched.
@@ -362,7 +441,20 @@ Run in a headless Chromium browser with no Claude features available. 122 of 122
   - **"Cheapest" tags:** same price, one store only, and no prices are each explained.
   - **Plans:** all three group by store. Most efficient costs no more than one store and matches Cheapest by item when extra stops are worth $0. Copy list and typed prices follow the plan. The single-store and Estimates views still work.
   - **Phone:** the suggestion list fits the screen.
-- **Testing note:** pages opened straight from a file in the test browser occasionally start with empty storage after a reload. The same steps over a web server, which is how GitHub Pages serves the app, kept the data every time.
+- **Update notices:** 42 checks, run on a local web server with `notices.json` swapped for each case, so the app files never changed:
+  - A brand-new browser sees the welcome only, and nothing pops up after closing it. On reopening, the welcome doesn't return.
+  - A returning visitor sees an active warning, with the date and time filled in, and "Export a backup" downloads a file.
+  - After closing, a banner keeps the warning reachable, and "Details" and Escape both work. The popup doesn't repeat, and the banner can be hidden.
+  - Settings lists the warning and past updates.
+  - Editing `notices.json` alone publishes a new warning. Setting it off removes it, and so does the expiry date or reaching `endsWithVersion`. `showFrom` makes it wait.
+  - `?notice-preview` shows a switched-off warning, marked Preview, without marking it seen.
+  - After a version change, patch notes appear with New, Improved and Fixed. Onboarding isn't reset, saved data is unchanged, and a copy from before the update is kept and offered.
+  - Dismissed notes don't return. Someone who missed several releases sees all of them, newest first.
+  - When a warning and patch notes are both due, the warning comes first and the notes follow, one at a time.
+  - If `notices.json` is unreachable, missing or broken, the app works, patch notes still show, and nothing errors. A copy opened from a file skips the check.
+  - Unreadable saved data is set aside, not lost.
+  - On a phone, both popups fill the screen and close back to the same section.
+  - Saved data and the welcome setting survive closing and reopening the browser. pages opened straight from a file in the test browser occasionally start with empty storage after a reload. The same steps over a web server, which is how GitHub Pages serves the app, kept the data every time.
 
 ## Limitations
 

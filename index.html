@@ -264,6 +264,27 @@ body.over .mini .mt{background:#6B2E22}
 .toast .linkbtn{color:#bfe6b0}
 @media(max-width:700px){.toast{bottom:84px}.rpick{min-width:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.newsdlg{width:min(640px,calc(100vw - 32px))}
+.newsdlg .introbar h2{font-size:21px}
+.newsbody{gap:12px}
+.newsmsg{margin:0;font-size:16px;line-height:1.55}
+.newswhen{margin:0;font-size:17px;font-weight:700;display:flex;gap:8px;align-items:center}
+.newsexport{background:var(--herb-tint);border-radius:12px;padding:10px 14px}.newsexport p{margin:0;font-size:15px;line-height:1.5}
+.newsprev{margin:0;padding:8px 12px;border-radius:10px;background:var(--warn-tint,#fff4d6);font-size:14px}
+.newsacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.newsrel{border-top:1px solid var(--border);padding-top:10px}
+.newsrel h3{font-size:17px;margin:0}.newsrel h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink);margin:10px 0 4px}
+.newsrel ul{margin:0;padding-left:20px;line-height:1.5}.newsrel li{margin:2px 0}
+.newsreltitle{margin:2px 0 0;font-weight:600}
+.newsdlg.mobile{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border-radius:0;border:0}
+.newsbanner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px 8px 14px;border-radius:14px;background:var(--herb-tint);border:1px solid var(--herb-panel-border,var(--border));font-size:15px}
+.newsbanner>span:nth-child(2){flex:1;min-width:180px}
+.newsbtns{display:flex;align-items:center;gap:6px}
+.newsx{width:36px;height:36px}
+.newscard{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.newsnow{background:var(--herb-tint);border-radius:12px;padding:10px 14px}.newsnow p{margin:4px 0 8px}
+.newsdet{border-top:1px solid var(--border);padding-top:8px}.newsdet summary{cursor:pointer;font-weight:600;min-height:32px}
+.newsdet .newsrel{border-top:0;padding-top:4px}
 </style>
 <main class="wrap">
   <section class="card house" aria-label="Household">
@@ -1212,8 +1233,12 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+const APP_VERSION='1.3.0';window.PB_APP_VERSION=APP_VERSION;
+let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
+try{S=JSON.parse(RAW)}catch(e){S=null}
+if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
+try{const lv=localStorage.getItem('pantry-buddy-last-version');
+  if(RAW&&lv!==APP_VERSION&&!localStorage.getItem(KEY+'-before-'+APP_VERSION)){Object.keys(localStorage).filter(k=>k.startsWith(KEY+'-before-')).forEach(k=>localStorage.removeItem(k));localStorage.setItem(KEY+'-before-'+APP_VERSION,JSON.stringify({fromVersion:lv||'earlier',savedAt:new Date().toISOString(),text:RAW}))}}catch(e){}
 S=(S&&Array.isArray(S.days)&&S.days.length===7)?fix(S):sample();
 /* older saves kept a product note per price; move it into the price details, marked as an undated estimate */
 function migrate(){
@@ -3234,7 +3259,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- your data: local saving, backup and restore ---------- */
-const BACKUP_APP='weekly-grocery-planner',BACKUP_VERSION=1,APP_BUILD='2026-12-05';
+const BACKUP_APP='weekly-grocery-planner',BACKUP_VERSION=1,APP_BUILD=APP_VERSION;
 let STORE_OK=true,LAST_SAVED=null,PENDING=null,UNDO=null;
 function saveLocal(){
   try{localStorage.setItem(KEY,JSON.stringify(S));STORE_OK=true;LAST_SAVED=new Date()}catch(e){STORE_OK=false}
@@ -3783,6 +3808,13 @@ renderAll(true);
     </div>
   </div>
 </dialog>
+<dialog id="newsDlg" class="introdlg newsdlg" aria-labelledby="newsTitle">
+  <div class="introbar">
+    <h2 id="newsTitle" tabindex="-1">What's new</h2>
+    <div class="introtools"><button type="button" class="introic introx" id="newsClose" aria-label="Close" title="Close"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  </div>
+  <div class="introbody newsbody"><div id="newsBody"></div><div class="introfoot newsacts" id="newsActs"></div></div>
+</dialog>
 
 <script>
 /* ---------- Welcome popup: tutorial video and how Pantry Buddy handles your data ----------
@@ -3845,6 +3877,192 @@ renderAll(true);
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
   const btn=document.getElementById('infoBtn');if(btn)btn.addEventListener('click',openIntro);
   if(!seen())setTimeout(()=>{if(!seen())openIntro()},350);
+})();
+
+/* ---------- What's new, update notices and advance warnings ----------
+   Three separate experiences, each tracked with its own browser-storage key (never mixed with your saved data):
+     pantry-buddy-intro-seen      first-time welcome (onboarding) was closed
+     pantry-buddy-last-version    the app version whose patch notes you've seen
+     pantry-buddy-notice-seen     the id of the advance notice whose popup you closed
+   Advance notices come from notices.json next to the app. It's read fresh on every visit and can be changed on GitHub
+   without touching the app. If it can't be read, nothing is shown and the app works as usual. */
+(function(){
+  const VERSION=window.PB_APP_VERSION||'0';
+  const K={intro:'pantry-buddy-intro-seen',ver:'pantry-buddy-last-version',notice:'pantry-buddy-notice-seen',banner:'pantry-buddy-notice-banner-hidden'};
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cmp=(a,b)=>{const x=String(a).split('.').map(n=>parseInt(n,10)||0),y=String(b).split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
+  const fmtDate=d=>{const t=parseDay(d,false);return t?t.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):String(d||'')};
+  function parseDay(s,endOfDay){if(!s)return null;s=String(s).trim();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const [y,m,d]=s.split('-').map(Number);return endOfDay?new Date(y,m-1,d,23,59,59):new Date(y,m-1,d)}
+    const t=new Date(s);return isNaN(t)?null:t}
+  /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
+  const RELEASES=[
+    {version:'1.3.0',date:'2026-12-05',title:'Easier recipe picking, store finder and smarter shopping lists',
+      new:['Type to search when choosing a meal on Recipes. Your own recipes and the whole recipe library are included.',
+           'Find stores near your ZIP code: copy a request for your AI, paste its answer, and pick the stores to add.',
+           'New ways to see your list under Shopping → Show prices for: Cheapest by item, Most convenient (one store) and Most efficient (fewest stops).',
+           'Update notices like this one, plus What\'s new in Settings so you can read past updates any time.'],
+      improved:['Each item now says why it has no "cheapest" store, such as "about the same at all 3 stores" or "only Publix has a price."',
+           'Adding a recipe from the library now tells you which day it went to, with a link to Recipes.',
+           'Before an update changes anything, a copy of your saved information is kept in your browser.'],
+      fixed:['Your imported recipes no longer disappear from the meal choices when you\'ve picked certain cuisines.',
+           '"Cheapest" totals now count store fees.']},
+    {version:'1.2.0',date:'2026-12-05',title:'Pantry Buddy\'s new look',
+      new:['Six sections: Meal plan, Recipes, Shopping, Library, Import and Settings.','A welcome video and tips, reopened with the ⓘ button.'],
+      improved:['Plan, swap and set your week from Recipes; Meal plan shows the week at a glance.'],
+      fixed:[]}
+  ];
+  const state={notice:null,preview:false,releases:RELEASES.slice(),configOk:false,queue:[],showing:false};
+  const firstVisit=get(K.intro)!=='1';
+  const params=new URLSearchParams(location.search);
+  state.preview=params.has('notice-preview');
+  /* a brand-new browser starts at the current version, so it never gets patch notes for things it never saw change */
+  if(firstVisit&&!get(K.ver))set(K.ver,VERSION);
+
+  /* places on the page: a slim banner above every section, and a What's new card in Settings */
+  (function(){const vb=document.querySelector('.viewbox');if(vb&&!document.getElementById('newsBanner')){const d=document.createElement('div');d.id='newsBanner';d.className='newsbanner';d.setAttribute('role','status');d.hidden=true;vb.parentNode.insertBefore(d,vb)}
+    const st=document.getElementById('view-settings');if(st&&!document.getElementById('newsCard')){const c=document.createElement('section');c.id='newsCard';c.className='card newscard';c.setAttribute('aria-label',"What's new");st.appendChild(c)}})();
+  /* ---------- the popup ---------- */
+  const dlg=document.getElementById('newsDlg');if(!dlg)return;
+  const body=document.getElementById('newsBody'),title=document.getElementById('newsTitle'),acts=document.getElementById('newsActs');
+  let current=null,lastFocus=null;
+  function open(item){
+    current=item;lastFocus=document.activeElement;
+    dlg.classList.toggle('mobile',matchMedia('(max-width: 760px)').matches);
+    title.textContent=item.title;body.innerHTML=item.html;acts.innerHTML=item.acts;
+    try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+    title.focus({preventScroll:true});
+  }
+  function close(){
+    if(!current)return;const item=current;current=null;
+    if(dlg.open){try{dlg.close()}catch(e){dlg.removeAttribute('open')}}
+    if(item.onClose)item.onClose();
+    if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)&&lastFocus!==document.body){try{lastFocus.focus({preventScroll:true})}catch(e){}}
+    setTimeout(next,250);
+  }
+  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)close();const b=e.target.closest('[data-news]');if(!b)return;
+    const a=b.dataset.news;
+    if(a==='close')close();
+    else if(a==='export'){const x=document.getElementById('bkExport');if(x)x.click();b.textContent='Backup downloaded ✓';b.disabled=true}
+    else if(a==='settings'){close();location.hash='#/settings';setTimeout(()=>{const d=document.getElementById('dataCard');if(d)d.scrollIntoView({block:'start'})},80)}
+  });
+  document.getElementById('newsClose').addEventListener('click',close);
+  function next(){
+    if(current||document.getElementById('introDlg')&&document.getElementById('introDlg').open)return;
+    const item=state.queue.shift();if(item)open(item);
+  }
+
+  /* ---------- advance notice ---------- */
+  function noticeActive(n,ignoreDates){
+    if(!n||typeof n!=='object')return false;
+    if(!ignoreDates){
+      if(n.enabled!==true)return false;
+      const now=new Date(),from=parseDay(n.showFrom,false),until=parseDay(n.expires,true);
+      if(from&&now<from)return false;
+      if(!until||now>until)return false;                       // an expiration date is required
+    }
+    if(n.endsWithVersion&&cmp(VERSION,n.endsWithVersion)>=0&&!ignoreDates)return false;   // the update it announced is already here
+    return !!(n.message||n.title);
+  }
+  function noticeText(n){
+    const when=[n.updateDate?fmtDate(n.updateDate):'',n.updateTime||''].filter(Boolean).join(' at ');
+    return String(n.message||'').replace(/\{date\}/g,when||'soon');
+  }
+  function noticeItem(n,preview){
+    const when=[n.updateDate?fmtDate(n.updateDate):'',n.updateTime||''].filter(Boolean).join(' at ');
+    const exp=n.exportReminder!==false;
+    return {kind:'notice',title:(preview?'Preview · ':'')+(n.title||'An update is on the way'),
+      html:`${preview?'<p class="newsprev">You\'re seeing this because the address ends in <b>?notice-preview</b>. Other people only see it when <b>"enabled": true</b> is set and the dates are current.</p>':''}
+        ${when?`<p class="newswhen"><span class="newsicon" aria-hidden="true">📅</span> ${esc(when)}</p>`:''}
+        <p class="newsmsg">${esc(noticeText(n)).replace(/\n/g,'<br>')}</p>
+        ${exp?`<div class="newsexport"><p><b>A backup is a good precaution.</b> ${esc(n.exportHelp||'Tap Export a backup to save a copy of your information to this device. You can also do it any time from Settings → Your data → Export backup.')}</p></div>`:''}`,
+      acts:`${exp?'<button type="button" class="btn" data-news="export">Export a backup</button>':''}<button type="button" class="btn pri" data-news="close">Got it</button>`,
+      onClose:()=>{if(!preview&&n.id)set(K.notice,n.id)}};
+  }
+  function renderBanner(){
+    const n=state.notice,bar=document.getElementById('newsBanner');if(!bar)return;
+    let hidden=false;try{hidden=sessionStorage.getItem(K.banner)===(n&&n.id)}catch(e){}
+    if(firstVisit||!n||!noticeActive(n)||hidden){bar.hidden=true;return}
+    const when=[n.updateDate?fmtDate(n.updateDate):'',n.updateTime||''].filter(Boolean).join(' at ');
+    bar.innerHTML=`<span class="newsicon" aria-hidden="true">📅</span><span><b>${esc(n.title||'An update is on the way')}</b>${when?' · '+esc(when):''}</span>
+      <span class="newsbtns"><button type="button" class="linkbtn" id="newsMore">Details</button><button type="button" class="introic newsx" id="newsBannerX" aria-label="Hide this message for now"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>`;
+    bar.hidden=false;
+    document.getElementById('newsMore').onclick=()=>open(noticeItem(n,false));
+    document.getElementById('newsBannerX').onclick=()=>{try{sessionStorage.setItem(K.banner,n.id||'1')}catch(e){}bar.hidden=true};
+  }
+
+  /* ---------- patch notes ---------- */
+  const hasContent=r=>r&&['new','improved','fixed','action'].some(k=>Array.isArray(r[k])&&r[k].length);
+  function releaseHtml(r,bare){
+    const sec=(k,label)=>Array.isArray(r[k])&&r[k].length?`<h4>${label}</h4><ul>${r[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+    return `<section class="newsrel">${bare?'':`<h3>Version ${esc(r.version)}${r.date?` · <span class="meta">${esc(fmtDate(r.date))}</span>`:''}</h3>${r.title?`<p class="newsreltitle">${esc(r.title)}</p>`:''}`}
+      ${sec('action','Please note')}${sec('new','New')}${sec('improved','Improved')}${sec('fixed','Fixed')}</section>`;
+  }
+  function unseenReleases(){
+    const last=get(K.ver);
+    return state.releases.filter(r=>cmp(r.version,VERSION)<=0&&(last?cmp(r.version,last)>0:cmp(r.version,VERSION)===0)&&hasContent(r)).sort((a,b)=>cmp(b.version,a.version));
+  }
+  function notesItem(list){
+    const shown=list.slice(0,4),more=list.length-shown.length;
+    return {kind:'notes',title:list.length>1?`What's new: ${list.length} updates since your last visit`:"What's new in Pantry Buddy",
+      html:`<p class="newsmsg">Your saved recipes, plans and settings are all still here.</p>${shown.map(r=>releaseHtml(r)).join('')}${more>0?`<p class="hint">Plus ${more} earlier update${more===1?'':'s'}. See Settings → What's new.</p>`:''}`,
+      acts:'<button type="button" class="btn pri" data-news="close">Continue to Pantry Buddy</button>',
+      onClose:()=>set(K.ver,VERSION)};
+  }
+
+  /* ---------- Settings: What's new ---------- */
+  function renderSettings(){
+    const box=document.getElementById('newsCard');if(!box)return;
+    const n=state.notice&&noticeActive(state.notice)?state.notice:null;
+    const prev=(()=>{try{const k=Object.keys(localStorage).find(k=>k.startsWith('grocery-planner-v1-before-'));return k?{k,v:JSON.parse(localStorage.getItem(k))}:null}catch(e){return null}})();
+    box.innerHTML=`<div class="colh"><h3 style="font-size:20px;margin:0">What's new</h3><span class="meta">Version ${esc(VERSION)}</span></div>
+      ${n?`<div class="newsnow"><b>${esc(n.title||'An update is on the way')}</b><p>${esc(noticeText(n))}</p><button type="button" class="btn sm" id="newsOpenNotice">Show the notice</button></div>`:''}
+      ${state.releases.filter(hasContent).sort((a,b)=>cmp(b.version,a.version)).map((r,i)=>`<details class="newsdet"${i===0?' open':''}><summary>Version ${esc(r.version)}${r.date?' · '+esc(fmtDate(r.date)):''}${r.title?' · '+esc(r.title):''}</summary>${releaseHtml(r,true)}</details>`).join('')}
+      ${prev&&prev.v?`<p class="hint" style="margin:0">A copy of your information from before the last update (version ${esc(prev.v.fromVersion||'')}, ${esc(new Date(prev.v.savedAt).toLocaleDateString())}) is kept in this browser. <button type="button" class="linkbtn" id="newsPrevDl">Download it as a backup file</button></p>`:''}`;
+    const b=document.getElementById('newsOpenNotice');if(b)b.onclick=()=>open(noticeItem(n,false));
+    const d=document.getElementById('newsPrevDl');if(d)d.onclick=()=>downloadCopy(prev.v);
+  }
+  function downloadCopy(c){
+    let data=null;try{data=JSON.parse(c.text)}catch(e){}
+    if(!data)return;
+    const blob=new Blob([JSON.stringify({app:'weekly-grocery-planner',backupVersion:1,appBuild:'copy-before-'+VERSION,exportedAt:new Date().toISOString(),data},null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Pantry Buddy data before version '+VERSION+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  }
+
+  /* ---------- read notices.json (fresh, never from cache), then decide what to show ---------- */
+  async function loadConfig(){
+    if(location.protocol==='file:')return null;
+    const ctl=window.AbortController?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),5000);
+    try{
+      const r=await fetch('notices.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined});
+      if(!r.ok)return null;return await r.json();
+    }catch(e){return null}finally{clearTimeout(tm)}
+  }
+  function mergeReleases(extra){
+    if(!Array.isArray(extra))return;
+    extra.forEach(x=>{if(!x||typeof x.version!=='string')return;const i=state.releases.findIndex(r=>r.version===x.version);
+      const clean={version:x.version,date:x.date,title:x.title,new:x.new,improved:x.improved,fixed:x.fixed,action:x.action};
+      if(i>=0)state.releases[i]=Object.assign({},state.releases[i],Object.fromEntries(Object.entries(clean).filter(([,v])=>v!=null)));else state.releases.push(clean)});
+  }
+  async function start(){
+    const cfg=await loadConfig();
+    if(cfg&&typeof cfg==='object'){state.configOk=true;mergeReleases(cfg.releases);
+      state.notice=state.preview?(cfg.previewNotice||cfg.notice||null):(cfg.notice||null)}
+    renderSettings();renderBanner();
+    if(window.PB_DATA_RECOVERED){const m=document.getElementById('fitMsg');if(m){m.hidden=false;m.className='status warn';m.textContent='Some saved information couldn\'t be read, so a copy of it was set aside in this browser instead of being replaced. Export a backup from Settings → Your data, and keep the file.'}}
+    if(state.preview&&state.notice){state.queue.push(noticeItem(state.notice,true));next();return}
+    if(firstVisit)return;                       // the welcome comes first; nothing else on a first visit
+    if(state.notice&&noticeActive(state.notice)&&get(K.notice)!==state.notice.id)state.queue.push(noticeItem(state.notice,false));
+    const un=unseenReleases();
+    if(un.length)state.queue.push(notesItem(un));else if(get(K.ver)!==VERSION)set(K.ver,VERSION);
+    next();
+  }
+  window.PB_NEWS={state,open,unseenReleases,VERSION};
+  const go=()=>setTimeout(start,450);
+  if(document.readyState==='complete')go();else window.addEventListener('load',go);
 })();
 </script>
 </body>
