@@ -2,7 +2,7 @@
   "_about": "Pantry Buddy reads this file every time someone opens the app. Edit it on GitHub to announce an upcoming update. Nothing private belongs here: anyone can read it.",
   "_how": "To show a notice: set notice.enabled to true, set updateDate, expires and message, and give it a new id. To hide it: set enabled to false. Preview it first by opening the app with ?notice-preview at the end of the address.",
   "notice": {
-    "enabled": false,
+    "enabled": true,
     "id": "update-2026-12-12",
     "title": "An update is on the way",
     "updateDate": "2026-12-12",
