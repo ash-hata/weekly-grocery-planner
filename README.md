@@ -182,6 +182,10 @@ No app change needed: add these to `notices.json` (see `notices.example.json`).
 
 Leave `formUrl` and `email` empty to offer only Copy, Save and GitHub.
 
+## Development and releases
+
+Changes are built and tested on a separate development copy first, then released to this live app when approved. The dev copy has its own address, so its saved data never mixes with yours. See [RELEASING.md](RELEASING.md) for the addresses, the release steps and how to roll back.
+
 ## Put it online (free)
 
 **GitHub Pages**
