@@ -95,8 +95,7 @@ It shows the warning to you, marked **Preview**, ignoring `enabled` and the date
 ### How fast changes show up
 
 - **Saving on GitHub:** GitHub Pages republishes the site, usually within a minute or two. You can watch it under the repository's **Actions** tab.
-- **Fetching:** the app asks for `notices.json` with a unique address each time and tells the browser not to use a stored copy, so a browser never keeps showing an old warning.
-- **GitHub's servers:** they can hold a copy for up to about 10 minutes. Allow up to about 10 minutes after the Actions run finishes before everyone sees the change.
+- **Fetching:** the app asks for `notices.json` with a unique address each time and tells the browser not to use a stored copy. On December 5, 2026, GitHub returned a fresh copy for those requests rather than its stored one (it normally keeps copies for 10 minutes). So everyone sees the change as soon as the Actions run finishes.
 - **Small download:** checking downloads only this small file, not the whole app.
 - **Open pages:** someone with Pantry Buddy already open sees the change the next time they open or refresh it.
 - **Offline:** if the file can't be reached (offline, opened from a file, or blocked), no warning shows and everything else works.
