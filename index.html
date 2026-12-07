@@ -1622,7 +1622,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-const APP_VERSION='1.5.0';window.PB_APP_VERSION=APP_VERSION;
+const APP_VERSION='1.6.0';window.PB_APP_VERSION=APP_VERSION;
 let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
 try{S=JSON.parse(RAW)}catch(e){S=null}
 if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
@@ -4421,6 +4421,13 @@ renderAll(true);
     const t=new Date(s);return isNaN(t)?null:t}
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
+    {version:'1.6.0',date:'2026-12-07',title:'Easier recipe importing and smoother phone screens',
+      new:['Importing a recipe no longer asks for exact conversions. Cookshire estimates amounts like "6 cups cubed bread" (about 8 slices) or "1 cup chopped green onions" (about 1 bunch), and shows each estimate so you can change it.',
+           'A "My recipes" filter in the Library shows only the recipes you imported or typed in.',
+           'App dishes with no site recipe: paste the link to a recipe you found online, or write your own. Your version takes the dish\'s place in your plan.',
+           'On phones, screens slide as you move between tabs and settings pages, and the budget panel slides up from the bottom.'],
+      improved:['A missing package size no longer stops you saving a recipe. One package is assumed until you change it.','On phones, the Library\'s "Mine" chip is now "Favorites", next to the new "My recipes".'],
+      fixed:['Pasted recipes no longer mix up green onions and yellow onions.']},
     {version:'1.5.0',date:'2026-12-06',title:'A new layout for phones',
       new:['On phones, a slim top bar shows this week\'s cost against your budget. Tap it for the details and to change the budget.','Meal plan shows one day at a time. Pick the day at the top.','Recipes lists the week as days you can open, with a switch for cooking days.','Shopping splits into the list, what you already have, and price checks, with the checkout total pinned at the bottom.','Settings is a short list. Tap a row to change it, including light or dark mode under Appearance.','Help, updates and developer tools are under the ⋯ button.']},
     {version:'1.4.1',date:'2026-12-06',title:'Pantry Buddy is now Cookshire',
