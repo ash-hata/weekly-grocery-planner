@@ -1,0 +1,93 @@
+# Publishes the DEVELOPMENT copy of Cookshire. Production is never touched by this file.
+#
+# When: every push to the `dev` branch, or the "Run workflow" button on the Actions tab.
+# What: builds a marked copy with tools/build-dev.py and pushes it to a SEPARATE GitHub Pages
+#       site (a different github.io address, so it has its own browser storage).
+# Setup (once): see RELEASING.md → "One-time setup". Needs the repository variable DEV_SITE_REPO
+#       (for example cookshire-dev/cookshire-dev.github.io) and the secret DEV_SITE_DEPLOY_KEY.
+#       Without them the build still runs and can be downloaded from the run's page, but nothing is published.
+#
+# Production (main) still publishes the way it always has: Settings → Pages → Deploy from a branch → main.
+
+name: Deploy development site
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: true
+
+jobs:
+  deploy-dev:
+    # Safety: only ever runs for the dev branch, even if started by hand on another branch.
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    env:
+      DEV_SITE_REPO: ${{ vars.DEV_SITE_REPO }}
+      HAS_KEY: ${{ secrets.DEV_SITE_DEPLOY_KEY != '' }}
+    steps:
+      - name: Get the dev branch (with history, to list unreleased changes)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out the dev site address
+        id: url
+        run: |
+          if [ -z "$DEV_SITE_REPO" ]; then echo "dev_url=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          owner="${DEV_SITE_REPO%%/*}"; repo="${DEV_SITE_REPO#*/}"
+          owner_lc=$(echo "$owner" | tr '[:upper:]' '[:lower:]'); repo_lc=$(echo "$repo" | tr '[:upper:]' '[:lower:]')
+          if [ "$repo_lc" = "$owner_lc.github.io" ]; then url="https://$owner_lc.github.io/"; else url="https://$owner_lc.github.io/$repo/"; fi
+          if [ "$owner_lc" = "ash-hata" ]; then
+            echo "::error::DEV_SITE_REPO is under ash-hata, which would share browser storage with production (same ash-hata.github.io origin). Use a separate account or organization."
+            exit 1
+          fi
+          echo "dev_url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Build the development copy
+        run: |
+          git show origin/main:index.html > "$RUNNER_TEMP/prod-index.html" || true
+          git log --format='%h|%ad|%s' --date=short origin/main..HEAD > "$RUNNER_TEMP/changes.txt" || true
+          python3 tools/build-dev.py --src . --out "$RUNNER_TEMP/dev_site" \
+            --sha "$GITHUB_SHA" --branch dev \
+            --prod-index "$RUNNER_TEMP/prod-index.html" --changes "$RUNNER_TEMP/changes.txt" \
+            --dev-url "${{ steps.url.outputs.dev_url }}"
+
+      - name: Keep a downloadable copy of this build
+        uses: actions/upload-artifact@v4
+        with:
+          name: cookshire-dev-build
+          path: ${{ runner.temp }}/dev_site
+          include-hidden-files: true
+          retention-days: 14
+
+      - name: Publish to the development site
+        if: env.HAS_KEY == 'true' && env.DEV_SITE_REPO != ''
+        env:
+          DEPLOY_KEY: ${{ secrets.DEV_SITE_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/dev_site_key && chmod 600 ~/.ssh/dev_site_key
+          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/dev_site_key -o IdentitiesOnly=yes"
+          git clone --depth 1 "git@github.com:${DEV_SITE_REPO}.git" "$RUNNER_TEMP/site_repo"
+          cd "$RUNNER_TEMP/site_repo"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/dev_site/." .
+          git config user.name "cookshire-dev-deploy"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Dev build ${GITHUB_SHA::7} from ${GITHUB_REPOSITORY}@dev"
+          git push origin HEAD:main
+          echo "Published to ${{ steps.url.outputs.dev_url }}"
+
+      - name: Explain if nothing was published
+        if: env.HAS_KEY != 'true' || env.DEV_SITE_REPO == ''
+        run: |
+          echo "::notice::The dev build was made but not published: set the DEV_SITE_REPO variable and the DEV_SITE_DEPLOY_KEY secret (RELEASING.md → One-time setup). The build is attached to this run as 'cookshire-dev-build'."

@@ -1,0 +1,51 @@
+# Runs on every pull request into main (a proposed release). It publishes nothing.
+# It checks that people who already use Cookshire keep their saved data after the update,
+# and that every section opens on a computer-sized and a phone-sized screen.
+# See tools/release-check.py and RELEASING.md.
+
+name: Release check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the proposed release
+        uses: actions/checkout@v4
+        with:
+          path: new
+
+      - name: Get what is live in production now (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: old
+
+      - name: Use a Python the test browser supports
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install a test browser
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Check saved data survives the update
+        run: python3 new/tools/release-check.py --old old --new new --sample new/tools/dev-data/sample-backup.json
+
+      - name: Check the version number went up
+        run: |
+          old=$(grep -o "const APP_VERSION='[^']*'" old/index.html | cut -d"'" -f2)
+          new=$(grep -o "const APP_VERSION='[^']*'" new/index.html | cut -d"'" -f2)
+          echo "Production: $old   This release: $new"
+          if [ "$old" = "$new" ]; then
+            echo "::warning::APP_VERSION is still $new. Raise it (and add patch notes to RELEASES) so returning visitors see What's new."
+          fi
