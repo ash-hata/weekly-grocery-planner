@@ -28,6 +28,11 @@ jobs:
           ref: main
           path: old
 
+      - name: Use a Python the test browser supports
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install a test browser
         run: |
           pip install playwright==1.49.1
