@@ -5753,7 +5753,7 @@ let card=null;
 function renderSettings(){
   renderPane();
   const host=$('#view-settings');if(!host)return;
-  if(!card){card=document.createElement('section');card.className='card';card.id='tipsCard';card.setAttribute('aria-labelledby','tipsTitle');
+  if(!card){card=document.createElement('section');card.className='card mine';card.id='tipsCard';card.setAttribute('aria-labelledby','tipsTitle');
     const dc=$('#dataCard');if(dc&&dc.parentNode===host)host.insertBefore(card,dc);else host.appendChild(card);
     card.addEventListener('change',e=>{if(e.target.id==='csgOn')setOn(e.target.checked)});
   }
