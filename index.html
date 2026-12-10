@@ -384,7 +384,7 @@ html.phone #view-settings[data-psub=household] section.card.house>[data-ps=house
 html.phone #view-settings[data-psub=lunch] section.card.house>[data-ps=lunch],
 html.phone #view-settings[data-psub=stores] section.card.house>[data-ps=stores]{display:flex!important}
 html.phone #view-settings[data-psub=lunch] section.card.house>#boxWrap[data-ps=lunch][hidden]{display:none!important}
-html.phone #view-settings[data-psub=food] #prefCard,html.phone #view-settings[data-psub=stores] #storesCard,html.phone #view-settings[data-psub=data] #dataCard,html.phone #view-settings[data-psub=appearance] #pappear,html.phone #view-settings[data-psub=help] #phelp,html.phone #view-settings[data-psub=dev] #pdev{display:flex!important;flex-direction:column}
+html.phone #view-settings[data-psub=food] #prefCard,html.phone #view-settings[data-psub=stores] #storesCard,html.phone #view-settings[data-psub=data] #dataCard,html.phone #view-settings[data-psub=appearance] #pappear,html.phone #view-settings[data-psub=help] #phelp,html.phone #view-settings[data-psub=dev] #pdev,html.phone #view-settings[data-psub=tips] #tipsCard{display:flex!important;flex-direction:column}
 html.phone #view-settings section.card.house{flex-direction:column;align-items:stretch;gap:16px;padding:16px}
 html.phone #view-settings section.card.house>[data-ps]{align-items:flex-start;justify-content:flex-start;width:100%;margin:0;text-align:left}
 html.phone #view-settings section.card.house>[data-ps]>.lbl{text-align:left}
@@ -456,8 +456,9 @@ body.over .mini .mt{background:#6B2E22}
     </div>
     <div class="menu helpmenu" id="helpMenu" role="menu" aria-label="Help and developer" hidden>
       <div class="mh">Help</div>
-      <button role="menuitem" class="mi" data-help="welcome"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>Welcome &amp; tutorial video</span></button>
+      <button role="menuitem" class="mi" data-help="privacy"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Privacy &amp; your data</span></button>
       <button role="menuitem" class="mi" data-help="guides"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z M9 11h6 M9 15h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>How-to guides</span></button>
+      <button role="menuitem" class="mi" data-help="tips"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Interactive guides</span></button>
       <div class="mh">Developer</div>
       <button role="menuitem" class="mi" data-help="updates"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Updates &amp; dev notes</span></button>
       <button role="menuitem" class="mi" data-help="source"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Make your own Cookshire</span></button>
@@ -517,6 +518,8 @@ body.over .mini .mt{background:#6B2E22}
 .vsec{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:auto!important;max-width:none!important;margin:0;padding:0;position:static;color:var(--text)}
 #discDlg .dbody,#dlg .dbody{padding:18px 20px 22px}
 .imphead{display:flex;flex-direction:column;gap:6px}
+#dlg>.imphead{padding:20px 20px 4px}
+html.phone #dlg>.imphead{padding:0}
 .prlist{display:flex;flex-direction:column;gap:14px}
 .prsum{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .prday{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
@@ -572,6 +575,26 @@ body.over .mini .mt{background:#6B2E22}
 .introtext p{margin:0 0 12px}
 .introtext b{color:var(--herb-heading,var(--text))}
 .introfoot{display:flex;justify-content:flex-end;padding-top:4px}
+/* first visit: the welcome text with start choices pinned at the foot, no video */
+.introstart{display:none;flex:none;flex-direction:column;gap:10px;border-top:1px solid var(--border);background:var(--surface-2);padding:14px 22px 8px}
+.introdlg.welcome .introstart{display:flex}
+.introdlg.welcome.privacy .introstart{display:none}.introdlg.welcome.privacy .introfoot{display:flex}
+/* computers: Help is a page in the menu bar, and the appearance button sits at the top left */
+html:not(.phone) #infoBtn{display:none}
+html:not(.phone) .topbtns{order:-1}
+html:not(.phone) #themeMenu{right:auto;left:32px}
+html.phone .navlink[data-view="help"]{display:none!important}
+.helppage{display:flex;flex-direction:column;gap:8px;max-width:760px;padding:20px 22px;box-sizing:border-box}
+.helppage h3{margin:10px 0 2px;font-size:15px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}.helppage h3:first-child{margin-top:0}
+.hrow{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;min-height:56px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.hrow:hover{background:var(--surface-2)}.hrow svg{flex:none;color:var(--herb)}.hrow span{display:flex;flex-direction:column;gap:2px}.hrow b{font-size:16px}.hrow small{font-size:14px;color:var(--text-muted)}
+.introdlg.welcome .introvid,.introdlg.welcome .introfoot,.introdlg.welcome #introExpand{display:none}
+.introstart h3{margin:0;font-size:16px}
+.isrow{display:flex;gap:10px}.isrow .btn{flex:1;min-height:52px}
+.introdlg.welcome{margin:auto}
+.isrow .ispw{flex-direction:column!important;gap:2px;padding:6px 16px}.ispw small{display:block;font-size:12px;font-weight:500;opacity:.88}
+.isskip{align-self:center;min-height:44px}
+@media (max-width:760px){.introdlg.welcome{width:calc(100vw - 24px);max-height:calc(100dvh - 64px)}.introdlg.welcome .introbar{padding:8px 8px 8px 16px}.introdlg.welcome .introbar h2{font-size:18px}.introdlg.welcome .introbody{padding:14px 16px 16px}.introdlg.welcome .introtext{font-size:15px}.isrow{flex-direction:column}.introstart{padding:12px 14px 6px}}
 @media (prefers-reduced-motion:no-preference){.introdlg[open]{animation:introIn .22s ease-out}.introdlg[open]::backdrop{animation:introFade .22s ease-out}}
 @keyframes introIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes introFade{from{opacity:0}to{opacity:1}}
@@ -1622,7 +1645,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-const APP_VERSION='1.6.0';window.PB_APP_VERSION=APP_VERSION;
+const APP_VERSION='1.7.0';window.PB_APP_VERSION=APP_VERSION;
 let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
 try{S=JSON.parse(RAW)}catch(e){S=null}
 if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
@@ -1820,6 +1843,7 @@ const save=()=>{saveLocal();pushDB()};
 async function initDB(){
   try{
     const cl=window.claude;if(!cl||!cl.use){syncMsg('Saved in this browser only.');return}
+    try{if(localStorage.getItem('cookshire-practice-v1')){syncMsg('Practice week: nothing is synced.');return}}catch(e){}
     const db=await cl.use('db'),user=await cl.use('user');
     if(!db||!user){syncMsg('Saved in this browser only. Sign in to Claude to keep your recipes across devices.');return}
     const id=await user.id();if(!id){syncMsg('Saved in this browser only.');return}
@@ -3777,7 +3801,7 @@ function summarize(d){
 const sumText=s=>`${s.recipes} of your own recipe${s.recipes===1?'':'s'}, ${s.favs||0} favorite${s.favs===1?'':'s'}, ${s.stores} store${s.stores===1?'':'s'}, ${s.prices} store price${s.prices===1?'':'s'}, ${s.cooking} cooking day${s.cooking===1?'':'s'}, ${money(+s.budget||0)} weekly budget`;
 var UNDO_PH=null;
 function buildBackup(){
-  return {app:BACKUP_APP,backupVersion:BACKUP_VERSION,appBuild:APP_BUILD,exportedAt:new Date().toISOString(),note:'Cookshire backup. Import it from "Your data" to restore everything.',theme:THEME,data:JSON.parse(JSON.stringify(S)),photos:Object.assign({},PHOTOS)};
+  return {app:BACKUP_APP,backupVersion:BACKUP_VERSION,appBuild:APP_BUILD,exportedAt:new Date().toISOString(),note:'Cookshire backup. Import it from "Your data" to restore everything.',theme:THEME,data:JSON.parse(JSON.stringify(S)),photos:Object.assign({},PHOTOS),guide:window.CSGuide?CSGuide.exportState():undefined};
 }
 let DL=null;
 (async()=>{try{const cl=window.claude;if(cl&&cl.use)DL=await cl.use('downloads')}catch(e){DL=null}})();
@@ -3854,6 +3878,7 @@ $('bkConfirm').addEventListener('click',e=>{
   const d=PENDING.obj.data;S=fix(d);migrate();
   {const p=PENDING.obj.photos;if(p&&typeof p==='object'){PHOTOS={};Object.keys(p).forEach(k=>{if(typeof p[k]==='string'&&p[k].startsWith('data:image/'))PHOTOS[k]=p[k]});savePhotos()}}
   if(PENDING.obj.theme&&THEMES.some(t=>t[0]===PENDING.obj.theme)){THEME=PENDING.obj.theme;try{localStorage.setItem(THEME_KEY,THEME)}catch(err){}applyTheme()}
+  if(PENDING.obj.guide&&window.CSGuide)try{CSGuide.importState(PENDING.obj.guide)}catch(err){}
   PENDING=null;renderPending();$('bkText').value='';
   renderAll();
   dataMsg(`Backup restored: ${sumText(summarize(S))}.`,'good');
@@ -4135,8 +4160,9 @@ const VIEWS=[
   ['shopping','Shopping','<path d="M5 7h14l-1.5 12h-11z M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'],
   ['library','Library','<path d="M5 5v14 M9 5v14 M13 6l4 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
   ['import','Import','<path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
-  ['settings','Settings','<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
-const VTITLE={plan:'Meal plan',recipes:'This week\'s recipes',shopping:'Shopping',library:'Recipe library',import:'Import recipes',settings:'Settings'};
+  ['settings','Settings','<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  ['help','Help','<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7 M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>']];
+const VTITLE={help:'Help',plan:'Meal plan',recipes:'This week\'s recipes',shopping:'Shopping',library:'Recipe library',import:'Import recipes',settings:'Settings'};
 var CUR=null,RET='library';
 (function buildViews(){
   const q=s=>document.querySelector(s),main=q('main.wrap');
@@ -4182,6 +4208,11 @@ var CUR=null,RET='library';
   const sp=$('storesPanel');sp.hidden=false;const sb=$('storesBtn');sb.hidden=true;stores.append(sb,sp);
   const hh=document.createElement('h3');hh.textContent='Household';hh.style.cssText='font-size:20px;margin:0;flex-basis:100%';house.prepend(hh);
   views.settings.append(house,prefs,stores,$('dataCard'));
+  /* Help: the help menu's items as a page (computers; phones keep the ⋯ menu) */
+  const HDESC={guides:'Step-by-step instructions, the tutorial video and the practice week.',tips:'Guides that point at the real buttons in the app. Replay any of them.',privacy:'Where your information is kept and what the developer can and can\'t see.',updates:'What\'s new in each version, and what\'s coming.',source:'Copy Cookshire and change it to suit you, with any AI.',bug:'Tell the developer something isn\'t working.'};
+  const hcard=document.createElement('section');hcard.className='card helppage';hcard.setAttribute('aria-label','Help');hcard.id='helpList';
+  hcard.innerHTML=[...q('#helpMenu').children].map(n=>n.classList.contains('mh')?`<h3>${n.textContent}</h3>`:n.dataset&&n.dataset.help?`<button type="button" class="hrow" data-help="${n.dataset.help}">${n.querySelector('svg')?n.querySelector('svg').outerHTML:''}<span><b>${n.textContent.trim()}</b><small>${HDESC[n.dataset.help]||''}</small></span></button>`:'').join('')+`<p class="hint" id="helpPageVer"></p>`;
+  views.help.append(hcard);
   const cols=q('main.wrap .cols');if(cols){cols.querySelectorAll('style').forEach(st=>document.head.appendChild(st));cols.remove()}
   $('addRecBtn').textContent='+ Import a recipe';$('discBtn').textContent='Browse the recipe library';
   document.documentElement.classList.remove('booting');
@@ -4290,6 +4321,8 @@ function renderNavBadges(){
   set('shopping',buy);set('recipes',ps);
 }
 
+/* read-only view of the app for the Cookshire Guide tips (they never change the app's data) */
+window.CS_APP={get S(){return S},I,Rx,KIT,fmtN,plannedSlots,setStatus,go:v=>go(v)};
 renderAll(true);
 }
 
@@ -4323,6 +4356,14 @@ renderAll(true);
       <p class="introend"><b>That's it!</b> No account to create, no subscription, and no need to share your personal information with the app developer. Happy planning!</p>
       <div class="introfoot"><button type="button" class="btn pri" id="introDone">Start planning</button></div>
     </div>
+  </div>
+  <div class="introstart" id="introStart">
+    <h3>How would you like to start?</h3>
+    <div class="isrow">
+      <button type="button" class="btn pri ispw" id="introPractice"><span>Try a practice week</span><small>Plan a week for a sample family · about 8 min</small></button>
+      <button type="button" class="btn" id="introWatch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Watch the video guide · 2½ min</button>
+    </div>
+    <button type="button" class="linkbtn isskip" id="introSkip">Skip, start planning</button>
   </div>
 </dialog>
 <dialog id="newsDlg" class="introdlg newsdlg" aria-labelledby="newsTitle">
@@ -4362,10 +4403,12 @@ renderAll(true);
     document.getElementById('introFallback').hidden=true;vid.hidden=false;wrap.style.aspectRatio='';
     try{vid.load()}catch(e){}
   }
-  function openIntro(){
+  function openIntro(mode){
     if(dlg.open)return;
     lastFocus=document.activeElement;
-    dlg.classList.toggle('mobile',isPhone());
+    const priv=mode==='privacy',welcome=mode==='welcome'||priv;dlg.classList.toggle('welcome',welcome);dlg.classList.toggle('privacy',priv);
+    {const tt=document.getElementById('introTitle');if(tt)tt.textContent=priv?'Privacy & your data':'Welcome to Cookshire';const dn=document.getElementById('introDone');if(dn)dn.textContent=priv?'Done':'Start planning'}
+    dlg.classList.toggle('mobile',!welcome&&isPhone());
     pickVideo(dlg.classList.contains('mobile')?'phone':'desk');
     if(dlg.classList.contains('mobile')){dlg.classList.remove('big');expand.setAttribute('aria-pressed','false')}
     try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}
@@ -4379,6 +4422,11 @@ renderAll(true);
     if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)&&lastFocus!==document.body){try{lastFocus.focus({preventScroll:true})}catch(e){}}
   }
   window.openIntro=openIntro;window.closeIntro=closeIntro;
+  // first visit: choose how to start
+  document.getElementById('introSkip').addEventListener('click',closeIntro);
+  document.getElementById('introPractice').addEventListener('click',()=>{closeIntro();setTimeout(()=>{if(window.CSGuide&&CSGuide.practice)CSGuide.practice.start()},150)});
+  document.getElementById('introWatch').addEventListener('click',()=>{dlg.classList.remove('welcome');const m=isPhone();dlg.classList.toggle('mobile',m);pickVideo(m?'phone':'desk');
+    try{const b=dlg.querySelector('.introbody');if(b)b.scrollTop=0;vid.play().catch(()=>{})}catch(e){}});
   document.getElementById('introClose').addEventListener('click',closeIntro);
   document.getElementById('introDone').addEventListener('click',closeIntro);
   document.getElementById('introVidClose').addEventListener('click',closeIntro);
@@ -4397,8 +4445,8 @@ renderAll(true);
   const src=vid.querySelector('source');
   const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
-  window.PB_OPEN_INTRO=openIntro;   // the ⓘ menu's "Welcome & tutorial video" calls this
-  if(!seen())setTimeout(()=>{if(!seen())openIntro()},350);
+  window.PB_OPEN_INTRO=m=>openIntro(m||'video');   // the ⓘ menu's "Welcome & tutorial video" calls this
+  if(!seen())setTimeout(()=>{if(!seen())openIntro('welcome')},350);
 })();
 
 /* ---------- What's new, update notices and advance warnings ----------
@@ -4421,6 +4469,12 @@ renderAll(true);
     const t=new Date(s);return isNaN(t)?null:t}
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
+    {version:'1.7.0',date:'2026-12-09',title:'Interactive guides, a practice week and a Help page',
+      new:['Interactive guides: short tips point at the real buttons when they\'re useful, like how a free AI can find stores, check prices or read a recipe for you. Turn them off in Settings, or replay them from Help \u2192 Interactive guides.',
+           'A practice week: plan, shop and cook a week for the made-up Rivera family to see how Cookshire works. Your own plan is set aside and comes back exactly as it was. Start it from the welcome screen or Help \u2192 How-to guides.',
+           'The welcome screen asks how you\'d like to start: try the practice week, watch the video guide, or start planning.'],
+      improved:['On computers, Help is in the menu bar and opens its own page, and the light/dark button is in the top left corner.','"Privacy & your data" in Help shows the welcome message without the video.'],
+      fixed:['Better spacing on the Import page on computers.']},
     {version:'1.6.0',date:'2026-12-07',title:'Easier recipe importing and smoother phone screens',
       new:['Importing a recipe no longer asks for exact conversions. Cookshire estimates amounts like "6 cups cubed bread" (about 8 slices) or "1 cup chopped green onions" (about 1 bunch), and shows each estimate so you can change it.',
            'A "My recipes" filter in the Library shows only the recipes you imported or typed in.',
@@ -4467,6 +4521,7 @@ renderAll(true);
   const body=document.getElementById('newsBody'),title=document.getElementById('newsTitle'),acts=document.getElementById('newsActs');
   let current=null,lastFocus=null;
   function open(item){
+    try{if(localStorage.getItem('cookshire-practice-v1'))return}catch(e){}
     current=item;lastFocus=document.activeElement;
     dlg.classList.toggle('mobile',matchMedia('(max-width: 760px)').matches);
     title.textContent=item.title;body.innerHTML=item.html;acts.innerHTML=item.acts;
@@ -4678,7 +4733,7 @@ Please follow these rules:
 - Change only what's needed, explain what you changed and where, and then give me the complete updated file.`;
 
   const btn=$h('infoBtn'),menu=$h('helpMenu'),dlg=$h('helpDlg');if(!btn||!menu||!dlg)return;
-  $h('helpVer').textContent='Cookshire version '+VERSION;
+  $h('helpVer').textContent='Cookshire version '+VERSION;{const hp=$h('helpPageVer');if(hp)hp.textContent='Cookshire version '+VERSION}
   /* ---------- the menu ---------- */
   function menuOpen(open){menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open){const t=$h('themeMenu');if(t&&!t.hidden)t.hidden=true;const f=menu.querySelector('.mi');if(f)f.focus()}}
   btn.addEventListener('click',e=>{e.stopPropagation();menuOpen(menu.hidden)});
@@ -4692,11 +4747,14 @@ Please follow these rules:
     else if(e.key==='Escape'||e.key==='Tab'){menuOpen(false);if(e.key==='Escape')btn.focus()}
   });
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;menuOpen(false);
-    if(b.dataset.help==='welcome'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO();return}
+    if(b.dataset.help==='welcome'||b.dataset.help==='privacy'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO(b.dataset.help==='privacy'?'privacy':'video');return}
     openPane(b.dataset.help)});
+  /* computers: the Help page in the menu bar lists the same items */
+  const hl=$h('helpList');if(hl)hl.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const k=b.dataset.help;
+    if(k==='privacy'){if(window.PB_OPEN_INTRO)window.PB_OPEN_INTRO('privacy');return}openPane(k)});
 
   /* ---------- the panel ---------- */
-  const PANES=[['guides','How-to guides'],['updates','Updates & dev notes'],['source','Make your own'],['bug','Report a bug']];
+  const PANES=[['guides','How-to guides'],['tips','Interactive guides'],['updates','Updates & dev notes'],['source','Make your own'],['bug','Report a bug']];
   let cur='guides';
   const cfg=()=>(window.PB_NEWS&&window.PB_NEWS.state&&window.PB_NEWS.state.cfg)||{};
   let lastBtn=null;dlg.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b)lastBtn=b},true);
@@ -4708,9 +4766,9 @@ Please follow these rules:
   }
   function render(p){
     cur=PANES.some(x=>x[0]===p)?p:'guides';
-    $h('helpTitle').textContent=(cur==='guides'?'Help':'Developer')+' · '+PANES.find(x=>x[0]===cur)[1];
+    $h('helpTitle').textContent=(cur==='guides'||cur==='tips'?'Help':'Developer')+' · '+PANES.find(x=>x[0]===cur)[1];
     $h('helpTabs').innerHTML=PANES.map(([v,l])=>`<button type="button" role="tab" data-pane="${v}" aria-selected="${v===cur}">${esc(l)}</button>`).join('');
-    $h('helpPane').innerHTML=({guides:paneGuides,updates:paneUpdates,source:paneSource,bug:paneBug})[cur]();
+    $h('helpPane').innerHTML=({guides:paneGuides,tips:()=>window.CSGuide?CSGuide.pane():'<p>Tips aren\'t available in this copy.</p>',updates:paneUpdates,source:paneSource,bug:paneBug})[cur]();
     $h('helpPane').scrollTop=0;dlg.querySelector('.introbody').scrollTop=0;
     if(cur==='bug')wireBug();
   }
@@ -4743,8 +4801,11 @@ Please follow these rules:
       const txt=g.text?`<p>${esc(g.text)}</p>`:'';
       const link=!trusted&&g.link&&/^https:\/\//.test(g.link)?`<p><a href="${esc(g.link)}" target="_blank" rel="noopener">${esc(g.linkLabel||'Open the guide')} ↗</a></p>`:'';
       return `<details class="guide"${i===0&&!trusted?' open':''}><summary>${esc(g.title)}${g.minutes?` <span class="meta">· ${esc(g.minutes)} min</span>`:''}</summary>${txt}${body}${link}</details>`};
-    return `<p>Short walk-throughs for the main things Cookshire does.</p>
+    const pw=window.CSGuide&&CSGuide.practice?(CSGuide.practice.active()?`<div class="helpbox"><b>Practice week</b> You're in the practice week now. Use <b>Quit practice</b> at the top to leave it.</div>`
+      :`<div class="helpbox"><b>Practice week</b> Plan one week for a sample family, step by step, using the real app. About 8 minutes, and nothing you do is kept. <div class="helpacts" style="margin-top:8px"><button type="button" class="btn sm" data-csgp="practice">Start the practice week</button></div></div>`):'';
+    return `<p>Short step-by-step instructions for the main things Cookshire does.</p>
       <div class="helpbox"><b>New here?</b> The 2½-minute welcome video covers the whole app. <div class="helpacts" style="margin-top:8px"><button type="button" class="btn sm" data-hact="video">Watch the tutorial video</button></div></div>
+      ${pw}
       ${extra.map((g,i)=>guide(g,i,false)).join('')}
       ${GUIDES.map((g,i)=>guide(g,i+extra.length,true)).join('')}
       <p class="hint">More guides will show up here as they're added.</p>`;
@@ -4901,8 +4962,9 @@ Please follow these rules:
   function help(k){const b=q(`#helpMenu [data-help="${k}"]`);if(b)b.click()}
   function renderMore(){
     more.innerHTML=`<div class="mh">Help</div>
-      <button role="menuitem" data-ph="welcome">Welcome &amp; tutorial video</button>
+      <button role="menuitem" data-ph="privacy">Privacy &amp; your data</button>
       <button role="menuitem" data-ph="guides">How-to guides</button>
+      <button role="menuitem" data-ph="tips">Interactive guides</button>
       <div class="mh">Developer</div>
       <button role="menuitem" data-ph="updates">Updates &amp; dev notes</button>
       <button role="menuitem" data-ph="source">Make your own Cookshire</button>
@@ -5184,8 +5246,9 @@ Please follow these rules:
     appearance:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',
     help:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4 M12 16.8v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     dev:'<path d="M8 8l-4 4 4 4 M16 8l4 4-4 4 M13.5 6l-3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    tips:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     data:'<path d="M12 4v10 M8 10l4 4 4-4 M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
-  const TITLES={household:'Household & budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
+  const TITLES={household:'Household & budget',lunch:'Lunches & snacks',food:'Food preferences',stores:'Grocery stores',appearance:'Appearance',tips:'Interactive guides',help:'Help & tutorials',dev:'Updates & developer area',data:'Your data & backups'};
   // label the household card's fields so each sub-page shows just its own
   const house=q('section.card.house');
   const tagF=(sel,k)=>{const n=q(sel,house);const f=n&&(n.closest('.fld')||n);if(f&&f.parentNode===house)f.dataset.ps=k};
@@ -5194,7 +5257,7 @@ Please follow these rules:
   // extra phone-only cards for appearance, help and developer
   const mkCard=(id,html)=>{const c=el('section',{class:'card',id});c.innerHTML=html;setV.appendChild(c);return c};
   const appear=mkCard('pappear','');
-  mkCard('phelp','<button type="button" data-ph="welcome">Welcome &amp; tutorial video</button><button type="button" data-ph="guides">How-to guides</button><p>Short guides for planning a week, adding recipes, checking prices and backing up.</p>');
+  mkCard('phelp','<button type="button" data-ph="privacy">Privacy &amp; your data</button><button type="button" data-ph="guides">How-to guides</button><p>Short guides for planning a week, adding recipes, checking prices and backing up.</p>');
   mkCard('pdev','<button type="button" data-ph="updates">Updates &amp; dev notes</button><button type="button" data-ph="source">Make your own Cookshire</button><button type="button" data-ph="bug">Report a bug</button><p id="pver"></p>');
   setV.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b&&setV.contains(b))help(b.dataset.ph);const t=e.target.closest('[data-pt]');if(t&&appear.contains(t))setTheme(t.dataset.pt)});
   function sumText(k){
@@ -5204,13 +5267,14 @@ Please follow these rules:
     if(k==='stores'){const n=qa('#storeRows [data-act],#storeRows .strow,#storeRows > *').length,c=txt('#storeCount'),t=q('#tierSeg [aria-pressed=true],#tierSeg .on');return `${c||(n?n+' store'+(n===1?'':'s'):'No stores yet')}${t?' · '+t.textContent.trim():''}`}
     if(k==='appearance')return themeLabel();
     if(k==='help')return 'Welcome video and how-to guides';
+    if(k==='tips')return window.CSGuide?CSGuide.summary():'Helpful notes while you use the app';
     if(k==='dev')return (q('#helpVer')||{}).textContent||'Release notes, source code, bug reports';
     if(k==='data')return ((q('#saveState')||{}).textContent||'Backups').trim();
     return '';
   }
   function refreshSettings(){
     const grp=(t,keys)=>`<div class="grp"><h3>${t}</h3><div class="rows">${keys.map(k=>`<button type="button" data-pset="${k}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${IC[k==='household'?'house':k]}</svg></span><span class="tx"><b>${TITLES[k]}</b><span>${String(sumText(k)).replace(/</g,'&lt;')}</span></span>${CHEVR}</button>`).join('')}</div></div>`;
-    pset.innerHTML=grp('Your household',['household','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','help','dev','data']);
+    pset.innerHTML=grp('Your household',['household','lunch'])+grp('Food & stores',['food','stores'])+grp('App',['appearance','tips','help','dev','data']);
     const t=curTheme();
     appear.innerHTML=[['auto','Match device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" role="radio" aria-checked="${t===v}" data-pt="${v}">${l}</button>`).join('')+'<p>Match device follows your phone\'s light or dark setting.</p>';
     appear.setAttribute('role','radiogroup');appear.setAttribute('aria-label','Appearance');
@@ -5270,5 +5334,974 @@ Please follow these rules:
 
 </script>
 <!-- /phone layout -->
+<!-- Cookshire Guide: in-app tips (plan: claude/cookshire-guide-plan.md) -->
+<script>
+/* ===== Cookshire Guide: in-app tips that show up when they're useful =====
+   Everything stays in this browser: progress is saved under its own key, nothing is sent anywhere.
+   The app tells the guide what happened (clicks it watches, and the state it reads through window.CS_APP);
+   the guide never changes the app's data. If anything in here fails, the app carries on without tips.
+   Plan: claude/cookshire-guide-plan.md in the project. Guides are data (GUIDES below); the engine picks at most one at a time. */
+(function(){
+'use strict';
+const A=window.CS_APP;if(!A)return;
+try{
+const KEYG='cookshire-guide-v1',DAY=864e5,VISIT_GAP=30*60e3;
+const ENV=window.COOKSHIRE_ENV||{};
+const DEV=ENV.environment==='development'||/[?&]guidedebug\b/.test(location.search);
+const now=()=>Date.now();
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const isPhone=()=>document.documentElement.classList.contains('phone');
+const reduced=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vis=el=>!!el&&el.isConnected&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+const S=()=>A.S;
+
+/* ---------- styles ---------- */
+const st=document.createElement('style');st.id='csgStyle';st.textContent="/* Cookshire Guide: in-app tips. Colors and type come from the app's own tokens. */\n.csg-card{position:fixed;z-index:60;box-sizing:border-box;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 32px rgba(30,42,32,.2);padding:16px;display:flex;flex-direction:column;gap:8px;font:400 15px/1.5 Inter,system-ui,sans-serif}\n:root[data-mode=dark] .csg-card,html.phone[data-mode=dark] .csg-card{box-shadow:0 12px 32px rgba(0,0,0,.5)}\n.csg-card:focus,.csg-tour:focus,html.phone .csg-card:focus-visible,html.phone .csg-tour:focus-visible,.csg-card:focus-visible,.csg-tour:focus-visible{outline:none}\n.csg-card .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-card .csg-ti{margin:0;font:600 18px/1.25 Fredoka,Inter,system-ui,sans-serif;color:var(--text)}\n.csg-card .csg-bd{margin:0;font-size:14px;color:var(--text-soft)}\n.csg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}\n.csg-row .csg-sp{flex:1}\n.csg-lnk{background:none;border:0;padding:0 4px;min-height:44px;color:var(--text-muted);font:500 14px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}\n.csg-lnk.sm{font-size:13px}\n.csg-arrow{position:absolute;width:14px;height:14px;background:var(--surface);border-left:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}\n.csg-arrow.down{transform:rotate(225deg)}\n.csg-arrow.left{transform:rotate(-45deg)}\n.csg-arrow.right{transform:rotate(135deg)}\n.csg-prog{display:flex;gap:6px}.csg-prog i{flex:1;height:4px;border-radius:4px;background:var(--herb-tint)}.csg-prog i.on{background:var(--herb)}\n.csg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}\n.csg-ring{position:fixed;z-index:59;border:3px solid var(--focus);border-radius:14px;pointer-events:none;box-sizing:border-box}\n.csg-scrim{position:fixed;z-index:58;background:transparent}\n.csg-ring.shade{box-shadow:0 0 0 9999px rgba(18,23,19,.55)}\n:root[data-mode=dark] .csg-ring.shade{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}\n.csg-dot{position:fixed;z-index:57;width:30px;height:30px;margin:0;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-dot::before{content:\"\";position:absolute;inset:0;border-radius:999px;background:var(--focus);opacity:.28;animation:csgPulse 1.8s ease-out infinite}\n.csg-dot::after{content:\"\";width:16px;height:16px;border-radius:999px;background:var(--focus);border:2.5px solid var(--surface);box-sizing:border-box;position:relative}\n@keyframes csgPulse{0%{transform:scale(.55);opacity:.45}70%{transform:scale(1.25);opacity:0}100%{transform:scale(1.25);opacity:0}}\n.csg-dyk{background:var(--herb-panel);border:1px solid var(--herb-panel-border);border-radius:16px;padding:14px 14px 10px 16px;display:flex;flex-direction:column;gap:8px;color:var(--text);margin:4px 0}\n.csg-dyk .csg-dh{display:flex;gap:12px;align-items:flex-start}\n.csg-dyk .csg-ic{flex:none;width:36px;height:36px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-dyk .csg-tx{flex:1;display:flex;flex-direction:column;gap:2px}\n.csg-dyk .csg-ti{margin:0;font:600 17px/1.25 Fredoka,Inter,system-ui,sans-serif}\n.csg-dyk .csg-bd{margin:0;font-size:14px;line-height:1.5;color:var(--text-soft)}\n.csg-x{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--text-muted);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}\n.csg-tour{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));box-sizing:border-box;background:var(--surface);color:var(--text);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.25);padding:28px 22px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif}\n.csg-tour .csg-pic{width:88px;height:88px;border-radius:999px;background:var(--herb-tint);color:var(--herb-ink);display:flex;align-items:center;justify-content:center}\n.csg-tour .csg-ti{margin:0;font:600 24px/1.2 Fredoka,Inter,system-ui,sans-serif}\n.csg-tour .csg-bd{margin:0;color:var(--text-soft)}\n.csg-tour .csg-dots{display:flex;gap:6px;padding:4px 0}.csg-tour .csg-dots i{width:6px;height:6px;border-radius:6px;background:var(--input-border)}.csg-tour .csg-dots i.on{width:22px;background:var(--herb)}\n.csg-tour .csg-two{display:flex;gap:10px;width:100%}.csg-tour .csg-two .btn{flex:1}\n.csg-tour .csg-ey{margin:0;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--herb-ink)}\n.csg-full{position:fixed;inset:0;z-index:58;background:rgba(18,23,19,.58)}\n.csg-note{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:24px;width:min(460px,calc(100vw - 24px));box-sizing:border-box;background:#1D2A1D;color:#fff;border-radius:16px;padding:14px 16px 6px;box-shadow:0 12px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px;font:400 14px/1.45 Inter,system-ui,sans-serif}\n.csg-note .csg-nt{margin:0;font-weight:600;font-size:15px}\n.csg-note .csg-nb{margin:0;color:#D6DED3}\n.csg-note .csg-row{margin:0}\n.csg-note .csg-lnk{color:#CFE8C2;font-weight:600;padding:0}\nhtml.phone .csg-card{left:12px;right:12px;width:auto}\nhtml.phone .csg-note{bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)}\n.csg-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n#tipsCard{display:flex;flex-direction:column;gap:10px}\n#tipsCard .csg-set{display:flex;align-items:center;gap:12px;min-height:52px}\n#tipsCard .csg-set>span{flex:1;display:flex;flex-direction:column}\n#tipsCard .csg-set b{font-weight:600}\n#tipsCard .csg-set small{color:var(--text-muted);font-size:13px}\n#tipsCard .csg-sw{appearance:none;-webkit-appearance:none;width:48px;height:30px;border-radius:999px;background:var(--input-border);position:relative;cursor:pointer;flex:none;margin:0}\n#tipsCard .csg-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}\n#tipsCard .csg-sw:checked{background:var(--herb)}#tipsCard .csg-sw:checked::after{left:21px}\n#tipsCard .csg-list,#csgPane{display:flex;flex-direction:column;border-top:1px solid var(--border)}\n#tipsCard .csg-li,#csgPane .csg-li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--border)}\n#tipsCard .csg-li span:first-child,#csgPane .csg-li span:first-child{flex:1}\n#tipsCard .csg-tag,#csgPane .csg-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text);white-space:nowrap}\n.csg-dbgbtn{position:fixed;left:0;top:50%;transform:translateY(-50%);border-radius:0 10px 10px 0 !important;z-index:2147481000;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#D9480F;color:#fff;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}\n.csg-dbg{position:fixed;left:48px;top:50%;transform:translateY(-50%);z-index:2147481001;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;color:#1E2A20;border:2px solid #D9480F;border-radius:14px;padding:12px;font:13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)}\nhtml.phone .csg-dbg{left:8px;right:8px;width:auto;top:70px;transform:none;max-height:60vh}\n.csg-dbg h4{margin:4px 0 6px;font-size:14px}\n.csg-dbg table{width:100%;border-collapse:collapse}.csg-dbg td{border-top:1px solid #eee;padding:4px 2px;vertical-align:top}\n.csg-dbg button{font:600 12px Inter,system-ui,sans-serif;padding:4px 8px;border-radius:8px;border:1px solid #ccc;background:#f6f6f6;cursor:pointer;color:#1E2A20}\n.csg-dbg select{font-size:12px}\n.csg-dbg .ok{color:#2E6B3A;font-weight:600}.csg-dbg .no{color:#A3321F}\n@media (prefers-reduced-motion:reduce){.csg-dot::before{animation:none;opacity:.25;transform:none}#tipsCard .csg-sw::after{transition:none}}\n\n/* room to scroll a walkthrough's last control above the docked card */\nhtml.phone.csg-pad body{padding-bottom:300px}\nhtml.phone #tipsTitle{display:none}\n.csg-pacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}\n.csg-pmsg{font-size:14px;color:var(--text-muted)}\n\n/* ---------- practice week ---------- */\n.csp-bar{position:fixed;left:0;right:0;top:0;height:52px;z-index:40;background:#1F4D29;color:#fff;display:flex;align-items:center;gap:14px;padding:0 12px 0 24px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}\nhtml.phone .csp-bar{top:var(--pbar,60px);padding:0 6px 0 14px;gap:8px}\nhtml.csp:not(.phone) body{padding-top:52px}\nhtml.csp:not(.phone) .appnav{top:52px}\nhtml.csp:not(.phone) .receipt{top:68px}\nhtml.phone.csp body{padding-top:calc(var(--pbar,60px) + 52px)}\n.csp-bl{display:flex;align-items:center;gap:16px;flex:1;min-width:0}\nhtml.phone .csp-bl{flex-direction:column;align-items:stretch;gap:5px}\n.csp-bt{display:flex;gap:8px;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}\n.csp-bt b{font:600 14px/1.2 Inter,system-ui,sans-serif}\n.csp-bt span{font:500 13px/1.2 Inter,system-ui,sans-serif;color:#CFE3CA;overflow:hidden;text-overflow:ellipsis}\nhtml.phone .csp-bt b{font-size:13px}html.phone .csp-bt span{font-size:12px}\n.csp-seg{display:flex;gap:5px}\n.csp-seg i{width:52px;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}\nhtml.phone .csp-seg i{flex:1;width:auto}\n.csp-seg i.on{background:#F2C14E}.csp-seg i.cur{background:rgba(242,193,78,.55)}\n.csp-who{font:500 13px Inter,system-ui,sans-serif;color:#CFE3CA}\n.csp-quit,.csp-back{background:none;border:0;color:#fff;font:600 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px;cursor:pointer;white-space:nowrap}\n.csp-back{background:#F2C14E;color:#1F2A1F;text-decoration:none;border-radius:999px;min-height:34px;padding:0 12px}\n.csp-quit:focus-visible,.csp-back:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}\n.csp-card{z-index:62}\n.csp-wait{font:500 13px Inter,system-ui,sans-serif;color:var(--text-muted)}\n.csp-wait.ok{color:var(--herb-ink,var(--herb));font-weight:700}\n.csp-opts{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}\n.csp-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid var(--input-border,var(--border));background:var(--surface);color:var(--text);cursor:pointer;min-height:44px;font-family:inherit}\n.csp-opt.pri{border:2px solid var(--herb);background:var(--herb-tint)}\n.csp-opt b{font:600 15px/1.25 Inter,system-ui,sans-serif}.csp-opt span{font:400 13px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-win{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}\n.csp-check{width:52px;height:52px;border-radius:999px;background:var(--herb);color:#fff;display:flex;align-items:center;justify-content:center}\n.csp-stats{display:flex;gap:8px;width:100%}\n.csp-stats div{flex:1;padding:10px 6px;border-radius:14px;background:var(--herb-tint);display:flex;flex-direction:column;gap:3px}\n.csp-stats b{font:600 20px/1.1 Fredoka,Inter,system-ui,sans-serif;color:var(--herb-ink,var(--herb))}\n.csp-stats span{font:500 12px/1.3 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wide{width:100%;min-height:48px;font-size:15px}\n.csp-wincard{max-width:420px}\n.csp-scrim{position:fixed;inset:0;z-index:70;background:rgba(12,20,12,.55);display:flex;align-items:center;justify-content:center;padding:20px}\n.csp-qcard{position:relative;left:auto!important;right:auto!important;top:auto;bottom:auto!important;max-width:420px;width:100%}\n.csp-wrap{position:fixed;inset:0;z-index:72;background:var(--bg);display:flex;flex-direction:column;overflow:auto}\n.csp-wtop{background:#1F4D29;color:#fff;padding:44px 24px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}\n.csp-wey{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#F2C14E}\n.csp-wtop h2{margin:0;font:600 26px/1.2 Fredoka,Inter,system-ui,sans-serif;color:#fff;outline:none}\n.csp-wbody{width:100%;max-width:520px;margin:0 auto;padding:22px 24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;align-items:stretch}\n.csp-wbody ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}\n.csp-wbody li{display:flex;gap:12px;align-items:flex-start}\n.csp-n{flex:none;width:28px;height:28px;border-radius:999px;background:var(--herb);color:#fff;font:600 14px/28px Inter,system-ui,sans-serif;text-align:center}\n.csp-wbody li div{display:flex;flex-direction:column;gap:2px}\n.csp-wbody li b{font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--text)}\n.csp-wbody li span{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--text-soft,var(--text-muted))}\n.csp-wnote{margin:0;font-size:14px;color:var(--text-muted)}\n.csp-wbody .csg-lnk{align-self:center}\n.csp-pane{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--herb-tint);margin-bottom:12px}\n.csp-pane div{flex:1;display:flex;flex-direction:column;gap:2px}.csp-pane span{font-size:14px;color:var(--text-soft,var(--text-muted))}\n@media (prefers-reduced-motion:no-preference){.csp-wincard{animation:cspRise .28s ease-out}@keyframes cspRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}\nhtml.phone.csp body{padding-bottom:calc(var(--ptabs,68px) + var(--psafe,0px) + 300px)}\n/* practice cards stand apart from the page in both themes: warm cream with an amber edge */\n.csp-card,.csp-qcard{--surface:#FFF8E6;--surface-2:#FBF1D8;--text:#1E2A20;--text-muted:#5A5440;--text-soft:#4A4636;--border:#E8D6A6;--input-border:#C9B27A;--input-bg:#FFFFFF;--herb:#2E6B3A;--on-herb:#FFFFFF;--herb-ink:#1F4D29;--herb-tint:#E3EFDF;--focus:#B8790F;\n  background:var(--surface);color:var(--text);border:2px solid #D99A1E;box-shadow:0 16px 44px rgba(20,30,20,.32),0 0 0 5px rgba(217,154,30,.16);color-scheme:light}\n.csp-card .csg-ey{color:#8A5A08}\n.csp-card .btn,.csp-qcard .btn{background:#FFFFFF;color:#1E2A20;border-color:#C9B27A}\n.csp-card .btn.pri,.csp-qcard .btn.pri{background:#2E6B3A;border-color:#2E6B3A;color:#FFFFFF}\n.csp-card .csg-arrow{background:#FFF8E6;border-color:#D99A1E}\n:root[data-mode=dark] .csp-card,:root[data-mode=dark] .csp-qcard{box-shadow:0 16px 44px rgba(0,0,0,.6),0 0 0 5px rgba(242,193,78,.22)}\n/* the highlight pulses so it's easy to spot */\n.csg-ring.csp-ring{border-color:#E8A317}\n.csp-dot{position:fixed;z-index:63;width:16px;height:16px;border-radius:50%;background:#E8A317;border:2px solid #FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}\n@media (prefers-reduced-motion:no-preference){\n  .csg-ring.csp-ring{animation:cspPulse 1.4s ease-in-out infinite}\n  .csp-dot{animation:cspDot 1.4s ease-in-out infinite}\n  @keyframes cspPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,23,.55)}50%{box-shadow:0 0 0 9px rgba(232,163,23,0)}}\n  @keyframes cspDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}\n}\n";document.head.appendChild(st);
+const live=document.createElement('div');live.className='csg-live';live.setAttribute('aria-live','polite');document.body.appendChild(live);
+const say=t=>{live.textContent='';setTimeout(()=>{live.textContent=t},50)};
+
+/* ---------- progress, kept in this browser only ---------- */
+function blank(){return {v:1,on:true,created:now(),last:0,visits:0,screens:{},aiPath:'unknown',aiReply:false,byHand:{stores:0,prices:0,import:0},g:{},existing:false}}
+let G=null;try{G=JSON.parse(localStorage.getItem(KEYG)||'null')}catch(e){}
+if(!G||G.v!==1||typeof G.g!=='object'){
+  G=blank();
+  /* someone who already closed the welcome screen was using Cookshire before tips existed */
+  try{G.existing=localStorage.getItem('pantry-buddy-intro-seen')==='1'}catch(e){}
+}
+G.byHand=Object.assign({stores:0,prices:0,import:0},G.byHand||{});G.screens=G.screens||{};
+const save=()=>{if(window.__csSwap)return;try{localStorage.setItem(KEYG,JSON.stringify(G))}catch(e){}};
+const R=id=>G.g[id]||(G.g[id]={seen:0,done:false,off:false,snooze:0,notNow:0,gotIt:0,lastVisit:0,back:0,handAt:0});
+if(now()-(G.last||0)>VISIT_GAP)G.visits=(G.visits||0)+1;
+G.last=now();save();
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(now()-G.last>60e3){G.last=now();save()}},{passive:true,capture:true}));
+
+/* this visit */
+const V={auto:0,streak:0,paused:false,screenAt:now(),screen:null,typingAt:0,current:null,seenScreens:new Set(),ignore:false};
+const OVR={}; /* dev panel: pretend facts */
+
+/* ---------- words that depend on the layout ---------- */
+const PH={
+  helpMenu:()=>isPhone()?'the ⋯ menu':'Help in the menu bar',
+  budget:()=>isPhone()?'the budget pill at the top':'the budget panel at the top',
+  tabs:()=>isPhone()?'the tab bar at the bottom':'the tabs under the header'
+};
+const fill=t=>String(t==null?'':t).replace(/\{(\w+)\}/g,(m,k)=>PH[k]?PH[k]():m);
+
+/* ---------- facts the conditions can read ---------- */
+const money=el=>{const t=el&&el.textContent||'';return parseFloat(t.replace(/[^0-9.]/g,''))||0};
+const F={
+  layout:()=>isPhone()?'phone':'computer',
+  screen:()=>window.CUR,
+  visits:()=>G.visits,
+  daysSinceFirstUse:()=>Math.floor((now()-G.created)/DAY),
+  existing:()=>!!G.existing,
+  aiPath:()=>G.aiPath,
+  aiReplyPasted:()=>!!G.aiReply,
+  planSet:()=>!!(S().week&&S().week.set),
+  mealsPlanned:()=>A.plannedSlots().length,
+  overBudget:()=>{const t=money($('#bigTotal'));return t>0&&t>(+S().target||0)+0.004},
+  storesAdded:()=>(S().stores||[]).length,
+  myRecipeCount:()=>Object.keys((S().custom&&S().custom.recipes)||{}).length,
+  cookedCount:()=>Object.keys(S().cooked||{}).length+Object.keys(S().done||{}).length,
+  screenVisits:()=>G.screens[window.CUR]||0
+};
+const fact=k=>Object.prototype.hasOwnProperty.call(OVR,k)?OVR[k]:(F[k]?F[k]():undefined);
+function test(c){
+  const v=fact(c.fact);
+  if('is' in c&&v!==c.is)return false;
+  if('not' in c&&v===c.not)return false;
+  if('atLeast' in c&&!(v>=c.atLeast))return false;
+  if('atMost' in c&&!(v<=c.atMost))return false;
+  if('in' in c&&!c.in.includes(v))return false;
+  return true;
+}
+const whyNot=g=>{for(const c of g.when||[])if(!test(c))return `${c.fact} is ${JSON.stringify(fact(c.fact))}`;return ''};
+
+/* ---------- where guides point: one name per control, whichever copy is on screen ---------- */
+const ANCHORS={
+  'recipes.planBtn':()=>$('#planBtn'),
+  'cook.next':()=>$$(`#view-${window.CUR} [data-rx="cook"][aria-pressed="false"]`).find(vis),
+  'prices.copy':()=>$('#pcCopy'),'prices.paste':()=>$('#pcIn'),'prices.review':()=>$('#pcImp'),
+  'stores.copy':()=>$('#stCopy'),'stores.paste':()=>$('#stIn'),'stores.review':()=>$('#stRead'),'stores.add':()=>$('#stAdd'),
+  'import.copy':()=>$('#copyRecPrompt'),'import.paste':()=>$('#pasteTxt'),'import.read':()=>$('#readPaste')
+};
+const anchor=n=>{try{const el=n&&ANCHORS[n]&&ANCHORS[n]();return vis(el)?el:null}catch(e){return null}};
+/* where each "Did you know" card sits */
+const PAGES={
+  stores:{find:()=>$('#storesPanel'),place:c=>{const p=$('#storesPanel');p.insertBefore(c,p.firstChild)},
+    body:'The free version of ChatGPT, Claude or Gemini can find grocery stores near your ZIP code for you. Copy the request, paste it into the AI, then paste its answer back here.'},
+  prices:{find:()=>$('#pcTitle'),place:c=>{const t=$('#pcTitle');t.parentNode.insertBefore(c,t.nextSibling)},
+    body:'The free version of ChatGPT, Claude or Gemini can look up these prices for you. Copy the request, paste it into the AI, then paste its answer back here.'},
+  import:{find:()=>$('#pane-paste'),place:c=>{const p=$('#pane-paste');p.insertBefore(c,p.firstChild)},
+    body:'The free version of ChatGPT, Claude or Gemini can turn any recipe link into something Cookshire reads. Copy the prompt, paste it into the AI with the link, then paste its answer back here.'}
+};
+
+/* ---------- the guides ---------- */
+const ICON={
+  bulb:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  bag:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z M9 7a3 3 0 0 1 6 0 M9 13h6"/></svg>',
+  tag:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z M7.5 7.5h.01"/></svg>',
+  pot:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M2 10h2 M20 10h2 M9 6c0-1 1-1 1-2 M14 6c0-1 1-1 1-2"/></svg>'
+};
+const both=(ai,hand,eitherWay)=>()=>G.aiPath==='ai'?ai:G.aiPath==='byhand'?hand:eitherWay;
+const GUIDES=[
+  {id:'tour',title:'What Cookshire does',type:'tour',priority:90,screens:['plan','recipes'],
+    when:[{fact:'existing',is:true},{fact:'visits',atLeast:2}],
+    cards:[
+      {pic:'bag',title:'A week of meals that fits your budget',body:'Pick your cooking days. Cookshire plans the meals and trims the week until it fits what you want to spend.',go:'recipes'},
+      {pic:'tag',title:'Prices from your own stores',body:'Compare what this week costs at the stores you shop at, and see which one is cheapest. A free AI can look the prices up, or you can type them in.',go:'shopping'},
+      {pic:'pot',title:'Cook, then use up what\'s left',body:'Tick Cooked after you make a meal. Cookshire takes what it used out of your kitchen and suggests meals for the rest, so less goes to waste.',go:'plan'}
+    ]},
+  {id:'dyk-stores',title:'Did you know: free AI can find stores',type:'dyk',page:'stores',when:[{fact:'aiReplyPasted',is:false},{fact:'aiPath',not:'byhand'}]},
+  {id:'dyk-prices',title:'Did you know: free AI can check prices',type:'dyk',page:'prices',when:[{fact:'aiReplyPasted',is:false},{fact:'aiPath',not:'byhand'}]},
+  {id:'dyk-import',title:'Did you know: free AI can import recipes',type:'dyk',page:'import',when:[{fact:'aiReplyPasted',is:false},{fact:'aiPath',not:'byhand'}]},
+  {id:'budget',title:'Plan your week to fit your budget',type:'spotlight',priority:70,screens:['recipes'],anchor:'recipes.planBtn',
+    when:[{fact:'mealsPlanned',atLeast:1},{fact:'overBudget',is:true},{fact:'planSet',is:false}],
+    eyebrow:'Tip',title2:()=>{const t=money($('#bigTotal')),b=+S().target||0;return t>b?`You're $${(t-b).toFixed(2)} over your $${b.toFixed(0)} budget`:'Fit the week to your budget'},
+    body:'This swaps in meals that fit and keeps your favorites. Nothing is locked in until you set the plan.',primary:'Try it',doneOn:'plan-to-budget'},
+  {id:'free-ai',title:'Free AI works here',type:'walkthrough',priority:80,inTask:true,
+    stepsFor:p=>{
+      const P={prices:['prices.copy','prices.paste','prices.review','Review prices'],stores:['stores.copy','stores.paste','stores.review','Review stores'],import:['import.copy','import.paste','import.read','Read recipe']}[p]||['import.copy','import.paste','import.read','Read recipe'];
+      return [
+        {anchor:P[0],title:'Copied. Now open a free AI',body:'Open ChatGPT, Claude or Gemini in another tab or app. The free version works. Paste the request in and send it.'},
+        {title:'Copy its whole reply',body:'When the AI answers, copy everything it wrote, then come back to Cookshire.'},
+        {anchor:P[1],title:'Paste it here',body:`Paste the reply in this box, then tap ${P[3]}. You'll check everything before it's saved.`}
+      ]}},
+  {id:'import',title:'Import your first recipe',type:'walkthrough',priority:60,screens:['import'],
+    when:[{fact:'myRecipeCount',is:0},{fact:'screenVisits',atLeast:2}],
+    steps:()=>[
+      {anchor:'import.paste',title:both('Start with your AI','Paste the recipe','Two ways to bring one in')(),
+        body:both('Copy the prompt below, paste it into ChatGPT, Claude or Gemini with the recipe link, then paste its reply here.','Copy the ingredients and steps from the recipe page and paste them here. Cookshire reads plain recipe text too.','Paste a RECIPE reply from any free AI, or just paste the recipe text from the website. Cookshire reads both.')()},
+      {anchor:'import.read',title:'Read it',body:'Tap Read recipe. Cookshire matches each ingredient to the grocery list and estimates amounts it can\'t convert exactly.'},
+      {title:'Check, then save',body:'Look over the ingredients, change anything that looks off, and save. The recipe goes into your Library under My recipes.'}
+    ],doneOn:'recipe-saved'},
+  {id:'cook',title:'Cooking updates your pantry',type:'hotspot',screens:['plan','recipes'],anchor:'cook.next',
+    when:[{fact:'planSet',is:true},{fact:'cookedCount',is:0}],
+    eyebrow:'Tip',title2:()=>'Tick this after you cook',
+    body:'Cookshire takes what the recipe used out of what you have, then suggests meals for what\'s left so less goes to waste.',doneOn:'cooked'}
+];
+const GI=Object.fromEntries(GUIDES.map(g=>[g.id,g]));
+
+/* ---------- rules: is now a good moment? ---------- */
+const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&now()-V.typingAt<2500};
+document.addEventListener('keydown',()=>{V.typingAt=now()},true);
+function busy(){
+  if($('dialog[open]'))return 'a dialog is open';
+  const sh=$('#psheet');if(sh&&!sh.hidden)return 'the budget sheet is open';
+  const hm=$('#helpMenu');if(hm&&vis(hm)&&!hm.hidden&&hm.getAttribute('aria-hidden')!=='true'&&hm.closest('[hidden]')===null&&getComputedStyle(hm).display!=='none'&&hm.offsetHeight>40)return 'the help menu is open';
+  const pm=$('#pmore');if(pm&&!pm.hidden)return 'the ⋯ menu is open';
+  if(typing())return 'typing';
+  return '';
+}
+function eligible(g,why){
+  const r=R(g.id);
+  if(inPractice())return why?'the practice week is running':false;
+  if(G.practiced&&['tour','budget','cook'].includes(g.id))return why?'the practice week covered it (still in Help → Interactive guides)':false;
+  if(!G.on)return why?'tips are off':false;
+  if(r.done)return why?'done':false;
+  if(r.off)return why?'turned off ("Don\'t show this")':false;
+  if(r.snooze>now())return why?'snoozed until '+new Date(r.snooze).toLocaleDateString():false;
+  if(g.screens&&!g.screens.includes(window.CUR))return why?'not on this screen':false;
+  if(g.after){const p=R(g.after.guide);if(!p.done&&!p.seen)return why?'waiting for '+g.after.guide:false;
+    if(g.after.wait==='nextVisit'&&p.lastVisit>=G.visits)return why?'waits for the next visit':false;
+    if(g.after.wait==='24h'&&now()-(p.lastAt||0)<DAY)return why?'waits 24 hours':false}
+  const w=whyNot(g);if(w)return why?w:false;
+  return why?'ready':true;
+}
+function goodMoment(why){
+  if(V.ignore)return why?'ignoring rules (dev)':true;
+  if(V.current)return why?'another tip is showing':false;
+  if(V.paused)return why?'paused after 2 dismissals in a row':false;
+  if(V.auto>=1)return why?'one automatic tip per visit already shown':false;
+  if(now()-V.screenAt<3000)return why?'just changed screens':false;
+  const b=busy();if(b)return why?b:false;
+  return why?'ok':true;
+}
+
+/* ---------- drawing ---------- */
+const btn=(cls,label,act)=>`<button type="button" class="${cls}" data-csg="${act}">${esc(label)}</button>`;
+let REPOS=null;
+function track(fn){REPOS=fn;fn()}
+let rafPending=false;
+const reposition=()=>{if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;try{if(REPOS)REPOS();placeDots()}catch(e){}})};
+window.addEventListener('scroll',reposition,{passive:true});window.addEventListener('resize',reposition);
+
+function placeCard(card,target,prefer){
+  const arrow=card.querySelector('.csg-arrow');
+  const r=target?target.getBoundingClientRect():null,W=innerWidth,H=innerHeight;
+  card.style.top=card.style.bottom=card.style.left='';
+  if(isPhone()){
+    card.style.bottom='calc(var(--ptabs,68px) + var(--psafe,0px) + 12px)';
+    if(arrow){
+      const cr=card.getBoundingClientRect();
+      if(r&&r.bottom<cr.top-4&&cr.top-r.bottom<90){arrow.hidden=false;arrow.className='csg-arrow';arrow.style.top='-8px';arrow.style.bottom='';
+        arrow.style.left=Math.max(16,Math.min(cr.width-30,r.left+r.width/2-cr.left-7))+'px'}
+      else arrow.hidden=true;
+    }
+    return;
+  }
+  const cw=card.offsetWidth,ch=card.offsetHeight;
+  if(!r){card.style.left=Math.round((W-cw)/2)+'px';card.style.top=Math.round((H-ch)/2)+'px';if(arrow)arrow.hidden=true;return}
+  let left,top,side='below';
+  const fitsR=r.right+16+cw<W-8,fitsL=r.left-16-cw>8;
+  if((prefer==='right'&&fitsR)||(prefer==='left'&&!fitsL&&fitsR)){left=r.right+16;top=Math.max(8,Math.min(H-ch-8,r.top+Math.min(r.height,ch)/2-ch/2+(r.height>ch?0:0)));side='right'}
+  else if((prefer==='left'&&fitsL)||(prefer==='right'&&fitsL)){left=r.left-16-cw;top=Math.max(8,Math.min(H-ch-8,r.top+Math.min(r.height,ch)/2-ch/2));side='left'}
+  else{left=Math.max(12,Math.min(W-cw-12,r.left+r.width/2-cw/2));top=r.bottom+14;
+    if(top+ch>H-8&&r.top-14-ch>8){top=r.top-14-ch;side='above'}}
+  card.style.left=Math.round(left)+'px';card.style.top=Math.round(top)+'px';
+  if(arrow){arrow.hidden=false;
+    if(side==='right'){arrow.className='csg-arrow left';arrow.style.left='-8px';arrow.style.top=Math.max(14,Math.min(ch-28,r.top+Math.min(r.height,ch)/2-top-7))+'px';arrow.style.bottom=''}
+    else if(side==='left'){arrow.className='csg-arrow right';arrow.style.left=(cw-7)+'px';arrow.style.top=Math.max(14,Math.min(ch-28,r.top+Math.min(r.height,ch)/2-top-7))+'px';arrow.style.bottom=''}
+    else{arrow.className='csg-arrow'+(side==='above'?' down':'');arrow.style.left=Math.max(16,Math.min(cw-30,r.left+r.width/2-left-7))+'px';
+      if(side==='above'){arrow.style.top='';arrow.style.bottom='-8px'}else{arrow.style.top='-8px';arrow.style.bottom=''}}}
+}
+function ring(target,shade){const d=document.createElement('div');d.className='csg-ring'+(shade?' shade':'');document.body.appendChild(d);
+  const fit=()=>{const r=target.getBoundingClientRect(),cs=getComputedStyle(target.__u?target.__u[0]:target);d.style.left=(r.left-5)+'px';d.style.top=(r.top-5)+'px';d.style.width=(r.width+10)+'px';d.style.height=(r.height+10)+'px';
+    d.style.borderRadius=(parseFloat(cs.borderTopLeftRadius)>=r.height/2?999:(parseFloat(cs.borderTopLeftRadius)||10)+5)+'px'};
+  fit();return {el:d,fit}}
+function scrims(target,onClick){
+  /* four clear click-catchers around the control; the dimming itself is the ring's shadow, so the hole keeps the control's rounded shape */
+  const parts=[0,1,2,3].map(()=>{const d=document.createElement('div');d.className='csg-scrim';d.addEventListener('click',onClick);document.body.appendChild(d);return d});
+  const fit=()=>{const r=target.getBoundingClientRect(),p=6,W=innerWidth,H=innerHeight,L=Math.max(0,r.left-p),T=Math.max(0,r.top-p),Rr=Math.min(W,r.right+p),B=Math.min(H,r.bottom+p);
+    const set=(d,x,y,w,h)=>{d.style.left=x+'px';d.style.top=y+'px';d.style.width=Math.max(0,w)+'px';d.style.height=Math.max(0,h)+'px'};
+    set(parts[0],0,0,W,T);set(parts[1],0,B,W,H-B);set(parts[2],0,T,L,B-T);set(parts[3],Rr,T,W-Rr,B-T)};
+  fit();return {els:parts,fit}}
+function cardHTML(o){
+  return `<span class="csg-arrow" aria-hidden="true"></span>
+    ${o.head?`<div class="csg-head"><p class="csg-ey">${esc(o.eyebrow||'Tip')}</p>${o.head}</div>`:`<p class="csg-ey">${esc(o.eyebrow||'Tip')}</p>`}
+    ${o.prog||''}<h2 class="csg-ti" id="csgT">${esc(fill(o.title))}</h2><p class="csg-bd">${esc(fill(o.body))}</p><div class="csg-row">${o.buttons}</div>`;
+}
+function newCard(manual){
+  const c=document.createElement('div');c.className='csg-card';c.setAttribute('role','dialog');c.setAttribute('aria-labelledby','csgT');c.tabIndex=-1;
+  document.body.appendChild(c);return c;
+}
+
+/* ---------- running one guide ---------- */
+function finish(how,opts){
+  const cur=V.current;if(!cur)return;V.current=null;REPOS=null;document.documentElement.classList.remove('csg-pad');
+  (cur.parts||[]).forEach(p=>p&&p.remove());
+  const r=R(cur.g.id);r.lastVisit=G.visits;r.lastAt=now();
+  if(how==='done'||how==='gotit')r.done=how==='done'?true:r.done;
+  if(how==='gotit'){r.gotIt++;if(cur.g.type!=='hotspot')r.done=true}
+  if(how==='off')r.off=true;
+  if(how==='notnow'){r.notNow++;r.snooze=now()+3*DAY;if(r.notNow>=3)r.off=true}
+  if(how==='notnow'||how==='off'||how==='skip'){V.streak++;if(V.streak>=2)V.paused=true}else V.streak=0;
+  save();
+  if(cur.back&&cur.back.isConnected&&cur.manual)try{cur.back.focus({preventScroll:true})}catch(e){}
+  if(opts&&opts.then)opts.then();
+  renderSettings();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.current){e.stopPropagation();finish(V.current.g.type==='walkthrough'?'skip':'notnow')}},true);
+function begin(g,o){
+  o=o||{};const r=R(g.id);r.seen++;r.lastVisit=G.visits;r.lastAt=now();if(!o.manual&&!g.inTask)V.auto++;save();
+  V.current={g,parts:[],manual:!!o.manual,back:document.activeElement};
+}
+const focusIf=(el,manual)=>{if(manual)setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},30)};
+
+function runSpotlight(g,o){
+  const t=anchor(g.anchor);if(!t)return false;
+  t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'});
+  begin(g,o);
+  setTimeout(()=>{
+    if(!V.current||V.current.g!==g)return;
+    const sc=scrims(t,()=>finish('notnow')),rg=ring(t,true),c=newCard();
+    c.innerHTML=cardHTML({eyebrow:g.eyebrow,title:g.title2?g.title2():g.title,body:g.body,
+      buttons:btn('btn sm pri',g.primary||'Got it','primary')+btn('btn sm','Not now','notnow')+'<span class="csg-sp"></span>'+btn('csg-lnk sm',"Don't show this",'off')});
+    V.current.parts.push(...sc.els,rg.el,c);V.current.target=t;
+    c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;
+      if(a==='primary'){finish('done',{then:()=>t.click()})}else finish(a)});
+    track(()=>{if(!t.isConnected){finish('skip');return}sc.fit();rg.fit();placeCard(c,t,'right')});
+    say(fill((g.title2?g.title2():g.title)+'. '+g.body));focusIf(c,o.manual);
+  },reduced()?0:350);
+  return true;
+}
+function runWalk(g,o){
+  document.documentElement.classList.add('csg-pad');
+  const steps=(g.stepsFor?g.stepsFor(o.page):g.steps()).filter(s=>!s.anchor||anchor(s.anchor)||!s.needs);
+  if(!steps.length){document.documentElement.classList.remove('csg-pad');return false}
+  begin(g,o);let i=0;const c=newCard();V.current.parts.push(c);let rg=null;
+  const draw=()=>{
+    if(rg){rg.el.remove();rg=null}
+    const s=steps[i],t=s.anchor?anchor(s.anchor):null;
+    if(t){const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-(isPhone()?320:40)){if(isPhone())scrollBy(0,r.top-90);else t.scrollIntoView({block:'center'})}rg=ring(t);V.current.parts.push(rg.el)}
+    const prog=`<div class="csg-prog" aria-hidden="true">${steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`;
+    c.innerHTML=cardHTML({eyebrow:`${g.title} · Step ${i+1} of ${steps.length}`,head:btn('csg-lnk','Skip','skip'),prog,title:s.title,body:s.body,
+      buttons:'<span class="csg-sp"></span>'+(i?btn('btn sm','Back','back'):'')+btn('btn sm pri',i===steps.length-1?'Done':'Next','next')});
+    track(()=>{const tt=s.anchor?anchor(s.anchor):null;if(rg&&tt)rg.fit();placeCard(c,tt)});
+    say(fill(s.title+'. '+s.body));if(o.manual||g.inTask)focusIf(c,true);
+  };
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;
+    if(a==='next'){if(i<steps.length-1){i++;draw()}else finish('gotit')}
+    else if(a==='back'){if(i>0){i--;draw()}}
+    else finish('skip')});
+  draw();return true;
+}
+function runTour(g,o){
+  begin(g,o);let i=0;
+  const sc=document.createElement('div');sc.className='csg-full';sc.addEventListener('click',()=>finish('skip'));
+  const c=document.createElement('div');c.className='csg-tour';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-labelledby','csgT');c.tabIndex=-1;
+  document.body.append(sc,c);V.current.parts.push(sc,c);
+  const draw=()=>{const k=g.cards[i],last=i===g.cards.length-1;
+    c.innerHTML=`<p class="csg-ey">${esc(g.title)} · ${i+1} of ${g.cards.length}</p><div class="csg-pic">${ICON[k.pic]}</div>
+      <h2 class="csg-ti" id="csgT">${esc(k.title)}</h2><p class="csg-bd">${esc(fill(k.body))}</p>
+      <div class="csg-dots" aria-hidden="true">${g.cards.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+      <div class="csg-two">${btn('btn','Show me','show')}${btn('btn pri',last?'Start planning':'Next','next')}</div>
+      ${btn('csg-lnk','Skip the tour','skip')}`;
+    focusIf(c,true)};
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg,k=g.cards[i];
+    if(a==='next'){if(i<g.cards.length-1){i++;draw()}else finish('done')}
+    else if(a==='show'){finish('done',{then:()=>{if(window.CUR!==k.go)A.go(k.go);if(k.go==='shopping'&&isPhone())setTimeout(()=>{const p=$('[data-ps="prices"]');if(p)p.click()},400)}})}
+    else finish('skip')});
+  draw();return true;
+}
+function openHotTip(g,t,manual){
+  if(V.current)return;begin(g,{manual:true});
+  const c=newCard();V.current.parts.push(c);
+  c.innerHTML=cardHTML({eyebrow:g.eyebrow,title:g.title2(),body:g.body,buttons:btn('btn sm pri','Got it','gotit')+'<span class="csg-sp"></span>'+btn('csg-lnk sm',"Don't show this",'off')});
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(b)finish(b.dataset.csg)});
+  track(()=>{const tt=anchor(g.anchor)||t;placeCard(c,tt)});
+  say(fill(g.title2()+'. '+g.body));focusIf(c,true);
+}
+
+/* hotspots: a pulsing dot on the control, nothing interrupts until it's tapped */
+const DOTS={};
+function placeDots(){
+  GUIDES.filter(g=>g.type==='hotspot').forEach(g=>{
+    const want=eligible(g)&&!R(g.id).gotIt&&!(V.current&&V.current.g===g),t=want?anchor(g.anchor):null;
+    let d=DOTS[g.id];
+    if(!t){if(d){d.remove();delete DOTS[g.id]}return}
+    if(!d){d=DOTS[g.id]=document.createElement('button');d.type='button';d.className='csg-dot';d.setAttribute('aria-label','Tip: '+g.title);
+      d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openHotTip(g,anchor(g.anchor),true);placeDots()});document.body.appendChild(d)}
+    const r=t.getBoundingClientRect();d.style.left=(r.right-18)+'px';d.style.top=(r.top-12)+'px';
+    const top=document.elementFromPoint(Math.min(innerWidth-1,r.right-6),Math.max(0,r.top+4));
+    d.hidden=!(r.bottom>0&&r.top<innerHeight)||(top&&!t.contains(top)&&top!==d&&!d.contains(top)&&top.closest('#pbar,#ptabs,.appnav'));
+  });
+}
+
+/* "Did you know" cards sit inside their page */
+const DYK={};
+function dykCard(g){
+  const c=document.createElement('div');c.className='csg-dyk';c.setAttribute('role','note');c.setAttribute('aria-label','Did you know');
+  c.innerHTML=`<div class="csg-dh"><div class="csg-ic">${ICON.bulb}</div><div class="csg-tx"><p class="csg-ti">Did you know?</p><p class="csg-bd">${esc(PAGES[g.page].body)}</p></div>
+    <button type="button" class="csg-x" data-csg="gotit" aria-label="Close">${ICON.x}</button></div>
+    <div class="csg-row" style="margin:0">${btn('btn sm pri','Show me','show')}${btn('btn sm','Got it','gotit')}${btn('csg-lnk',"I'll type it in",'byhand')}</div>`;
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg,r=R(g.id);
+    if(a==='gotit'){r.gotIt++;r.handAt=G.byHand[g.page];r.lastAt=now();save();removeDyk(g.id);renderSettings();return}
+    if(a==='byhand'){G.aiPath='byhand';['dyk-stores','dyk-prices','dyk-import'].forEach(id=>{R(id).done=true;removeDyk(id)});save();renderSettings();return}
+    if(a==='show'){r.gotIt++;r.handAt=G.byHand[g.page];save();removeDyk(g.id);
+      if(g.page==='import'&&!R('import').done)start('import',{manual:true});
+      else start('free-ai',{manual:true,page:g.page,demo:true});renderSettings()}});
+  return c;
+}
+function removeDyk(id){const c=DYK[id];if(c){c.remove();delete DYK[id]}}
+function dykWanted(g){
+  if(!eligible(g))return false;const r=R(g.id);
+  if(!r.gotIt)return true;
+  return r.back<2&&G.byHand[g.page]-r.handAt>=3;
+}
+function syncDyk(){
+  GUIDES.filter(g=>g.type==='dyk').forEach(g=>{
+    const P=PAGES[g.page],host=P.find();
+    if(!dykWanted(g)||!host||(V.current&&V.current.g.type==='walkthrough')){removeDyk(g.id);return}
+    if(DYK[g.id]&&DYK[g.id].isConnected)return;
+    if(!vis(host))return;
+    const r=R(g.id);if(r.gotIt)r.back++;r.seen++;r.lastVisit=G.visits;save();
+    const c=dykCard(g);DYK[g.id]=c;P.place(c);
+  });
+}
+
+/* after the first Cooked tick: say what actually came out of the kitchen */
+function cookedNote(doneKey){
+  const d=(S().done||{})[doneKey];if(!d)return;
+  const rx=A.Rx(d.id),kit=A.KIT(),used=[];
+  (d.used||[]).forEach(u=>{const e=kit.find(x=>x.id===u.eid);const it=e&&e.k&&A.I(e.k);if(it)used.push(`${A.fmtN(u.amt)} ${it.u} ${it.n.toLowerCase()}`.replace(/\s+/g,' '))});
+  const list=used.length>3?used.slice(0,3).join(', ')+` and ${used.length-3} more`:used.length>1?used.slice(0,-1).join(', ')+' and '+used.at(-1):used[0];
+  const body=used.length?`Took ${list} out of what you have. Recipes will suggest meals for what's left.`
+    :'Nothing came out of What I already have yet, because it\'s empty. Tick items as you shop, or tap "I bought everything on the list", and Cookshire will track what\'s left after you cook.';
+  try{A.setStatus('')}catch(e){}
+  const n=document.createElement('div');n.className='csg-note';n.setAttribute('role','status');
+  n.innerHTML=`<p class="csg-nt">Cooked ${esc(rx?rx.n:'your meal')}</p><p class="csg-nb">${esc(body)}</p><div class="csg-row">${btn('csg-lnk','Undo','undo')}${used.length?btn('csg-lnk',"Meals for what's left",'left'):btn('csg-lnk','Go to Shopping','shop')}<span class="csg-sp"></span>${btn('csg-lnk','Close','close')}</div>`;
+  document.body.appendChild(n);
+  const k=doneKey,day=+k.slice(0,-1),slot=k.slice(-1);
+  const kill=()=>{n.remove();clearTimeout(n._t)};n._t=setTimeout(kill,14000);
+  n.addEventListener('click',e=>{const b=e.target.closest('[data-csg]');if(!b)return;const a=b.dataset.csg;kill();
+    if(a==='undo'){const u=$(`[data-rx="cook"][data-i="${day}"][data-t="${slot}"]`);if(u)u.click()}
+    if(a==='left'){A.go('library');setTimeout(()=>{const h=$('#dfHave');if(h&&!h.checked){h.checked=true;h.dispatchEvent(new Event('change',{bubbles:true}))}},300)}
+    if(a==='shop')A.go('shopping')});
+  R('cook').done=true;save();
+}
+
+/* ---------- start a guide ---------- */
+function start(id,o){
+  o=o||{};const g=GI[id];if(!g||V.current)return false;
+  if(!o.manual&&!eligible(g))return false;
+  if(o.manual&&!o.moved&&(g.type==='walkthrough'||g.type==='spotlight')&&g.screens&&g.screens.indexOf(window.CUR)<0){
+    A.go(g.screens[0]);setTimeout(()=>start(id,Object.assign({},o,{moved:true})),500);return true}
+  try{
+    if(g.type==='tour')return runTour(g,o);
+    if(g.type==='spotlight')return runSpotlight(g,o);
+    if(g.type==='walkthrough')return runWalk(g,o);
+    if(g.type==='hotspot'){const t=anchor(g.anchor);if(!t){if(o.manual){A.go('plan');setTimeout(()=>{const t2=anchor(g.anchor);if(t2)openHotTip(g,t2,true)},500)}return false}
+      if(o.manual)openHotTip(g,t,true);return true}
+    if(g.type==='dyk'){const r=R(id);r.done=false;r.off=false;r.gotIt=0;r.back=0;save();const scr={stores:'settings',prices:'shopping',import:'import'}[g.page];
+      if(scr==='settings'&&isPhone())location.hash='#/settings/stores';else A.go(scr);
+      if(g.page==='prices'&&isPhone())setTimeout(()=>{const p=$('[data-ps="prices"]');if(p)p.click()},400);setTimeout(tick,700);return true}
+  }catch(e){console.error('Cookshire Guide',e);finish('skip')}
+  return false;
+}
+
+/* ---------- what happened in the app ---------- */
+const snap={cooked:null,done:null,planSet:null,recipes:null};
+function remember(){snap.cooked=F.cookedCount();snap.done=Object.keys(S().done||{});snap.planSet=F.planSet();snap.recipes=F.myRecipeCount()}
+function event(name,detail){
+  detail=detail||{};
+  GUIDES.forEach(g=>{if(g.doneOn===name){R(g.id).done=true;if(V.current&&V.current.g===g)finish('done')}});
+  if(name==='ai-copy'&&!G.aiReply&&G.on){const r=R('free-ai');if(!r.seen&&!r.off&&!V.current)setTimeout(()=>start('free-ai',{page:detail.page}),250)}
+  if(name==='ai-reply'){G.aiReply=true;G.aiPath='ai';R('free-ai').done=true;['dyk-stores','dyk-prices','dyk-import'].forEach(id=>{R(id).done=true;removeDyk(id)});
+    if(V.current&&V.current.g.type==='walkthrough')finish('done')}
+  if(name==='by-hand'&&detail.page){G.byHand[detail.page]=(G.byHand[detail.page]||0)+1}
+  save();renderSettings();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('button,a');if(!t)return;
+  const id=t.id,val=s=>(($(s)||{}).value||'').trim();
+  if(id==='pcCopy')event('ai-copy',{page:'prices'});
+  else if(id==='stCopy')event('ai-copy',{page:'stores'});
+  else if(id==='copyRecPrompt'||t.dataset.ed==='linkprompt')event('ai-copy',{page:'import'});
+  else if(id==='pcImp'&&val('#pcIn'))event('ai-reply',{page:'prices'});
+  else if(id==='stRead'&&val('#stIn'))event('ai-reply',{page:'stores'});
+  else if(id==='readPaste'){const v=val('#pasteTxt');if(/^\s*RECIPE\s*$/m.test(v))event('ai-reply',{page:'import'});else if(v)event('by-hand',{page:'import'})}
+  else if(id==='stAdd'&&val('#stName'))event('by-hand',{page:'stores'});
+  else if(id==='planBtn')event('plan-to-budget');
+  setTimeout(tick,120);
+},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id&&t.id.startsWith('pr-')&&t.value!=='')event('by-hand',{page:'prices'})},true);
+
+/* ---------- the loop: look for a guide that fits right now ---------- */
+function tick(){
+  try{
+    if(inPractice()){['dyk-stores','dyk-prices','dyk-import'].forEach(removeDyk);placeDots();return}
+    const cur=window.CUR;
+    if(cur!==V.screen){V.screen=cur;V.screenAt=now();if(cur&&!V.seenScreens.has(cur)){V.seenScreens.add(cur);G.screens[cur]=(G.screens[cur]||0)+1;save()}}
+    /* state changes the app made */
+    const ck=F.cookedCount(),ps=F.planSet(),rc=F.myRecipeCount();
+    if(snap.cooked!==null){
+      if(ck>snap.cooked){const fresh=Object.keys(S().done||{}).find(k=>!snap.done.includes(k));const first=!R('cook').done;event('cooked');if(first&&fresh&&G.on)setTimeout(()=>cookedNote(fresh),200)}
+      if(ps&&!snap.planSet)event('plan-set');
+      if(rc>snap.recipes)event('recipe-saved');
+    }
+    remember();
+    syncDyk();placeDots();
+    if(V.current){if(V.current.target&&!V.current.target.isConnected)finish('skip');return}
+    if(!goodMoment())return;
+    const pick=GUIDES.filter(g=>['tour','spotlight','walkthrough'].includes(g.type)&&!g.inTask&&eligible(g)).sort((a,b)=>(b.priority||0)-(a.priority||0)||(R(a.id).seen-R(b.id).seen))[0];
+    if(pick)start(pick.id);
+  }catch(e){console.error('Cookshire Guide',e)}
+}
+window.addEventListener('hashchange',()=>{V.screenAt=now();setTimeout(tick,50)});
+setInterval(tick,1500);
+
+/* new users choose how to start on the welcome screen (practice week, video, or skip): no automatic tour */
+
+/* ---------- Settings → Tips: just the on/off switch ---------- */
+const STATE_LABEL=g=>{const r=R(g.id);return r.done?'Done':r.off?'Off':r.snooze>now()?'Later':r.gotIt?'Seen':r.seen?'Seen':'Not yet'};
+const listGuides=()=>GUIDES.filter(g=>g.type!=='dyk'||g.id==='dyk-prices');
+const labelOf=g=>g.type==='dyk'?'Did you know: free AI can do this':g.title;
+function summary(){const gs=listGuides();const n=gs.filter(g=>R(g.id).done||R(g.id).gotIt).length;return `${G.on?'On':'Off'} · ${n} of ${gs.length} guides seen`}
+let card=null;
+function renderSettings(){
+  renderPane();
+  const host=$('#view-settings');if(!host)return;
+  if(!card){card=document.createElement('section');card.className='card mine';card.id='tipsCard';card.setAttribute('aria-labelledby','tipsTitle');
+    const dc=$('#dataCard');if(dc&&dc.parentNode===host)host.insertBefore(card,dc);else host.appendChild(card);
+    card.addEventListener('change',e=>{if(e.target.id==='csgOn')setOn(e.target.checked)});
+  }
+  const hadFocus=document.activeElement&&document.activeElement.id==='csgOn';
+  card.innerHTML=`<h3 id="tipsTitle" style="font-size:20px;margin:0">Interactive guides</h3>
+    <p class="hint" style="margin:0">Guides that point at the real buttons in the app and show up when they're useful, like how a free AI can save you typing. Progress stays in this browser and is included in your backups. To replay one, open Interactive guides in ${esc(fill('{helpMenu}'))}.</p>
+    <label class="csg-set"><span><b>Show guides when they're useful</b><small>${esc(summary())}</small></span><input type="checkbox" role="switch" class="csg-sw" id="csgOn"${G.on?' checked':''}></label>`;
+  if(hadFocus)$('#csgOn').focus();
+}
+function setOn(on){G.on=on;save();if(!G.on){finish('skip');GUIDES.forEach(g=>removeDyk(g.id))}placeDots();renderSettings()}
+function resetTips(){const keep={on:G.on,existing:G.existing,created:G.created,visits:G.visits,screens:G.screens};G=Object.assign(blank(),keep);save();V.auto=0;V.paused=false;V.streak=0;renderSettings()}
+
+/* ---------- Help → Tips: replay any tip (the app's help panel shows this pane) ---------- */
+function paneHTML(){
+  return `<p>Guides that point at the real buttons in the app, step by step. They show up on their own when they're useful, and you can replay any of them here.${G.on?'':' They\'re turned off in Settings, but you can still replay them here.'}</p>
+    <div class="csg-list" id="csgPane">${listGuides().map(g=>`<div class="csg-li"><span>${esc(labelOf(g))}</span><span class="csg-tag">${STATE_LABEL(g)}</span><button type="button" class="csg-lnk" data-csgp="${g.id}" aria-label="Show me: ${esc(labelOf(g))}">Show me</button></div>`).join('')}</div>
+    <p class="csg-pacts"><button type="button" class="btn sm" data-csgp="reset">Reset guides</button><span class="csg-pmsg" aria-live="polite"></span></p>`;
+}
+function renderPane(){const p=$('#csgPane');if(!p)return;const host=p.parentNode;const f=document.activeElement&&host.contains(document.activeElement)?document.activeElement.dataset.csgp:null;
+  host.innerHTML=paneHTML();if(f){const b=host.querySelector(`[data-csgp="${f}"]`);if(b)b.focus()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-csgp]');if(!b)return;const a=b.dataset.csgp;
+  if(a==='practice'){const dlg=b.closest('dialog');if(dlg&&dlg.open)dlg.close();setTimeout(practiceStart,200);return}
+  if(a==='reset'){resetTips();const m=$('.csg-pmsg');if(m)m.textContent='Guides reset. They\'ll show again when they\'re useful.';return}
+  const dlg=b.closest('dialog');if(dlg&&dlg.open)dlg.close();
+  setTimeout(()=>start(a,{manual:true}),dlg?250:0)});
+renderSettings();
+
+/* ---------- dev site only: see why each guide is or isn't showing ---------- */
+if(DEV){
+  const b=document.createElement('button');b.type='button';b.className='csg-dbgbtn';b.textContent='Guides';b.setAttribute('aria-expanded','false');
+  const p=document.createElement('div');p.className='csg-dbg';p.hidden=true;p.setAttribute('role','region');p.setAttribute('aria-label','Guide debug panel');
+  document.body.append(b,p);
+  const raw=GUIDES.filter(g=>/[ⓘ⋯]/.test(JSON.stringify(g,(k,v)=>typeof v==='function'?String(v()):v))).map(g=>g.id);
+  const FAKE=[['overBudget','bool'],['planSet','bool'],['aiReplyPasted','bool'],['existing','bool'],['cookedCount','zero'],['myRecipeCount','zero'],['visits','num']];
+  const draw=()=>{if(p.hidden)return;
+    p.innerHTML=`<h4>Guides · visit ${G.visits} · screen ${esc(window.CUR)} · aiPath ${esc(G.aiPath)}</h4>
+      <p>Right now: <b>${esc(goodMoment(true))}</b>${raw.length?` · <span class="no">raw ⓘ/⋯ in: ${raw.join(', ')}</span>`:''}</p>
+      <table>${GUIDES.map(g=>{const w=eligible(g,true);return `<tr><td><b>${esc(g.id)}</b><br><small>${esc(g.type)}</small></td><td class="${w==='ready'?'ok':'no'}">${esc(w)}</td><td><button data-d="show:${g.id}">Show now</button></td></tr>`}).join('')}</table>
+      <h4>Pretend</h4>${FAKE.map(([k,t])=>`<label style="display:inline-flex;gap:4px;margin:2px 8px 2px 0">${k} <select data-f="${k}" data-t="${t}"><option value="">real (${esc(JSON.stringify(F[k]()))})</option>${t==='bool'?'<option>true</option><option>false</option>':t==='zero'?'<option>0</option><option>1</option>':'<option>1</option><option>2</option><option>5</option>'}</select></label>`).join('')}
+      <p><label><input type="checkbox" data-d="ignore"${V.ignore?' checked':''}> Ignore timing rules (one per visit, quiet periods)</label></p>
+      <p><button data-d="reset">Reset all tip progress</button> <button data-d="newvisit">Start a new visit</button> <button data-d="close">Close</button></p>`;
+    p.querySelectorAll('select[data-f]').forEach(s=>{const k=s.dataset.f;if(k in OVR)s.value=String(OVR[k])})};
+  b.addEventListener('click',()=>{p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden));draw()});
+  p.addEventListener('change',e=>{const s=e.target;if(s.dataset.f){const k=s.dataset.f;if(s.value==='')delete OVR[k];else OVR[k]=s.dataset.t==='bool'?s.value==='true':+s.value;draw();tick()}
+    if(s.dataset.d==='ignore'){V.ignore=s.checked;draw()}});
+  p.addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t||t.tagName==='INPUT')return;const a=t.dataset.d;
+    if(a.startsWith('show:')){p.hidden=true;b.setAttribute('aria-expanded','false');finish('skip');start(a.slice(5),{manual:true});return}
+    if(a==='reset'){G=Object.assign(blank(),{existing:G.existing});save();V.auto=0;V.paused=false;V.streak=0;GUIDES.forEach(g=>removeDyk(g.id));renderSettings()}
+    if(a==='newvisit'){G.visits++;V.auto=0;V.paused=false;V.streak=0;V.seenScreens.clear();save()}
+    if(a==='close'){p.hidden=true;b.setAttribute('aria-expanded','false');return}
+    draw()});
+  setInterval(draw,2000);
+}
+
+/* ---------- Practice week: plan a made-up family's week, with steps that teach the workflow ----------
+   The person's own data is set aside under one holding key before practice starts and written back
+   exactly as it was when they finish or leave. Nothing here is sent anywhere.
+   Plan: claude/cookshire-practice-week.md in the project. */
+const PK='cookshire-practice-v1',PSAVED='cookshire-practice-saved',PTAB='cookshire-practice-tab';
+const PKEYS=['grocery-planner-v1','grocery-planner-photos','cookshire-guide-v1'];
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}};
+let PR=null;try{PR=JSON.parse(lsGet(PK)||'null')}catch(e){PR=null}
+if(PR&&!PR.on)PR=null;
+const inPractice=()=>!!(PR&&PR.on);
+const ssGet=()=>{try{return sessionStorage.getItem(PTAB)}catch(e){return null}};
+const ssSet=v=>{try{sessionStorage.setItem(PTAB,v)}catch(e){}};
+const prSave=()=>{if(PR)lsSet(PK,JSON.stringify(PR))};
+const RIVERA_BUDGET=70;
+const STORE_A='Corner Market',STORE_B='ValuMart',RIVERA_ZIP='35203';
+
+function riveraData(){
+  return {adults:1,kids:0,port:1,target:100,left:true,box:false,boxPick:[],have:{},prices:{},cui:[],diet:[],av:{},custom:{recipes:{},items:{}},
+    stores:[],sp:{},spn:{},pm:{},meta:{lastExport:null,practice:true},zip:'',ps:'',tier:'budget',
+    days:[{c:0,h:1,g:0,b:'pancakes',l:'grilled',d:'tenders'},{c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'friedrice'},{c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'joes'},
+      {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'bowls'},{c:1,h:0,g:0,b:'oatmeal',l:'leftl',d:'bfd'},{c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},{c:0,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}],
+    done:{},pantry:{},week:{set:false,setOn:null,shopped:null},
+    kitchen:[{id:'kt_pr_rice',name:'rice',amt:'2 lb',k:'rice',q:4.5,est:false,swap:[]},{id:'kt_pr_eggs',name:'eggs',amt:'6',k:'eggs',q:6,est:false,swap:[]},
+      {id:'kt_pr_onion',name:'onions',amt:'3',k:'onion',q:3,est:false,swap:[]},{id:'kt_pr_cheese',name:'shredded cheese',amt:'4 oz',k:'cheddar',q:4,est:false,swap:[]},
+      {id:'kt_pr_tort',name:'tortillas',amt:'8',k:'tort',q:8,est:false,swap:[]}]};
+}
+
+/* start: set the person's data aside, load the Riveras, reload into practice */
+function practiceStart(){
+  if(inPractice())return;
+  const probe='cookshire-practice-probe';if(!lsSet(probe,'1')){A.setStatus&&A.setStatus('warn',"The practice week needs this browser's storage, which isn't available right now.");return}lsSet(probe,null);
+  const keys={};PKEYS.forEach(k=>{keys[k]=lsGet(k)});
+  if(!lsSet(PSAVED,JSON.stringify({at:new Date().toISOString(),keys}))){A.setStatus&&A.setStatus('warn',"There isn't enough room in this browser's storage for the practice week.");return}
+  window.__csSwap=true;
+  const tab=Math.random().toString(36).slice(2,10);
+  const g=Object.assign(blank(),{on:G.on,existing:true,created:G.created,visits:G.visits});
+  if(!lsSet('grocery-planner-v1',JSON.stringify(riveraData()))||!lsSet('cookshire-guide-v1',JSON.stringify(g))){practiceRestore(false);return}
+  lsSet('grocery-planner-photos',null);
+  PR={on:true,step:0,tab,at:now(),stats:{}};prSave();ssSet(tab);
+  location.hash='#/plan';location.reload();
+}
+/* finish or leave: put the person's own data back exactly as it was */
+function practiceRestore(finished){
+  window.__csSwap=true;
+  let saved=null;try{saved=JSON.parse(lsGet(PSAVED)||'null')}catch(e){}
+  if(saved&&saved.keys){
+    Object.keys(saved.keys).forEach(k=>lsSet(k,saved.keys[k]));
+    if(finished){let g=null;try{g=JSON.parse(saved.keys['cookshire-guide-v1']||'null')}catch(e){}
+      g=g&&g.v===1?g:blank();g.practiced=true;lsSet('cookshire-guide-v1',JSON.stringify(g))}
+  }
+  lsSet(PSAVED,null);lsSet(PK,null);try{sessionStorage.removeItem(PTAB)}catch(e){}
+  location.hash=finished?(isPhone()?'#/settings/household':'#/settings'):'#/plan';location.reload();
+}
+
+/* ---------- reading the app ---------- */
+const pmoney=t=>parseFloat(String(t||'').replace(/[^0-9.]/g,''))||0;
+const weekTotal=()=>pmoney(($('#bigTotal')||{}).textContent);
+const budget=()=>+S().target||0;
+const pricedCount=()=>Object.values(S().sp||{}).reduce((a,o)=>a+Object.keys(o||{}).length,0)+Object.keys(S().prices||{}).length;
+const haveCount=()=>Object.values(S().have||{}).filter(Boolean).length;
+const setVal=(el,v)=>{if(!el)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+const money2=n=>'$'+(+n||0).toFixed(2);
+const firstVis=sel=>$$(sel).find(vis)||null;
+const haveVis=()=>{const h=$('#dfHave'),l=h&&h.closest('label');return !!l&&vis(l)};
+/* two controls highlighted as one, such as Adults and Kids */
+function union(a,b){if(!a||!b)return a||b||null;return {__u:[a,b],isConnected:true,getClientRects:()=>[1],scrollIntoView:o=>a.scrollIntoView(o),
+  getBoundingClientRect(){const p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),l=Math.min(p.left,q.left),t=Math.min(p.top,q.top),r=Math.max(p.right,q.right),bt=Math.max(p.bottom,q.bottom);return {left:l,top:t,right:r,bottom:bt,width:r-l,height:bt-t}}}}
+const pvis=t=>!!t&&(t.__u?t.__u.every(vis):vis(t));
+const sameT=(a,b)=>a===b||(!!a&&!!b&&!!a.__u&&!!b.__u&&a.__u[0]===b.__u[0]&&a.__u[1]===b.__u[1]);
+const subOf=s=>typeof s.sub==='function'?s.sub():s.sub;
+const NAMES={plan:'Meal plan',recipes:'Recipes',shopping:'Shopping',library:'Library',import:'Import',settings:'Settings'};
+const SUBN={household:'Household & budget',lunch:'Lunches & snacks',stores:'Grocery stores',list:'List',prices:'Check prices',have:'I already have'};
+function onScreen(s){
+  if(window.CUR!==s.screen)return false;
+  const sub=subOf(s);
+  if(isPhone()&&sub&&(s.screen==='settings'||s.screen==='shopping')){const v=$('#view-'+s.screen);return !!v&&v.dataset.psub===sub}
+  return true;
+}
+/* where to tap next to reach a step's screen: always the app's own navigation, never a jump */
+function navTarget(s){
+  if(window.CUR!==s.screen)return firstVis(`.navlink[data-view="${s.screen}"]`);
+  const sub=subOf(s);if(!isPhone()||!sub)return null;
+  if(s.screen==='settings'){const v=$('#view-settings');return v&&v.dataset.psub?firstVis('#pbar .pback'):firstVis(`[data-pset="${sub}"]`)}
+  if(s.screen==='shopping')return firstVis(`#view-shopping [data-ps="${sub}"]`);
+  return null;
+}
+function navText(s){
+  const sub=subOf(s),n=NAMES[s.screen],where=isPhone()?'at the bottom of the screen':'in the menu bar';
+  if(window.CUR!==s.screen)return isPhone()&&sub&&s.screen==='settings'?`Tap **${n}** ${where}, then **${SUBN[sub]}**.`:isPhone()&&sub&&s.screen==='shopping'?`Tap **${n}** ${where}, then the **${SUBN[sub]}** tab.`:`Tap **${n}** ${where}.`;
+  if(s.screen==='settings'){const v=$('#view-settings');return v&&v.dataset.psub?`Tap the back arrow at the top, then **${SUBN[sub]}**.`:`Tap **${SUBN[sub]}**.`}
+  return `Scroll to the top and tap the **${SUBN[sub]}** tab.`;
+}
+function samplePrices(){
+  /* a reply written the way a free AI answers the price-check request, for the items on the Riveras' list */
+  const rows=$$('#list input[id^="pr-"]').map(i=>({k:i.id.slice(3),p:parseFloat(i.value||i.placeholder)||0})).filter(r=>r.p>0).slice(0,14);
+  const day=new Date().toISOString().slice(0,10);
+  const block=(name,f)=>['PRICES','store: '+name,'checked: '+day,...rows.map((r,i)=>`${r.k} | ${(r.p*f(i)).toFixed(2)} | ${I(r.k).n} |  |  | in stock | `)].join('\n');
+  return block(STORE_A,i=>i%2?1.12:0.9)+'\n\n'+block(STORE_B,i=>i%2?0.88:1.1);
+}
+const I=k=>{try{return A.I(k)}catch(e){return {n:k}}};
+/* the sample answer replaces whatever is in the box (a blocked clipboard leaves the request there) */
+/* a STORES answer the way a free AI replies to the store-finder request (made-up addresses) */
+function fillStores(){const t=$('#stIn');if(t&&!/^\s*STORES/.test(t.value))setVal(t,['STORES','zip: '+RIVERA_ZIP,
+  STORE_A+' | Southside | 100 Practice Ave | in-store, pickup | 0',STORE_B+' | Five Points | 200 Sample St | in-store, pickup, delivery | 0'].join('\n'))}
+function fillSample(){const t=$('#pcIn');if(t&&!/^\s*PRICES/.test(t.value))setVal(t,samplePrices())}
+/* the dinner that uses the most of what the Riveras have, so cooking it visibly changes the pantry */
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function bestDay(){
+  const kit=new Set((S().kitchen||[]).filter(e=>e.k&&e.q>0).map(e=>e.k)),done=S().done||{};let best=-1,bs=-1;
+  (S().days||[]).forEach((d,i)=>{if(!d.c||!d.d||done[i+'d'])return;const r=A.Rx(d.d),sc=r&&r.i?Object.keys(r.i).filter(k=>kit.has(k)).length:0;if(sc>bs){bs=sc;best=i}});
+  return best;
+}
+function pickDay(){const b=bestDay();if(!isPhone()||b<0)return null;const t=$('#pday'+b);return t&&t.getAttribute('aria-selected')!=='true'&&vis(t)?t:null}
+function cookTarget(){
+  const b=bestDay(),pd=pickDay();if(pd)return pd;
+  return (b>=0&&firstVis(`#view-plan [data-rx="cook"][data-t="d"][data-i="${b}"][aria-pressed="false"]`))||firstVis('#view-plan [data-rx="cook"][data-t="d"][aria-pressed="false"]')||firstVis('#view-plan [data-rx="cook"][aria-pressed="false"]');
+}
+function lastCooked(){const d=S().done||{},k=PR.cooked&&d[PR.cooked]?PR.cooked:Object.keys(d).pop();return k?Object.assign({key:k},d[k]):null}
+function cookedText(){
+  const d=lastCooked();if(!d)return 'Mark a dinner as cooked first.';
+  const r=A.Rx(d.id)||{n:'That meal'},kit=S().kitchen||[];
+  const used=(d.used||[]).map(u=>(kit.find(x=>x.id===u.eid)||{}).name).filter(Boolean);
+  return used.length?`Cooking ${r.n} took ${used.join(', ')} out of what the Riveras have. Next week's list knows it's gone, and the Library knows what's left.`
+    :`${r.n} didn't use anything the Riveras already had, so nothing came out of their kitchen. Dinners that use their rice, eggs, onions, cheese or tortillas take those out when they're cooked. Try the highlighted dinner to see it.`;
+}
+
+/* ---------- the steps ---------- */
+const CH=['Meet the Riveras','Plan the week','Shop smart','Cook and use what\'s left'];
+const STEPS=[
+  {ch:0,screen:'settings',sub:'household',anchor:()=>{const a=$('#adultsV'),k=$('#kidsV');return union(a&&a.closest('.fld'),k&&k.closest('.fld'))},
+    title:'Welcome to the Rivera family!',body:()=>'Your household is Maya and Luis, who have 2 children. Let\'s change the household size to match: 2 **Adults** and 2 **Kids**.',
+    done:()=>+S().adults===2&&+S().kids===2,
+    doIt:()=>{['adults','kids'].forEach(k=>{let n=0;while(+S()[k]!==2&&n++<6){const b=$(`[data-act="step"][data-k="${k}"][data-d="${+S()[k]<2?1:-1}"]`);if(b)b.click();else break}})}},
+  {ch:0,screen:'settings',sub:'household',anchor:()=>$('#target'),
+    title:`Set their budget to $${RIVERA_BUDGET}`,body:()=>`The Riveras want to spend about $${RIVERA_BUDGET} a week on groceries. Change **Weekly budget** to ${RIVERA_BUDGET}.`,
+    done:()=>budget()===RIVERA_BUDGET,doIt:()=>setVal($('#target'),RIVERA_BUDGET)},
+  {ch:0,screen:'settings',sub:'lunch',anchor:()=>{const b=$('#box');const w=$('#boxWrap');return S().box&&w&&vis(w)?w:(b&&b.closest('.ck'))},
+    title:'Pack the kids\' lunches',body:()=>S().box?`Under **In each lunchbox**, pick 2 or 3 things to pack. ${((S().boxPick||[]).length)} picked so far.`:'The kids take lunch to school. Tick **Pack kids\' school lunchboxes on weekdays**, then pick 2 or 3 things to go in each lunchbox.',
+    done:()=>!!S().box&&(S().boxPick||[]).length>=2,
+    doIt:()=>{const b=$('#box');if(b&&!b.checked)b.click();setTimeout(()=>{$$('#boxPick .chip[aria-pressed="false"]').slice(0,Math.max(0,2-(S().boxPick||[]).length)).forEach(c=>c.click())},250)}},
+  {ch:0,screen:'settings',sub:'stores',choice:{key:'spath',ai:['Find stores with AI','We\'ll paste a sample AI answer for you. No AI account needed.'],hand:['Type them myself',`Add ${STORE_A} and ${STORE_B} by name.`]},
+    anchor:()=>{const n=(S().stores||[]).length>=2;if(n)return firstVis('#storeRows')||$('#stName');
+      if(PR.spath==='ai')return firstVis('#stfAdd')||(PR.scopied?$('#stRead'):$('#stCopy'));return PR.spath==='hand'?$('#stName'):(firstVis('#stCopy')||$('#stName'))},
+    title:()=>(S().stores||[]).length>=2?'Stores added':PR.spath==='ai'?(firstVis('#stfAdd')?'Pick the stores to add':PR.scopied?'Paste the answer and review it':'Copy the store-finder request'):'Add the Riveras\' grocery stores',
+    body:()=>(S().stores||[]).length>=2?`${STORE_A} and ${STORE_B} are saved. You'll see them again when it's time to check prices. Tap **Next** to keep going.`
+      :PR.spath==='ai'?(firstVis('#stfAdd')?`These are the stores the AI found near the Riveras. ${STORE_A} and ${STORE_B} are both ticked. Tap **Add selected stores**.`
+        :PR.scopied?'Next you\'d paste the request into a free AI, like ChatGPT, Claude or Gemini, and copy its answer back here. We\'ve pasted a sample answer for you. Tap **Review stores**.'
+        :`The Riveras' ZIP code, ${RIVERA_ZIP}, is already filled in. Tap **Copy store-finder request**. It asks a free AI to list grocery stores near them.`)
+      :PR.spath==='hand'?`Type ${STORE_A} in **Store name** and tap **Add store**, then do the same for ${STORE_B}.`
+      :'Add your favorite grocery stores or use AI to find locations near you. The stores you add here are where Cookshire compares prices later. Pick a way to try it:',
+    done:()=>(S().stores||[]).length>=2,
+    doIt:()=>{if(PR.spath==='hand'){[STORE_A,STORE_B].forEach(n=>{if((S().stores||[]).some(s=>s.name===n))return;setVal($('#stName'),n);$('#stAdd').click()});return}
+      if(PR.spath!=='ai')stPath('ai');
+      if(!PR.scopied){const c=$('#stCopy');if(c)c.click();return}
+      const a=firstVis('#stfAdd');if(a){a.click();return}
+      fillStores();const b=$('#stRead');if(b)b.click()}},
+  {ch:1,screen:'recipes',next:true,anchor:()=>firstVis('#planRecipes .prday')||firstVis('#planRecipes > *'),
+    title:'Their week, already filled in',body:()=>'Recipes for all five days have already been picked and portioned for a family of four. Try swapping out a recipe or skipping a meal to see how it changes the estimated cost.'},
+  {ch:1,screen:'recipes',next:true,anchor:()=>isPhone()?$('#pbar .ppill'):$('#bigTotal'),
+    title:()=>weekTotal()>budget()?'Over budget':'Under budget',
+    body:()=>{const t=weekTotal(),b=budget();PR.stats.before=t;
+      return t>b?`This week comes to ${money2(t)}, and the budget is $${b}. Most meal planners stop here. Cookshire can fix it. Tap **Next** to see how.`
+        :`This week comes to ${money2(t)}, which leaves ${money2(b-t)} of the $${b} budget. If a week ever runs over, Cookshire can fix it. Tap **Next** to see how.`}},
+  {ch:1,screen:'recipes',anchor:()=>$('#planBtn'),canNext:()=>weekTotal()<=budget(),
+    title:'Plan my week to fit my budget',body:()=>weekTotal()<=budget()&&!PR.stats.planned?'The week already fits, but this is how you\'d fix one that doesn\'t. Tap **Plan my week to fit my budget** to try it, or tap **Next**.'
+      :'Tap **Plan my week to fit my budget**. Cookshire swaps in meals that cost less and uses what the Riveras already have, like their rice and eggs.',
+    done:()=>!!PR.stats.planned&&weekTotal()<=budget(),doIt:()=>{const b=$('#planBtn');if(b)b.click()}},
+  {ch:1,screen:'recipes',anchor:()=>firstVis('[data-wk="set"]'),
+    title:'Set the week',body:()=>`Now ${money2(weekTotal())}${weekTotal()<=budget()?', under budget':''}. Tap **Set this week\'s plan**. It locks the menus so nothing gets shuffled, and builds one grocery list.`,
+    done:()=>!!(S().week&&S().week.set),doIt:()=>{const b=firstVis('[data-wk="set"]')||$('[data-wk="set"]');if(b)b.click()},
+    after:()=>{PR.stats.after=weekTotal()}},
+  {ch:2,screen:'shopping',sub:'list',next:true,side:'right',cardAt:()=>$('aside.receipt')||$('#list'),anchor:()=>$('#list .grp')||$('#list'),
+    title:'One list for the whole week',body:()=>'Everything the Riveras need, already minus what they have. Items they have enough of are covered, so they don\'t buy them twice.'},
+  {ch:2,screen:'shopping',sub:()=>PR.path==='hand'?'list':'prices',choice:{key:'path',ai:['Try the AI way','We\'ll paste a sample AI answer for you. No AI account needed.'],hand:['Type a few myself','Enter prices for 3 items. The rest stay as estimates.']},side:'left',
+    anchor:()=>PR.path==='ai'?(firstVis('#rvImport')||(PR.copied?$('#pcImp'):$('#pcCopy'))):PR.path==='hand'?firstVis(isPhone()?'#list .pprice':'#list input[id^="pr-"]'):$('#pcTitle'),
+    title:()=>pricedCount()-(PR.base||0)>=3?'Prices added':PR.path==='ai'?(firstVis('#rvImport')?'Import the prices':PR.copied?'Paste the answer and review it':'Copy the price-check request'):'Add prices',
+    body:()=>pricedCount()-(PR.base||0)>=3?`${pricedCount()-(PR.base||0)} prices are in for the Riveras' list. Tap **Next** to keep going.`:PR.path==='ai'?(firstVis('#rvImport')?'Check the prices Cookshire read from the answer, then tap **Import**.'
+        :PR.copied?'Next you\'d paste the request into the same kind of free AI and copy its answer back here. We\'ve pasted a sample answer for you. Tap **Review prices**.'
+        :`Tap **Copy price-check request**. It asks a free AI for today's prices at ${STORE_A} and ${STORE_B} for everything on this list.`)
+      :PR.path==='hand'?`${isPhone()?'Tap a price and type':'Type'} a new price for any 3 items on the list. They're saved for ${STORE_A}, one of the stores you added at the start.`
+      :`Remember ${STORE_A} and ${STORE_B}, the stores you added at the start? They're already in the price checker, matched to the groceries on this list. Prices let Cookshire find the cheaper store for each item. Pick a way to try it:`,
+    done:()=>pricedCount()-(PR.base||0)>=3,
+    doIt:()=>{if(PR.path==='hand'){$$('#list input[id^="pr-"]').slice(0,3).map(i=>i.id).forEach(id=>{const i=document.getElementById(id);if(i)setVal(i,((parseFloat(i.value||i.placeholder)||2)*0.95).toFixed(2))});return}
+      if(PR.path!=='ai')prPath('ai');
+      if(!PR.copied){const c=$('#pcCopy');if(c)c.click();return}
+      const r=firstVis('#rvImport');if(r){r.click();return}
+      fillSample();const b=$('#pcImp');if(b)b.click()}},
+  {ch:2,screen:'shopping',sub:'list',anchor:()=>firstVis('#ps'),
+    title:'Cheapest by item',body:()=>`Under **${isPhone()?'Prices':'Show prices for'}**, pick **Cheapest by item**. Cookshire picks the store with the lower price for each thing on the list.`,
+    done:()=>S().ps==='cheap',doIt:()=>setVal($('#ps'),'cheap')},
+  {ch:2,screen:'shopping',sub:'list',side:'right',cardAt:()=>$('aside.receipt')||$('#list'),anchor:()=>{const c=firstVis('#list input[id^="hv-"]:not(:checked):not(:disabled)')||firstVis('#list input[id^="hv-"]:not(:disabled)');return c&&isPhone()?(c.closest('.hv,label')||c):c},
+    stay:true,title:'Tick items as they go in the cart',body:()=>'Tick 2 items. In the store, ticking is how you keep your place, and ticked items count as things you have.',
+    done:()=>haveCount()>=2,doIt:()=>{$$('#list input[id^="hv-"]:not(:checked):not(:disabled)').slice(0,Math.max(0,2-haveCount())).forEach(c=>c.click())}},
+  {ch:3,screen:'plan',anchor:()=>cookTarget(),
+    title:'Tick Cooked after you make a meal',body:()=>pickDay()?`Tap ${DAYS[bestDay()].slice(0,3)} to open ${DAYS[bestDay()]}, then mark its dinner as cooked. It looks like a checkbox, but it does more than that.`
+      :'Mark the highlighted dinner as cooked. It looks like a checkbox, but it does more than that.',
+    done:()=>Object.keys(S().done||{}).length>(PR.cookBase||0),doIt:()=>{let b=cookTarget();if(b&&b.dataset.pd){b.click();b=cookTarget()}if(b)setTimeout(()=>{const c=cookTarget();if(c&&!c.dataset.pd)c.click()},200)},
+    enter:()=>{if(PR.cookBase==null)PR.cookBase=Object.keys(S().done||{}).length}},
+  {ch:3,screen:'plan',next:true,anchor:()=>{const d=lastCooked();return d&&(d.used||[]).length?null:cookTarget()},
+    title:()=>{const d=lastCooked();return d&&(d.used||[]).length?'The pantry updated itself':'Nothing came out this time'},body:cookedText},
+  {ch:3,screen:'library',anchor:()=>{const h=$('#dfHave'),l=h&&h.closest('label');return l&&vis(l)?l:firstVis('[data-lc="*more"]')},
+    title:'Meals for what\'s left',body:()=>`${isPhone()&&!haveVis()?'The filter buttons under the search box scroll sideways. Scroll them to the end, tap **More filters**, then tick':'Tick'} **Only recipes that use what I already have**. The Library then shows recipes that use up what's still in the Riveras' kitchen.`,
+    done:()=>!!($('#dfHave')||{}).checked,doIt:()=>{const h=$('#dfHave');if(h&&!h.checked){h.checked=true;h.dispatchEvent(new Event('change',{bubbles:true}))}}},
+  {ch:3,screen:'library',next:true,nextLabel:'Finish the practice week',anchor:()=>firstVis('#dfList > *'),
+    title:'Leftovers, sorted',body:()=>'These recipes use what the Riveras still have, so less food goes to waste. Look around as long as you like, then tap **Finish the practice week**.'}
+];
+const chSteps=c=>STEPS.filter(s=>s.ch===c);
+const stepIdx=s=>chSteps(s.ch).indexOf(s);
+const val=v=>typeof v==='function'?v():v;
+
+/* ---------- drawing ---------- */
+const SMOOTH=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+let SHOWN=null,STAYED=null;
+/* bring the highlighted control into view by scrolling the page (never a jump), once per control */
+function showIt(t,c){
+  if(!t||!pvis(t))return;const el=t.__u?t.__u[0]:t;
+  if(SHOWN===el)return;SHOWN=el;
+  if(el.closest('.appnav,#pbar,.csp-bar'))return;
+  /* a control in a sideways-scrolling row (filter chips) */
+  let p=el.parentElement;while(p&&p!==document.body){const cs=getComputedStyle(p);if(p.scrollWidth>p.clientWidth+4&&/(auto|scroll)/.test(cs.overflowX)){const pr=p.getBoundingClientRect(),er=el.getBoundingClientRect();
+      if(er.left<pr.left+8||er.right>pr.right-8)p.scrollBy({left:er.left-pr.left-(pr.width-er.width)/2,behavior:SMOOTH()});break}p=p.parentElement}
+  const r=t.getBoundingClientRect(),nav=$('.appnav'),nb=!isPhone()&&nav?Math.max(0,nav.getBoundingClientRect().bottom):0;
+  const topLim=(isPhone()?60+52:Math.max(52,nb))+14;
+  const cr=c&&isPhone()?c.getBoundingClientRect():null,botLim=cr?cr.top-14:innerHeight-16;
+  /* scroll when it's out of view or close to an edge, and bring it to the middle of the space that's free */
+  const room=botLim-topLim,edge=Math.min(60,room/6);
+  if(r.top>=topLim+edge&&r.bottom<=botLim-edge)return;
+  const dy=r.height>room-24?r.top-topLim-12:(r.top+r.height/2)-(topLim+room/2);
+  if(Math.abs(dy)>4)window.scrollBy({top:dy,behavior:SMOOTH()});
+}
+const sideFor=(s,t)=>{if(isPhone()||!t)return undefined;if(s.side)return s.side;const r=t.getBoundingClientRect();return r.height>150?'right':undefined};
+function keepIn(c){if(isPhone())return;const r=c.getBoundingClientRect();
+  if(r.bottom>innerHeight-8||r.top<60){c.style.top=Math.max(64,Math.min(innerHeight-r.height-12,r.top))+'px';const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}}
+let BAR=null,CARD=null,RING=null,DOT=null,WATCH=null,PENDING=0,PRE=null,MODE='',ENTERED=null;
+const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const plain=t=>String(t).replace(/\*\*/g,'');
+const pbtn=(cls,label,act)=>`<button type="button" class="${cls}" data-csp="${act}">${esc(label)}</button>`;
+function drawBar(){
+  if(!BAR){BAR=document.createElement('div');BAR.className='csp-bar';BAR.setAttribute('role','region');BAR.setAttribute('aria-label','Practice week');document.body.appendChild(BAR);
+    BAR.addEventListener('click',e=>{const b=e.target.closest('[data-csp]');if(b&&b.dataset.csp==='quit')askQuit()})}
+  const s=STEPS[PR.step]||STEPS[STEPS.length-1],ch=PR.view==='win'?(PR.winCh||0):s.ch;
+  const html=`<div class="csp-bl"><div class="csp-bt"><b>Practice week · ${isPhone()?'':'Chapter '}${ch+1} of 4</b><span>${esc(CH[ch])}</span></div>
+    <div class="csp-seg" aria-hidden="true">${CH.map((_,i)=>`<i class="${i<ch||(i===ch&&PR.view==='win')?'on':i===ch?'cur':''}"></i>`).join('')}</div></div>
+    ${isPhone()?'':'<span class="csp-who">The Rivera family · nothing is kept</span>'}${pbtn('csp-quit','Quit practice','quit')}`;
+  if(BAR.__h!==html){BAR.innerHTML=html;BAR.__h=html}
+}
+function clearMarks(){if(RING){RING.el.remove();RING=null}if(DOT){DOT.remove();DOT=null}}
+function clearCard(){clearMarks();if(CARD){CARD.remove();CARD=null}REPOS=null;MODE=''}
+function pcard(html,label){
+  clearCard();CARD=document.createElement('div');CARD.className='csg-card csp-card';CARD.setAttribute('role','dialog');CARD.setAttribute('aria-label',label||'Practice week');CARD.tabIndex=-1;
+  CARD.innerHTML=html;document.body.appendChild(CARD);CARD.addEventListener('click',onCard);return CARD;
+}
+/* a pulsing amber ring, plus a dot when the ring is around a navigation button */
+function mark(t,dot){
+  window.__cspTarget=t||null;
+  if(!t||!pvis(t)){clearMarks();return}
+  if(!RING||!sameT(RING.t,t)){clearMarks();RING=ring(t);RING.t=t;RING.el.classList.add('csp-ring');
+    if(dot){DOT=document.createElement('span');DOT.className='csp-dot';DOT.setAttribute('aria-hidden','true');document.body.appendChild(DOT)}}
+  else RING.fit();
+  if(DOT){const r=t.getBoundingClientRect();DOT.style.left=(r.right-9)+'px';DOT.style.top=(r.top-7)+'px'}
+}
+function showStep(){
+  const s=STEPS[PR.step];if(!s){showWrap();return}
+  PR.view='step';prSave();drawBar();drawStep(s);
+}
+function drawStep(s){
+  if(!inPractice()||STEPS[PR.step]!==s)return;
+  if(!onScreen(s)){drawNav(s);return}
+  if(ENTERED!==PR.step){ENTERED=PR.step;if(s.enter){try{s.enter()}catch(e){}prSave()}PRE=s.done&&s.done()?PR.step:null}
+  const n=stepIdx(s),of=chSteps(s.ch).length,isDone=!!(s.done&&s.done());
+  let t=null;try{t=s.anchor()}catch(e){}
+  const prog=`<div class="csg-prog" aria-hidden="true">${chSteps(s.ch).map((_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('')}</div>`;
+  const C=s.choice,opts=C&&!PR[C.key]&&!isDone?`<div class="csp-opts"><button type="button" class="csp-opt pri" data-csp="ai"><b>${esc(C.ai[0])}</b><span>${esc(C.ai[1])}</span></button><button type="button" class="csp-opt" data-csp="hand"><b>${esc(C.hand[0])}</b><span>${esc(C.hand[1])}</span></button></div>`:'';
+  const showNext=s.next||(isDone&&PRE===PR.step)||(s.canNext&&s.canNext());
+  const waiting=s.next?'':`<span class="csp-wait${isDone?' ok':''}">${isDone?'Done':'Waiting for you'}</span>`;
+  const main=showNext?pbtn('btn sm pri',s.nextLabel||'Next','next'):'';
+  const c=pcard(`<span class="csg-arrow" aria-hidden="true"></span><div class="csg-head"><p class="csg-ey">Step ${n+1} of ${of}</p>${s.next||!s.doIt?'':pbtn('csg-lnk','Do it for me','doit')}</div>${prog}
+    <h2 class="csg-ti">${esc(val(s.title))}</h2><p class="csg-bd">${fmt(s.body())}</p>${opts}
+    <div class="csg-row">${waiting}<span class="csg-sp"></span>${n>0||s.ch>0?pbtn('btn sm','Back','prev'):''}${main}</div>`,val(s.title));
+  c.__key=[val(s.title),s.body(),showNext,isDone].join('|');
+  MODE='step:'+PR.step;
+  REPOS=()=>{let tt=null;try{tt=s.anchor()}catch(e){}tt=tt&&pvis(tt)?tt:null;mark(tt,false);if(CARD===c){const at=!isPhone()&&s.cardAt&&tt?s.cardAt():null;placeCard(c,at&&vis(at)?at:tt,sideFor(s,tt));if(at){const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}keepIn(c);if(!(s.stay&&STAYED===PR.step)){showIt(tt,c);if(tt&&s.stay)STAYED=PR.step}}};
+  REPOS();say(val(s.title)+'. '+plain(s.body()));
+}
+function drawNav(s){
+  const t=navTarget(s),key='nav:'+PR.step+':'+(t?(t.dataset.view||t.dataset.pset||t.dataset.ps||'back'):'none');
+  if(MODE===key&&CARD){REPOS&&REPOS();return}
+  const n=stepIdx(s),of=chSteps(s.ch).length;
+  const dest=subOf(s)&&(isPhone()||s.screen!=='shopping')&&(s.screen==='settings'||isPhone())?SUBN[subOf(s)]:NAMES[s.screen];
+  const c=pcard(`<span class="csg-arrow" aria-hidden="true"></span><div class="csg-head"><p class="csg-ey">Step ${n+1} of ${of}</p></div>
+    <h2 class="csg-ti">Go to ${esc(dest)}</h2><p class="csg-bd">${fmt(navText(s))} The highlighted button shows where.</p>
+    <div class="csg-row"><span class="csp-wait">Waiting for you</span><span class="csg-sp"></span></div>`,'Go to '+dest);
+  MODE=key;c.__key=key;
+  REPOS=()=>{const tt=navTarget(s);mark(tt,true);if(CARD===c){placeCard(c,isPhone()?null:tt);keepIn(c);showIt(tt,c)}};
+  REPOS();say('Go to '+dest+'. '+plain(navText(s)));
+}
+function onCard(e){
+  const b=e.target.closest('[data-csp]');if(!b)return;const a=b.dataset.csp,s=STEPS[PR.step];
+  if(a==='next')advance();
+  else if(a==='prev'){if(PR.step>0){PR.step--;STAYED=null;MODE='';PRE=null;prSave();showStep()}}
+  else if(a==='doit'){try{s.doIt&&s.doIt()}catch(err){}setTimeout(check,500)}
+  else if(a==='ai'||a==='hand'){if(s.choice&&s.choice.key==='spath')stPath(a);else prPath(a);MODE='';drawStep(s)}
+  else if(a==='nextch'){PR.view='step';prSave();showStep()}
+  else if(a==='finish')practiceRestore(true);
+  else if(a==='again')practiceAgain();
+}
+function stPath(p){
+  PR.spath=p;prSave();
+  if(p==='ai'){const z=$('#stZip');if(z&&!z.value.trim())setVal(z,RIVERA_ZIP)}
+}
+function prPath(p){
+  PR.path=p;PR.base=pricedCount();prSave();
+  if(p==='hand'){const st=(S().stores||[]).find(x=>x.name===STORE_A);if(st)setVal($('#ps'),st.id)}
+}
+function advance(){
+  const s=STEPS[PR.step];if(s&&s.after)try{s.after()}catch(e){}
+  PR.step++;MODE='';PRE=null;const nx=STEPS[PR.step];
+  if(!nx){showWrap();return}
+  if(nx.ch!==s.ch){showWin(s.ch);return}
+  prSave();showStep();
+}
+function check(){
+  if(!inPractice()||PR.view!=='step'||PENDING)return;
+  const s=STEPS[PR.step];if(!s)return;
+  drawBar();
+  if(!onScreen(s)){drawNav(s);return}
+  if(MODE!=='step:'+PR.step){drawStep(s);return}
+  if(REPOS)REPOS();
+  const isDone=!!(s.done&&s.done());
+  if(isDone&&PRE!==PR.step&&!s.next){PENDING=1;const w=CARD&&CARD.querySelector('.csp-wait');if(w){w.textContent='Done';w.classList.add('ok')}
+    setTimeout(()=>{PENDING=0;if(STEPS[PR.step]===s&&s.done()&&PRE!==PR.step)advance();else check()},700);return}
+  if(PRE===PR.step&&!isDone)PRE=null;
+  /* keep the words current: totals change as meals are swapped or skipped */
+  const showNext=s.next||(isDone&&PRE===PR.step)||(s.canNext&&s.canNext());
+  if(CARD&&CARD.__key!==[val(s.title),s.body(),showNext,isDone].join('|')){MODE='';drawStep(s)}
+}
+function showWin(ch){
+  PR.view='win';PR.winCh=ch;prSave();drawBar();
+  const nb=(S().boxPick||[]).length;
+  const stats={0:[['4','people'],[`$${budget()}`,'weekly budget'],[String(nb),nb===1?'thing per lunchbox':'things per lunchbox'],[String((S().stores||[]).length),'stores']],
+    1:[['5','dinners set'],[money2(Math.max(0,budget()-(PR.stats.after||weekTotal()))),'under budget'],['1','grocery list']],
+    2:[[String(pricedCount()),'prices added'],['1','cheapest store per item']]}[ch]||[];
+  const line={0:'Next, plan the Riveras\' week and fit it to their budget.',1:'Next, price the list at the two stores you added and see which one is cheaper for each item.',2:'Last, cook a meal and see what happens to the pantry.'}[ch];
+  const c=pcard(`<div class="csp-win"><span class="csp-check" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <p class="csg-ey">Chapter ${ch+1} of 4 done</p><h2 class="csg-ti">${esc({0:'Household and stores ready',1:'The Riveras\' week is planned',2:'List ready, priced at two stores'}[ch])}</h2>
+    <div class="csp-stats">${stats.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+    <p class="csg-bd">${esc(line)}</p>${pbtn('btn pri csp-wide','Next: '+CH[ch+1],'nextch')}</div>`,'Chapter '+(ch+1)+' done');
+  c.classList.add('csp-wincard');MODE='win';REPOS=()=>placeCard(c,null);REPOS();focusIf(c,true);say('Chapter '+(ch+1)+' done.');
+}
+function showWrap(){
+  clearCard();PR.view='wrap';prSave();if(BAR){BAR.remove();BAR=null}
+  const w=document.createElement('div');w.className='csp-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','cspWT');
+  const under=Math.max(0,budget()-(PR.stats.after||0));
+  const row=(n,t,s)=>`<li><span class="csp-n">${n}</span><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`;
+  w.innerHTML=`<div class="csp-wtop"><p class="csp-wey">Practice week complete</p><h2 id="cspWT" tabindex="-1">You fed the Riveras for a week</h2></div>
+    <div class="csp-wbody"><ol>${row(1,'Set up a household of 4','Portions and school lunches followed it.')}
+      ${row(2,`Planned their week${PR.stats.after?`, ${money2(under)} under budget`:''}`,'Plan my week to fit my budget did the swapping.')}
+      ${row(3,'Priced the list at two stores','Cheapest by item picked the store for each one.')}
+      ${row(4,'Cooked a meal and used up what was left','The pantry updated, and the Library found meals for the rest.')}</ol>
+      <p class="csp-wnote">The Riveras' week is cleared when you continue. Your own Cookshire comes back exactly as it was.</p>
+      ${pbtn('btn pri csp-wide','Start my own week','finish')}${pbtn('csg-lnk','Run the practice week again','again')}</div>`;
+  w.addEventListener('click',onCard);document.body.appendChild(w);setTimeout(()=>{const h=w.querySelector('h2');try{h.focus()}catch(e){}},50);
+}
+function practiceAgain(){
+  /* the Riveras' data again, from the start; the person's own data stays set aside */
+  window.__csSwap=true;
+  lsSet('grocery-planner-v1',JSON.stringify(riveraData()));
+  PR={on:true,step:0,tab:PR.tab,at:now(),stats:{}};prSave();
+  location.hash='#/plan';location.reload();
+}
+function askQuit(){
+  if($('.csp-quitdlg'))return;
+  const sc=document.createElement('div');sc.className='csp-scrim csp-quitdlg';
+  sc.innerHTML=`<div class="csg-card csp-qcard" role="alertdialog" aria-modal="true" aria-labelledby="cspQT" aria-describedby="cspQB" tabindex="-1">
+    <h2 class="csg-ti" id="cspQT">Leave the practice week?</h2>
+    <p class="csg-bd" id="cspQB">The Riveras' week will be cleared and you'll go back to your own Cookshire. You can start it again any time from Help, under How-to guides.</p>
+    <div class="csg-row"><span class="csg-sp"></span><button type="button" class="btn sm" data-q="leave">Leave practice</button><button type="button" class="btn sm pri" data-q="stay">Keep going</button></div></div>`;
+  document.body.appendChild(sc);const stay=sc.querySelector('[data-q=stay]');setTimeout(()=>stay.focus(),30);
+  sc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(e.target===sc||(b&&b.dataset.q==='stay')){sc.remove();return}if(b&&b.dataset.q==='leave')practiceRestore(false)});
+  sc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();sc.remove()}});
+}
+/* opened again in a new session, or in a second tab */
+function askResume(){
+  const sc=document.createElement('div');sc.className='csp-scrim';
+  sc.innerHTML=`<div class="csg-card csp-qcard" role="alertdialog" aria-modal="true" aria-labelledby="cspRT" tabindex="-1">
+    <h2 class="csg-ti" id="cspRT">The practice week is still open</h2>
+    <p class="csg-bd">You were planning the Rivera family's week. Your own Cookshire is set aside and safe until you leave the practice week. If it's open in another tab, use that one or leave it here.</p>
+    <div class="csg-row"><span class="csg-sp"></span><button type="button" class="btn sm" data-q="leave">Leave the practice week</button><button type="button" class="btn sm pri" data-q="go">Continue the practice week</button></div></div>`;
+  document.body.appendChild(sc);setTimeout(()=>{try{sc.querySelector('[data-q=go]').focus()}catch(e){}},30);
+  sc.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;if(b.dataset.q==='leave')practiceRestore(false);else{PR.tab=Math.random().toString(36).slice(2,10);prSave();ssSet(PR.tab);sc.remove();runPractice()}});
+}
+window.__cspDbg=()=>({MODE,PRE,ENTERED,PENDING,step:PR&&PR.step,done:STEPS[PR.step]&&STEPS[PR.step].done&&STEPS[PR.step].done()});
+function runPractice(){
+  document.documentElement.classList.add('csp');
+  ['dyk-stores','dyk-prices','dyk-import'].forEach(removeDyk);
+  if(PR.view==='wrap')showWrap();else if(PR.view==='win')showWin(PR.winCh||0);else showStep();
+  if(!WATCH){WATCH=setInterval(check,500);window.addEventListener('hashchange',()=>setTimeout(check,350))}
+}
+
+/* things that don't belong in practice: backups, bug reports, the developer area */
+const BLOCK='#bkExport,#bkCopy,#bkFile,#bkConfirm,#bkUndo,[data-help="bug"],[data-help="updates"],[data-help="source"],[data-ph="bug"],[data-ph="updates"],[data-ph="source"]';
+document.addEventListener('click',e=>{
+  if(!inPractice())return;
+  const t=e.target.closest&&e.target.closest(BLOCK);
+  if(t){e.preventDefault();e.stopImmediatePropagation();A.setStatus&&A.setStatus('info','Not available in the practice week. It comes back when you finish or leave.');return}
+  if(e.target.closest&&e.target.closest('#planBtn'))PR.stats.planned=true,prSave();
+  if(e.target.closest&&e.target.closest('#pcCopy')&&PR.path==='ai'&&!PR.copied){PR.copied=true;prSave();setTimeout(fillSample,450)}
+  if(e.target.closest&&e.target.closest('#stCopy')&&PR.spath==='ai'&&!PR.scopied){const z=$('#stZip');if(z&&!z.value.trim())setVal(z,RIVERA_ZIP);PR.scopied=true;prSave();setTimeout(fillStores,450)}
+},true);
+if(inPractice()){
+  if(!lsGet(PSAVED)){lsSet(PK,null);PR=null}
+  else{
+    const intro=$('#introDlg');if(intro&&intro.open)try{intro.close()}catch(e){}
+    if(ssGet()!==PR.tab)setTimeout(askResume,400);else setTimeout(runPractice,500);
+  }
+}
+
+
+/* ---------- for Settings on phones, backups, and other scripts ---------- */
+window.CSGuide={
+  summary,pane:paneHTML,
+  exportState:()=>JSON.parse(JSON.stringify(G)),
+  importState:o=>{if(o&&o.v===1&&typeof o.g==='object'){G=Object.assign(blank(),o);save();renderSettings()}},
+  event,start:(id,o)=>start(id,Object.assign({manual:true},o||{})),
+  practice:{start:()=>practiceStart(),active:()=>inPractice()},
+  fill
+};
+remember();setTimeout(tick,800);
+}catch(err){console.error('Cookshire Guide failed to start; the app works without tips.',err)}
+})();
+
+</script>
+<!-- /Cookshire Guide -->
 </body>
 </html>
