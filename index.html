@@ -398,6 +398,56 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 
 </style>
 <!-- /phone layout -->
+<!-- Anonymous visit counts (GoatCounter). Runs only on the live site (cookshire.site).
+     Sends only fixed names: the section that was opened (plan, recipes, shopping...) and the events in EV below.
+     Never anything typed or saved in the app. -->
+<script>
+(function(){
+  if(location.hostname!=='cookshire.site'){window.PB_COUNT=window.PB_EVENT=function(){};return}
+  /* the only events that can be sent; anything else is ignored */
+  var EV={
+    'welcome-shown':'Welcome popup shown (first visit)',
+    'welcome-skip':'Welcome: Skip, start planning',
+    'welcome-practice':'Welcome: Try a practice week',
+    'welcome-video':'Welcome: Watch the video guide',
+    'video-open-help':'Video opened from Help',
+    'video-play':'Video: started playing',
+    'video-25':'Video: reached 25%',
+    'video-50':'Video: reached 50%',
+    'video-75':'Video: reached 75%',
+    'video-complete':'Video: watched to the end',
+    'practice-start':'Practice week: started',
+    'practice-ch1-done':'Practice week: chapter 1 done',
+    'practice-ch2-done':'Practice week: chapter 2 done',
+    'practice-ch3-done':'Practice week: chapter 3 done',
+    'practice-complete':'Practice week: all 4 chapters done',
+    'practice-again':'Practice week: ran again',
+    'practice-quit-ch1':'Practice week: left in chapter 1',
+    'practice-quit-ch2':'Practice week: left in chapter 2',
+    'practice-quit-ch3':'Practice week: left in chapter 3',
+    'practice-quit-ch4':'Practice week: left in chapter 4'
+  };
+  var q=[],sent={};
+  window.goatcounter={no_onload:true};
+  function send(vars){
+    var g=window.goatcounter;
+    if(g&&typeof g.count==='function'){try{g.count(vars)}catch(e){}}
+    else q.push(vars);
+  }
+  /* a section of the app was opened */
+  window.PB_COUNT=function(v){send({path:'/'+v,title:v})};
+  /* something happened, counted once per page load so a replay or a second click isn't counted twice */
+  window.PB_EVENT=function(name){
+    if(!EV.hasOwnProperty(name)||sent[name])return;sent[name]=1;
+    send({path:name,title:EV[name],event:true});
+  };
+  var s=document.createElement('script');
+  s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter','https://cookshire.goatcounter.com/count');
+  s.onload=function(){q.splice(0).forEach(send)};
+  document.head.appendChild(s);
+})();
+</script>
 </head>
 <body>
 
@@ -1645,7 +1695,7 @@ const sample=()=>({adults:1,kids:1,port:1,target:70,left:true,box:true,have:{},p
   {c:1,h:0,g:0,b:'bbread',l:'leftl',d:'pizzad'},
   {c:1,h:1,g:0,b:'toast',l:'cquesa',d:'potbar'}]});
 const fix=x=>{const s=Object.assign(sample(),x||{});s.custom=Object.assign({recipes:{},items:{}},s.custom||{});if(!Array.isArray(s.stores))s.stores=[];if(!s.sp||typeof s.sp!=='object')s.sp={};if(!s.spn||typeof s.spn!=='object')s.spn={};if(typeof s.zip!=='string')s.zip='';if(!['budget','mix','regular'].includes(s.tier))s.tier='budget';if(!s.pm||typeof s.pm!=='object')s.pm={};if(!s.meta||typeof s.meta!=='object')s.meta={lastExport:null};if(!Array.isArray(s.boxPick))s.boxPick=['main','cookies','fruit'];if(!s.fav||typeof s.fav!=='object'||Array.isArray(s.fav))s.fav={};if(!s.week||typeof s.week!=='object')s.week={set:false,setOn:null,shopped:null};if(!s.done||typeof s.done!=='object'||Array.isArray(s.done))s.done={};if(!s.cooked||typeof s.cooked!=='object'||Array.isArray(s.cooked))s.cooked={};if(!s.pantry||typeof s.pantry!=='object'||Array.isArray(s.pantry))s.pantry={};if(!Array.isArray(s.kitchen))s.kitchen=Object.keys(s.pantry).filter(k=>+s.pantry[k]>0).map(k=>({id:'kt_'+k,name:'',amt:'',k,q:+s.pantry[k],est:false}));s.kitchen=s.kitchen.filter(e=>e&&typeof e==='object'&&(typeof e.name==='string'||e.k)).map(e=>({id:String(e.id||'kt_'+Math.random().toString(36).slice(2,8)),name:String(e.name||''),amt:String(e.amt||''),k:typeof e.k==='string'&&e.k?e.k:null,q:+e.q>0&&isFinite(+e.q)?+e.q:0,est:!!e.est,swap:Array.isArray(e.swap)?e.swap.filter(x=>typeof x==='string'):[]}));const t={};s.kitchen.forEach(e=>{if(e.k&&e.q>0)t[e.k]=(t[e.k]||0)+e.q});s.pantry=t;return s};
-const APP_VERSION='1.7.0';window.PB_APP_VERSION=APP_VERSION;
+const APP_VERSION='1.7.1';window.PB_APP_VERSION=APP_VERSION;
 let S,RAW=null;try{RAW=localStorage.getItem(KEY)}catch(e){}
 try{S=JSON.parse(RAW)}catch(e){S=null}
 if(RAW&&!(S&&Array.isArray(S.days)&&S.days.length===7)){try{localStorage.setItem(KEY+'-unreadable',JSON.stringify({savedAt:new Date().toISOString(),version:APP_VERSION,text:RAW}))}catch(e){}window.PB_DATA_RECOVERED=true}
@@ -4247,6 +4297,7 @@ function go(v){if(!VIEWS.some(x=>x[0]===v))v='plan';if(location.hash!=='#/'+v)lo
 function show(v){
   if(!VIEWS.some(x=>x[0]===v))v='plan';
   const prev=CUR;CUR=v;
+  if(prev!==v&&window.PB_COUNT)window.PB_COUNT(v);
   const slideFrom=prev&&prev!==v&&pMotion()?$('view-'+prev):null,oldTop=slideFrom?slideFrom.getBoundingClientRect().top:0;
   document.querySelectorAll('.view:not([data-psnap])').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   document.querySelectorAll('.navlink').forEach(a=>{const on=a.dataset.view===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -4349,7 +4400,7 @@ renderAll(true);
     </div>
     <div class="introtext">
       <h3>A Few Things to Know Before You Get Started</h3>
-      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists.</p>
+      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists. To see how many people use the app, Cookshire counts anonymous visits with GoatCounter: which section was opened, whether the tutorial video and practice week were used (and how far), the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used.</p>
       <p><b>Your data stays in your browser.</b> Because your information is saved locally, it won't automatically transfer if you switch browsers or devices. Clearing your browser's data may also erase your Cookshire information. To move your information to another browser or device, or to keep a backup, use the app's Export feature to save your data and then Import it when you're ready.</p>
       <p><b>Using AI is optional.</b> Cookshire includes tools that let you use an AI assistant to help with things like importing recipes and researching grocery prices, but you can also enter information manually. If you choose to share information with an AI tool, anything you submit is subject to that provider's own privacy policy and data-handling practices.</p>
       <p><b>Make it your own.</b> Cookshire starts with default household and quantity settings to give you a starting point. You can adjust these in Settings to better reflect your household, preferences, and needs.</p>
@@ -4423,9 +4474,9 @@ renderAll(true);
   }
   window.openIntro=openIntro;window.closeIntro=closeIntro;
   // first visit: choose how to start
-  document.getElementById('introSkip').addEventListener('click',closeIntro);
-  document.getElementById('introPractice').addEventListener('click',()=>{closeIntro();setTimeout(()=>{if(window.CSGuide&&CSGuide.practice)CSGuide.practice.start()},150)});
-  document.getElementById('introWatch').addEventListener('click',()=>{dlg.classList.remove('welcome');const m=isPhone();dlg.classList.toggle('mobile',m);pickVideo(m?'phone':'desk');
+  document.getElementById('introSkip').addEventListener('click',()=>{window.PB_EVENT&&PB_EVENT('welcome-skip');closeIntro()});
+  document.getElementById('introPractice').addEventListener('click',()=>{window.PB_EVENT&&PB_EVENT('welcome-practice');closeIntro();setTimeout(()=>{if(window.CSGuide&&CSGuide.practice)CSGuide.practice.start()},150)});
+  document.getElementById('introWatch').addEventListener('click',()=>{window.PB_EVENT&&PB_EVENT('welcome-video');dlg.classList.remove('welcome');const m=isPhone();dlg.classList.toggle('mobile',m);pickVideo(m?'phone':'desk');
     try{const b=dlg.querySelector('.introbody');if(b)b.scrollTop=0;vid.play().catch(()=>{})}catch(e){}});
   document.getElementById('introClose').addEventListener('click',closeIntro);
   document.getElementById('introDone').addEventListener('click',closeIntro);
@@ -4445,8 +4496,13 @@ renderAll(true);
   const src=vid.querySelector('source');
   const fail=()=>{document.getElementById('introFallback').hidden=false;vid.hidden=true;wrap.style.aspectRatio='auto'};
   if(src)src.addEventListener('error',fail);vid.addEventListener('error',fail);
-  window.PB_OPEN_INTRO=m=>openIntro(m||'video');   // the ⓘ menu's "Welcome & tutorial video" calls this
-  if(!seen())setTimeout(()=>{if(!seen())openIntro('welcome')},350);
+  window.PB_OPEN_INTRO=m=>{m=m||'video';if(m==='video'&&!dlg.open)window.PB_EVENT&&PB_EVENT('video-open-help');openIntro(m)};   // the ⓘ menu's "Welcome & tutorial video" calls this
+  if(!seen())setTimeout(()=>{if(!seen()){window.PB_EVENT&&PB_EVENT('welcome-shown');openIntro('welcome')}},350);
+  /* how much of the tutorial video was watched: started, then 25/50/75%, then the end */
+  vid.addEventListener('play',()=>{window.PB_EVENT&&PB_EVENT('video-play')});
+  vid.addEventListener('timeupdate',()=>{const d=vid.duration;if(!d||!isFinite(d)||!window.PB_EVENT)return;const f=vid.currentTime/d;
+    if(f>=.25)PB_EVENT('video-25');if(f>=.5)PB_EVENT('video-50');if(f>=.75)PB_EVENT('video-75')});
+  vid.addEventListener('ended',()=>{window.PB_EVENT&&PB_EVENT('video-complete')});
 })();
 
 /* ---------- What's new, update notices and advance warnings ----------
@@ -4469,6 +4525,8 @@ renderAll(true);
     const t=new Date(s);return isNaN(t)?null:t}
   /* patch notes shipped with each release, newest first. notices.json can add or correct entries by version. */
   const RELEASES=[
+    {version:'1.7.1',date:'2026-12-10',title:'Anonymous visit counts',
+      new:['Cookshire now counts anonymous visits with GoatCounter, to see how many people use it: which section is opened, whether the video guide and practice week are used and how far, the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used. Details are in Help \u2192 Privacy & your data.']},
     {version:'1.7.0',date:'2026-12-09',title:'Interactive guides, a practice week and a Help page',
       new:['Interactive guides: short tips point at the real buttons when they\'re useful, like how a free AI can find stores, check prices or read a recipe for you. Turn them off in Settings, or replay them from Help \u2192 Interactive guides.',
            'A practice week: plan, shop and cook a week for the made-up Rivera family to see how Cookshire works. Your own plan is set aside and comes back exactly as it was. Start it from the welcome screen or Help \u2192 How-to guides.',
@@ -4717,6 +4775,7 @@ renderAll(true);
   ];
   /* developer notes: short, dated, newest first. notices.json → "devNotes" adds more without changing the app. */
   const DEVNOTES=[
+    {date:'2026-12-10',text:'Cookshire now has its own address, cookshire.site, and counts anonymous visits there with GoatCounter: sections opened, and whether the video guide and practice week are used. No cookies, no accounts, and nothing you enter in the app is sent. Copies of Cookshire at other addresses don\'t count anything.'},
     {date:'2026-12-06',text:'Help, updates, make-your-own and bug reports moved into the ⓘ menu, so the six sections stay focused on planning and shopping.'},
     {date:'2026-12-05',text:'Cookshire still has no server, accounts, analytics or tracking. Your data stays in your browser, and the only outside requests are fonts and, when you use them, the PDF and photo readers.'}
   ];
@@ -5909,11 +5968,13 @@ function practiceStart(){
   if(!lsSet('grocery-planner-v1',JSON.stringify(riveraData()))||!lsSet('cookshire-guide-v1',JSON.stringify(g))){practiceRestore(false);return}
   lsSet('grocery-planner-photos',null);
   PR={on:true,step:0,tab,at:now(),stats:{}};prSave();ssSet(tab);
+  window.PB_EVENT&&PB_EVENT('practice-start');
   location.hash='#/plan';location.reload();
 }
 /* finish or leave: put the person's own data back exactly as it was */
 function practiceRestore(finished){
   window.__csSwap=true;
+  if(!finished&&PR&&PR.on&&PR.view!=='wrap'){const st=STEPS[PR.step]||STEPS[STEPS.length-1];window.PB_EVENT&&PB_EVENT('practice-quit-ch'+((PR.view==='win'?(PR.winCh||0)+1:st.ch)+1))}
   let saved=null;try{saved=JSON.parse(lsGet(PSAVED)||'null')}catch(e){}
   if(saved&&saved.keys){
     Object.keys(saved.keys).forEach(k=>lsSet(k,saved.keys[k]));
@@ -6187,8 +6248,8 @@ function prPath(p){
 function advance(){
   const s=STEPS[PR.step];if(s&&s.after)try{s.after()}catch(e){}
   PR.step++;MODE='';PRE=null;const nx=STEPS[PR.step];
-  if(!nx){showWrap();return}
-  if(nx.ch!==s.ch){showWin(s.ch);return}
+  if(!nx){window.PB_EVENT&&PB_EVENT('practice-complete');showWrap();return}
+  if(nx.ch!==s.ch){window.PB_EVENT&&PB_EVENT('practice-ch'+(s.ch+1)+'-done');showWin(s.ch);return}
   prSave();showStep();
 }
 function check(){
@@ -6237,7 +6298,7 @@ function practiceAgain(){
   /* the Riveras' data again, from the start; the person's own data stays set aside */
   window.__csSwap=true;
   lsSet('grocery-planner-v1',JSON.stringify(riveraData()));
-  PR={on:true,step:0,tab:PR.tab,at:now(),stats:{}};prSave();
+  PR={on:true,step:0,tab:PR.tab,at:now(),stats:{}};prSave();window.PB_EVENT&&PB_EVENT('practice-again');
   location.hash='#/plan';location.reload();
 }
 function askQuit(){
