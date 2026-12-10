@@ -6023,8 +6023,8 @@ const STEPS=[
   {ch:1,screen:'recipes',next:true,anchor:()=>isPhone()?$('#pbar .ppill'):$('#bigTotal'),
     title:()=>weekTotal()>budget()?'Over budget':'Under budget',
     body:()=>{const t=weekTotal(),b=budget();PR.stats.before=t;
-      return t>b?`This week comes to ${money2(t)}, and the budget is $${b}. Most meal planners stop here. Cookshire can fix it.`
-        :`This week comes to ${money2(t)}, which leaves ${money2(b-t)} of the $${b} budget. If a week ever runs over, Cookshire can fix it. That's next.`}},
+      return t>b?`This week comes to ${money2(t)}, and the budget is $${b}. Most meal planners stop here. Cookshire can fix it. Tap **Next** to see how.`
+        :`This week comes to ${money2(t)}, which leaves ${money2(b-t)} of the $${b} budget. If a week ever runs over, Cookshire can fix it. Tap **Next** to see how.`}},
   {ch:1,screen:'recipes',anchor:()=>$('#planBtn'),canNext:()=>weekTotal()<=budget(),
     title:'Plan my week to fit my budget',body:()=>weekTotal()<=budget()&&!PR.stats.planned?'The week already fits, but this is how you\'d fix one that doesn\'t. Tap **Plan my week to fit my budget** to try it, or tap **Next**.'
       :'Tap **Plan my week to fit my budget**. Cookshire swaps in meals that cost less and uses what the Riveras already have, like their rice and eggs.',
