@@ -398,6 +398,25 @@ html.phone #pappear p,html.phone #phelp p,html.phone #pdev p{margin:6px 12px 10p
 
 </style>
 <!-- /phone layout -->
+<!-- Anonymous visit counts (GoatCounter). Runs only on the live site (cookshire.site).
+     Sends only the section name that was opened (plan, recipes, shopping...), never anything typed or saved in the app. -->
+<script>
+(function(){
+  if(location.hostname!=='cookshire.site'){window.PB_COUNT=function(){};return}
+  var q=[];
+  window.goatcounter={no_onload:true};
+  window.PB_COUNT=function(v){
+    var g=window.goatcounter;
+    if(g&&typeof g.count==='function'){try{g.count({path:'/'+v,title:v})}catch(e){}}
+    else q.push(v);
+  };
+  var s=document.createElement('script');
+  s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter','https://cookshire.goatcounter.com/count');
+  s.onload=function(){q.splice(0).forEach(window.PB_COUNT)};
+  document.head.appendChild(s);
+})();
+</script>
 </head>
 <body>
 
@@ -4247,6 +4266,7 @@ function go(v){if(!VIEWS.some(x=>x[0]===v))v='plan';if(location.hash!=='#/'+v)lo
 function show(v){
   if(!VIEWS.some(x=>x[0]===v))v='plan';
   const prev=CUR;CUR=v;
+  if(prev!==v&&window.PB_COUNT)window.PB_COUNT(v);
   const slideFrom=prev&&prev!==v&&pMotion()?$('view-'+prev):null,oldTop=slideFrom?slideFrom.getBoundingClientRect().top:0;
   document.querySelectorAll('.view:not([data-psnap])').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   document.querySelectorAll('.navlink').forEach(a=>{const on=a.dataset.view===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -4349,7 +4369,7 @@ renderAll(true);
     </div>
     <div class="introtext">
       <h3>A Few Things to Know Before You Get Started</h3>
-      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists.</p>
+      <p><b>No account or sign-up required!</b> Cookshire saves your information locally in your browser, rather than storing it in a central database. This means the developer does not have access to your saved household information, grocery budget, recipes, meal plans, or shopping lists. To see how many people use the app, Cookshire counts anonymous visits with GoatCounter: which section was opened, the browser and screen size, approximate country, and the website a visitor came from. Nothing you enter or save in Cookshire is included, and no cookies are used.</p>
       <p><b>Your data stays in your browser.</b> Because your information is saved locally, it won't automatically transfer if you switch browsers or devices. Clearing your browser's data may also erase your Cookshire information. To move your information to another browser or device, or to keep a backup, use the app's Export feature to save your data and then Import it when you're ready.</p>
       <p><b>Using AI is optional.</b> Cookshire includes tools that let you use an AI assistant to help with things like importing recipes and researching grocery prices, but you can also enter information manually. If you choose to share information with an AI tool, anything you submit is subject to that provider's own privacy policy and data-handling practices.</p>
       <p><b>Make it your own.</b> Cookshire starts with default household and quantity settings to give you a starting point. You can adjust these in Settings to better reflect your household, preferences, and needs.</p>
