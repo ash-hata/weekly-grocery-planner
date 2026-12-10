@@ -518,6 +518,8 @@ body.over .mini .mt{background:#6B2E22}
 .vsec{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:auto!important;max-width:none!important;margin:0;padding:0;position:static;color:var(--text)}
 #discDlg .dbody,#dlg .dbody{padding:18px 20px 22px}
 .imphead{display:flex;flex-direction:column;gap:6px}
+#dlg>.imphead{padding:20px 20px 4px}
+html.phone #dlg>.imphead{padding:0}
 .prlist{display:flex;flex-direction:column;gap:14px}
 .prsum{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .prday{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px}
@@ -6053,7 +6055,7 @@ const STEPS=[
     title:'Cheapest by item',body:()=>`Under **${isPhone()?'Prices':'Show prices for'}**, pick **Cheapest by item**. Cookshire picks the store with the lower price for each thing on the list.`,
     done:()=>S().ps==='cheap',doIt:()=>setVal($('#ps'),'cheap')},
   {ch:2,screen:'shopping',sub:'list',side:'right',cardAt:()=>$('aside.receipt')||$('#list'),anchor:()=>{const c=firstVis('#list input[id^="hv-"]:not(:checked):not(:disabled)')||firstVis('#list input[id^="hv-"]:not(:disabled)');return c&&isPhone()?(c.closest('.hv,label')||c):c},
-    title:'Tick items as they go in the cart',body:()=>'Tick 2 items. In the store, ticking is how you keep your place, and ticked items count as things you have.',
+    stay:true,title:'Tick items as they go in the cart',body:()=>'Tick 2 items. In the store, ticking is how you keep your place, and ticked items count as things you have.',
     done:()=>haveCount()>=2,doIt:()=>{$$('#list input[id^="hv-"]:not(:checked):not(:disabled)').slice(0,Math.max(0,2-haveCount())).forEach(c=>c.click())}},
   {ch:3,screen:'plan',anchor:()=>cookTarget(),
     title:'Tick Cooked after you make a meal',body:()=>pickDay()?`Tap ${DAYS[bestDay()].slice(0,3)} to open ${DAYS[bestDay()]}, then mark its dinner as cooked. It looks like a checkbox, but it does more than that.`
@@ -6074,7 +6076,7 @@ const val=v=>typeof v==='function'?v():v;
 
 /* ---------- drawing ---------- */
 const SMOOTH=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-let SHOWN=null;
+let SHOWN=null,STAYED=null;
 /* bring the highlighted control into view by scrolling the page (never a jump), once per control */
 function showIt(t,c){
   if(!t||!pvis(t))return;const el=t.__u?t.__u[0]:t;
@@ -6143,7 +6145,7 @@ function drawStep(s){
     <div class="csg-row">${waiting}<span class="csg-sp"></span>${n>0||s.ch>0?pbtn('btn sm','Back','prev'):''}${main}</div>`,val(s.title));
   c.__key=[val(s.title),s.body(),showNext,isDone].join('|');
   MODE='step:'+PR.step;
-  REPOS=()=>{let tt=null;try{tt=s.anchor()}catch(e){}tt=tt&&pvis(tt)?tt:null;mark(tt,false);if(CARD===c){const at=!isPhone()&&s.cardAt&&tt?s.cardAt():null;placeCard(c,at&&vis(at)?at:tt,sideFor(s,tt));if(at){const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}keepIn(c);showIt(tt,c)}};
+  REPOS=()=>{let tt=null;try{tt=s.anchor()}catch(e){}tt=tt&&pvis(tt)?tt:null;mark(tt,false);if(CARD===c){const at=!isPhone()&&s.cardAt&&tt?s.cardAt():null;placeCard(c,at&&vis(at)?at:tt,sideFor(s,tt));if(at){const a=c.querySelector('.csg-arrow');if(a)a.hidden=true}keepIn(c);if(!(s.stay&&STAYED===PR.step)){showIt(tt,c);if(tt&&s.stay)STAYED=PR.step}}};
   REPOS();say(val(s.title)+'. '+plain(s.body()));
 }
 function drawNav(s){
@@ -6161,7 +6163,7 @@ function drawNav(s){
 function onCard(e){
   const b=e.target.closest('[data-csp]');if(!b)return;const a=b.dataset.csp,s=STEPS[PR.step];
   if(a==='next')advance();
-  else if(a==='prev'){if(PR.step>0){PR.step--;MODE='';PRE=null;prSave();showStep()}}
+  else if(a==='prev'){if(PR.step>0){PR.step--;STAYED=null;MODE='';PRE=null;prSave();showStep()}}
   else if(a==='doit'){try{s.doIt&&s.doIt()}catch(err){}setTimeout(check,500)}
   else if(a==='ai'||a==='hand'){if(s.choice&&s.choice.key==='spath')stPath(a);else prPath(a);MODE='';drawStep(s)}
   else if(a==='nextch'){PR.view='step';prSave();showStep()}
